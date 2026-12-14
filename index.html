@@ -1,0 +1,3222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>東方回胴録 〜紅魔郷〜 紅魔郷アルファ版0.2（ブラウザ試打版）</title>
+<meta name="description" content="パチスロ『東方回胴録 〜紅魔郷〜』紅魔郷アルファ版0.2 ブラウザ試打版。40G周期・全7ステージバトル・EXフランドール・4G自力ツラヌキ・スランプグラフ搭載（PC・スマホ対応）。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="東方回胴録 〜紅魔郷〜【紅魔郷アルファ版0.2】ブラウザ試打版">
+<meta property="og:description" content="40G周期・全7ステージバトル・EXフランドール・4G自力ツラヌキ・スランプグラフ搭載。PC・スマホのブラウザですぐ遊べる試打プロトタイプ。">
+<meta property="og:image" content="ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="東方回胴録 〜紅魔郷〜【紅魔郷アルファ版0.2】ブラウザ試打版">
+<meta name="twitter:description" content="40G周期・全7ステージバトル・EXフランドール・4G自力ツラヌキ・スランプグラフ搭載（PC・スマホ対応）。">
+<meta name="twitter:image" content="ogp.png">
+<style>
+  :root {
+    --bg: #0c0910;
+    --bg-panel: #16111e;
+    --bg-card: #1f182a;
+    --bg-card-hi: #2a2038;
+    --border: #3a2b4d;
+    --text: #f3edf7;
+    --text-dim: #a99bb8;
+    --crimson: #e63956;
+    --crimson-dark: #991b33;
+    --gold: #f5c542;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --violet: #c084fc;
+    --orange: #fb923c;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: radial-gradient(circle at top center, #1e1228 0%, var(--bg) 62%);
+    color: var(--text);
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    line-height: 1.45;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    font-family: inherit;
+    color: inherit;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    border-radius: 8px;
+    transition: transform 0.06s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  button:hover { background: var(--bg-card-hi); border-color: #6b4e8f; }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .app {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 10px 12px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: linear-gradient(90deg, rgba(153,27,51,0.35), rgba(22,17,30,0.95) 55%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand h1 {
+    font-size: 1.08rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: #fff;
+  }
+  .brand .ver-badge {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(230,57,86,0.22);
+    border: 1px solid var(--crimson);
+    color: #ffd5dc;
+    font-weight: 700;
+  }
+  .state-pill {
+    font-size: 0.82rem;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    letter-spacing: 0.04em;
+  }
+  .state-normal { color: #cbd5e1; background: rgba(148,163,184,0.12); }
+  .state-at { color: var(--gold); background: rgba(245,197,66,0.16); }
+  .state-ex { color: #ff6b9d; background: rgba(255,60,120,0.22); box-shadow: 0 0 12px rgba(255,60,120,0.35); }
+  .state-battle { color: var(--orange); background: rgba(251,146,60,0.18); }
+  .state-special { color: var(--violet); background: rgba(192,132,252,0.20); box-shadow: 0 0 10px rgba(192,132,252,0.3); }
+  .state-tsuranuki { color: #fde047; background: rgba(234,179,8,0.22); box-shadow: 0 0 12px rgba(250,204,21,0.35); }
+  .state-hanseikai { color: var(--cyan); background: rgba(56,189,248,0.16); }
+
+  .top-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .setting-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: rgba(0,0,0,0.3);
+    padding: 3px 5px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .setting-group span {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    margin: 0 4px 0 2px;
+  }
+  .set-btn {
+    width: 26px;
+    height: 26px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border-radius: 6px;
+    padding: 0;
+  }
+  .set-btn.active {
+    background: var(--crimson);
+    border-color: #ff7a92;
+    color: #fff;
+  }
+  .tool-btn {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .tool-btn.active {
+    background: rgba(52,211,153,0.22);
+    border-color: var(--emerald);
+    color: #a7f3d0;
+  }
+  .tool-btn.graph-btn {
+    background: rgba(56,189,248,0.18);
+    border-color: var(--cyan);
+    color: #bae6fd;
+  }
+
+  /* Main 3-column Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr) 320px;
+    gap: 10px;
+    align-items: start;
+  }
+  @media (max-width: 1120px) {
+    .grid { grid-template-columns: 280px minmax(0, 1fr); }
+    .col-right { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; }
+    .col-right { grid-template-columns: 1fr; }
+    .col-center { order: -1; }
+  }
+
+  .col { display: flex; flex-direction: column; gap: 10px; }
+
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 13px;
+  }
+  .card-title {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: var(--text-dim);
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding-bottom: 5px;
+  }
+
+  .kv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .kv {
+    background: var(--bg-card);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 8px;
+    padding: 6px 8px;
+  }
+  .kv.full { grid-column: 1 / -1; }
+  .kv-label { font-size: 0.68rem; color: var(--text-dim); }
+  .kv-val { font-size: 0.96rem; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 1px; }
+  .pos { color: var(--emerald); }
+  .neg { color: var(--rose); }
+  .gold { color: var(--gold); }
+  .cyan { color: var(--cyan); }
+  .violet { color: var(--violet); }
+  .orange { color: var(--orange); }
+
+  /* Progress Bars */
+  .bar-wrap {
+    margin-top: 4px;
+    background: #0d0a12;
+    border-radius: 999px;
+    height: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .bar-fill {
+    height: 100%;
+    transition: width 0.14s ease;
+    border-radius: 999px;
+  }
+  .bar-hp { background: linear-gradient(90deg, #dc2626, #f43f5e, #fb923c); }
+  .bar-cycle { background: linear-gradient(90deg, #38bdf8, #818cf8); }
+  .bar-adv { background: linear-gradient(90deg, #eab308, #f97316, #ef4444); }
+
+  /* Center Main Stage */
+  .stage-card {
+    background: linear-gradient(180deg, #1b1326 0%, #130e1c 100%);
+    border: 1px solid #4d3566;
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .stage-card.mode-ex {
+    border-color: #f43f5e;
+    box-shadow: inset 0 0 28px rgba(244,63,94,0.16);
+  }
+  .stage-card.mode-special {
+    border-color: #c084fc;
+    box-shadow: inset 0 0 28px rgba(192,132,252,0.16);
+  }
+  .stage-card.mode-tsuranuki {
+    border-color: #facc15;
+    box-shadow: inset 0 0 28px rgba(250,204,21,0.18);
+  }
+
+  .monitor-box {
+    background: rgba(8,5,13,0.65);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 12px;
+    min-height: 192px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .monitor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .monitor-title {
+    font-size: 1.15rem;
+    font-weight: 900;
+  }
+  .monitor-sub {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+  .big-number {
+    font-size: 2.0rem;
+    font-weight: 900;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .hearts {
+    font-size: 1.25rem;
+    letter-spacing: 2px;
+    color: #fb7185;
+  }
+  .charge-dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .charge-dot {
+    width: 24px;
+    height: 12px;
+    border-radius: 4px;
+    background: #231a30;
+    border: 1px solid #44355a;
+  }
+  .charge-dot.on-1 { background: #38bdf8; border-color: #7dd3fc; }
+  .charge-dot.on-2 { background: #facc15; border-color: #fef08a; }
+  .charge-dot.on-3 { background: #f97316; border-color: #fdba74; }
+  .charge-dot.on-4 {
+    background: linear-gradient(90deg, #ff4d4d, #facc15, #34d399, #38bdf8, #c084fc);
+    border-color: #fff;
+    box-shadow: 0 0 10px rgba(255,255,255,0.65);
+  }
+
+  .tsuranuki-slots {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .ts-slot {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 6px;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .ts-slot.current { border-color: var(--gold); background: rgba(245,197,66,0.16); color: var(--gold); }
+  .ts-slot.done { opacity: 0.45; }
+
+  .gimmick-pill {
+    font-size: 0.75rem;
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: rgba(255,255,255,0.05);
+    border-left: 3px solid var(--crimson);
+    color: #e9d8f5;
+  }
+
+  /* Flag Result Strip */
+  .flag-banner {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .flag-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .flag-name {
+    font-size: 1.05rem;
+    font-weight: 900;
+  }
+  .flag-payout {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-dim);
+  }
+  .flag-summary {
+    font-size: 0.84rem;
+    color: #ece3f5;
+    min-height: 2.3em;
+  }
+  .flag-rarity-miss { border-color: #362a47; }
+  .flag-rarity-small { border-color: #2c5282; }
+  .flag-rarity-rare { border-color: var(--gold); background: rgba(245,197,66,0.09); }
+  .flag-rarity-strong { border-color: #f43f5e; background: rgba(244,63,94,0.14); }
+  .flag-rarity-anomaly { border-color: #c084fc; background: rgba(192,132,252,0.18); box-shadow: 0 0 14px rgba(192,132,252,0.28); }
+
+  /* Spin Action Area */
+  .action-row {
+    display: flex;
+    gap: 8px;
+  }
+  .spin-btn {
+    flex: 1;
+    padding: 15px 16px;
+    font-size: 1.08rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    background: linear-gradient(180deg, #e63956 0%, #9f1239 100%);
+    border: 1px solid #ff8aa0;
+    border-radius: 12px;
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(230,57,86,0.35);
+    user-select: none;
+  }
+  .spin-btn:hover {
+    background: linear-gradient(180deg, #f43f5e 0%, #be123c 100%);
+    border-color: #ffc2ce;
+  }
+  .spin-btn.zero-g {
+    background: linear-gradient(180deg, #9333ea 0%, #6b21a8 100%);
+    border-color: #e9d5ff;
+    box-shadow: 0 4px 16px rgba(168,85,247,0.45);
+  }
+  .cancel-btn {
+    padding: 0 14px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    background: rgba(245,197,66,0.18);
+    border-color: var(--gold);
+    color: #fef08a;
+    white-space: nowrap;
+  }
+
+  .shortcut-hint {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    text-align: center;
+  }
+
+  /* Debug & Fast Sim Buttons */
+  .btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .dbg-btn {
+    padding: 7px 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  .dbg-btn.accent-violet { border-color: #7e22ce; background: rgba(126,34,206,0.2); }
+  .dbg-btn.accent-gold { border-color: #b45309; background: rgba(217,119,6,0.18); }
+  .dbg-btn.accent-cyan { border-color: #0284c7; background: rgba(2,132,199,0.18); }
+  .dbg-btn.accent-danger { border-color: #9f1239; background: rgba(159,18,57,0.22); }
+
+  /* Log list */
+  .log-list {
+    max-height: 290px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.75rem;
+  }
+  .log-item {
+    background: var(--bg-card);
+    border-left: 3px solid #4c3a66;
+    border-radius: 5px;
+    padding: 5px 8px;
+    color: #dfd6ea;
+    word-break: break-word;
+  }
+  .log-item.hi-gold { border-left-color: var(--gold); }
+  .log-item.hi-red { border-left-color: var(--crimson); }
+  .log-item.hi-violet { border-left-color: var(--violet); }
+  .log-item.hi-cyan { border-left-color: var(--cyan); }
+
+  /* Slump Graph Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5,3,10,0.82);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: min(1100px, 100%);
+    max-height: 94vh;
+    overflow-y: auto;
+    background: #140f1d;
+    border: 1px solid #593e7a;
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .modal-head h2 { font-size: 1rem; font-weight: 800; }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 720px) {
+    .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+  }
+  .canvas-box {
+    position: relative;
+    background: #0b0812;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+  }
+  #slumpCanvas {
+    width: 100%;
+    height: 360px;
+    display: block;
+  }
+  .graph-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.74rem;
+    color: var(--text-dim);
+    align-items: center;
+    justify-content: space-between;
+  }
+  .legend-items { display: flex; flex-wrap: wrap; gap: 12px; }
+  .modal-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(18,13,27,0.95);
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 0.74rem;
+    color: #fff;
+    display: none;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>東方回胴録 〜紅魔郷〜</h1>
+      <span class="ver-badge">紅魔郷アルファ版0.2 ・ 軽量ブラウザ版</span>
+      <span id="statePill" class="state-pill state-normal">通常時</span>
+    </div>
+    <div class="top-controls">
+      <div class="setting-group">
+        <span>設定</span>
+        <button class="set-btn" data-setting="1">1</button>
+        <button class="set-btn" data-setting="2">2</button>
+        <button class="set-btn" data-setting="3">3</button>
+        <button class="set-btn" data-setting="4">4</button>
+        <button class="set-btn" data-setting="5">5</button>
+        <button class="set-btn" data-setting="6">6</button>
+      </div>
+      <button id="btnResetMode" class="tool-btn" title="天井を通常25周期(1000G) / 朝イチ15周期(600G)で切替">天井:通常25</button>
+      <button id="btnAuto" class="tool-btn">自動 [A]</button>
+      <button id="btnFast" class="tool-btn">高速 [F]</button>
+      <button id="btnGraph" class="tool-btn graph-btn">グラフ [G]</button>
+    </div>
+  </header>
+
+  <!-- Main Grid -->
+  <main class="grid">
+    <!-- Left Column: Stats & Cycle -->
+    <section class="col col-left">
+      <div class="card">
+        <div class="card-title">
+          <span>遊技データ・差枚</span>
+          <span id="lblSettingInfo" class="gold">設定1</span>
+        </div>
+        <div class="kv-grid">
+          <div class="kv">
+            <div class="kv-label">総回転数</div>
+            <div id="valTotalSpins" class="kv-val">0 G</div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">AT初当り</div>
+            <div id="valATHits" class="kv-val">0回 (-)</div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">差枚数</div>
+            <div id="valNetMedals" class="kv-val">0 枚</div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">機械割</div>
+            <div id="valPayoutRate" class="kv-val">0.00%</div>
+          </div>
+          <div class="kv full">
+            <div class="kv-label" style="display:flex;justify-content:space-between;">
+              <span>有利区間差枚（+2,400枚で切断）</span>
+              <span id="valCutCount">切断 0回</span>
+            </div>
+            <div id="valAdvNet" class="kv-val">0 / +2,400 枚</div>
+            <div class="bar-wrap"><div id="barAdv" class="bar-fill bar-adv" style="width:0%"></div></div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">クレジット / 補給</div>
+            <div id="valCredits" class="kv-val">50枚 (0)</div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">最大MY / 最高</div>
+            <div id="valMyPeak" class="kv-val">0 / 0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>通常時 40G周期システム</span>
+          <span id="lblCyclePhase" class="cyan">ポイントパート</span>
+        </div>
+        <div class="kv-grid">
+          <div class="kv">
+            <div class="kv-label">現在周期 / 天井</div>
+            <div id="valCycleNum" class="kv-val">第1周期 / 25</div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">周期G数</div>
+            <div id="valCycleGame" class="kv-val">0 / 40 G</div>
+          </div>
+          <div class="kv full">
+            <div class="bar-wrap"><div id="barCycle" class="bar-fill bar-cycle" style="width:0%"></div></div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">保有pt / 自Lv</div>
+            <div id="valPoints" class="kv-val">0 pt (Lv0)</div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">目標Lv（初期→有効）</div>
+            <div id="valTargetLv" class="kv-val">Lv7</div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">通常ボム / 削減</div>
+            <div id="valNormalBomb" class="kv-val">0個 (Lv-0)</div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">異変高確 / 持越pt</div>
+            <div id="valHighProb" class="kv-val">通常 / 0pt</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center Column: Dynamic Main Stage & Spin Control -->
+    <section class="col col-center">
+      <div id="stageCard" class="stage-card">
+        <div id="monitorBox" class="monitor-box">
+          <!-- Dynamic Content Rendered by JS -->
+        </div>
+
+        <div id="flagBanner" class="flag-banner flag-rarity-miss">
+          <div class="flag-top">
+            <span id="valFlagName" class="flag-name">待機中（Spaceまたは下のボタンで開始）</span>
+            <span id="valFlagPayout" class="flag-payout">BET 3枚 / 払出 0枚</span>
+          </div>
+          <div id="valFlagSummary" class="flag-summary">ホッパーレス仕様：Spaceキーまたは「BET / レバーオン」で1G進行します。</div>
+        </div>
+
+        <div class="action-row">
+          <button id="btnSpin" class="spin-btn">BET / レバーオン [Space]</button>
+          <button id="btnInstantCancel" class="cancel-btn" style="display:none;">即一括精算 [C]</button>
+        </div>
+
+        <div class="shortcut-hint">
+          キー操作：[Space] 1G進行・0G連打 ／ [A] 自動 ／ [F] 高速 ／ [G] スランプグラフ ／ [C] 特化一括精算 ／ [1〜6] 設定変更
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Debug & Event Log -->
+    <section class="col col-right">
+      <div class="card">
+        <div class="card-title">
+          <span>高速テスト・デバッグ検証</span>
+          <span style="font-size:0.68rem;color:var(--text-dim);">仕様 Ver.1.1同期</span>
+        </div>
+        <div class="btn-grid" style="margin-bottom:8px;">
+          <button id="btnSim100" class="dbg-btn accent-cyan">+100G</button>
+          <button id="btnSim1000" class="dbg-btn accent-cyan">+1,000G</button>
+          <button id="btnSim10000" class="dbg-btn accent-gold" style="grid-column:1/-1;">1日 10,000G 一気回し</button>
+        </div>
+        <div class="btn-grid">
+          <button id="btnDbgWeakAnom" class="dbg-btn accent-violet">強制: 弱異変目</button>
+          <button id="btnDbgStrongAnom" class="dbg-btn accent-violet">強制: 強異変目</button>
+          <button id="btnDbgFreeze" class="dbg-btn accent-danger">強制: フリーズ</button>
+          <button id="btnDbgAT" class="dbg-btn">即AT (Stage1)</button>
+          <button id="btnDbgBattle" class="dbg-btn">即バトル</button>
+          <button id="btnDbgEX" class="dbg-btn accent-danger">即EX (フラン)</button>
+          <button id="btnDbgHansei" class="dbg-btn">即反省会 (10G)</button>
+          <button id="btnResetSession" class="dbg-btn">データリセット</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>イベントログ</span>
+          <span id="lblAnomalyStreak" style="font-size:0.7rem;color:var(--violet);">異変目連続: 0</span>
+        </div>
+        <div id="logList" class="log-list"></div>
+      </div>
+    </section>
+  </main>
+  <footer style="text-align:center;font-size:0.72rem;color:#8e7fa3;padding:6px 4px 2px;">
+    ※本試打機は「東方Project」（原作：上海アリス幻樂団）の非営利二次創作プロトタイプです。
+  </footer>
+</div>
+
+<!-- Slump Graph Modal -->
+<div id="graphModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>データカウンター・スランプグラフ <span id="graphTitleSetting" class="gold" style="font-size:0.86rem;"></span></h2>
+      <button id="btnCloseGraph" class="tool-btn">閉じる [Esc / G]</button>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kv"><div class="kv-label">総回転数</div><div id="kpiSpins" class="kv-val">0 G</div></div>
+      <div class="kv"><div class="kv-label">現在差枚</div><div id="kpiNet" class="kv-val">0 枚</div></div>
+      <div class="kv"><div class="kv-label">最大MY (一撃幅)</div><div id="kpiMy" class="kv-val">0 枚</div></div>
+      <div class="kv"><div class="kv-label">AT初当り</div><div id="kpiHits" class="kv-val">0回</div></div>
+      <div class="kv"><div class="kv-label">機械割 / 切断</div><div id="kpiRate" class="kv-val">0.00%</div></div>
+    </div>
+
+    <div class="canvas-box">
+      <canvas id="slumpCanvas"></canvas>
+      <div id="graphTooltip" class="tooltip"></div>
+    </div>
+
+    <div class="graph-legend">
+      <div class="legend-items">
+        <span><span style="color:#f5c542;">●</span> AT初当り</span>
+        <span><span style="color:#ff5c93;">◆</span> EXステージ突入</span>
+        <span><span style="color:#c084fc;">★</span> ロングフリーズ</span>
+      </div>
+      <div class="modal-toolbar">
+        <button id="btnGraph100" class="tool-btn">+100G</button>
+        <button id="btnGraph1000" class="tool-btn">+1,000G</button>
+        <button id="btnGraph10000" class="tool-btn" style="border-color:var(--gold);color:#fef08a;">1日10,000G一気回し</button>
+        <button id="btnGraphReset" class="tool-btn">リセット</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. Enums & Constants (100% synced with SlotEnums.cs / SlotProbabilityTables.cs)
+  // =========================================================================
+  const SlotFlag = Object.freeze({
+    Miss: 'Miss',
+    BellMiss1Medal: 'BellMiss1Medal',
+    Replay: 'Replay',
+    Bell3: 'Bell3',
+    Bell11: 'Bell11',
+    Suika: 'Suika',
+    WeakCherry: 'WeakCherry',
+    MidCherry: 'MidCherry',
+    ThreeChoiceStrongCherry: 'ThreeChoiceStrongCherry',
+    CommonStrongCherry: 'CommonStrongCherry',
+    ChanceMe: 'ChanceMe',
+    WeakAnomaly: 'WeakAnomaly',
+    StrongAnomaly: 'StrongAnomaly'
+  });
+
+  const GameState = Object.freeze({
+    Normal: 'Normal',
+    TsuranukiChallenge: 'TsuranukiChallenge',
+    ForOfAKind: 'ForOfAKind',
+    NormalAT: 'NormalAT',
+    UpperAT_EX: 'UpperAT_EX',
+    ATLastAttack: 'ATLastAttack',
+    Battle: 'Battle',
+    SpellCardBreak: 'SpellCardBreak',
+    CirnoMathZone: 'CirnoMathZone',
+    SisterFight: 'SisterFight',
+    Hanseikai: 'Hanseikai'
+  });
+
+  const BossStage = Object.freeze({
+    Stage1_Rumia: 1,
+    Stage2_Cirno: 2,
+    Stage3_Meiling: 3,
+    Stage4_Patchouli: 4,
+    Stage5_Sakuya: 5,
+    Stage6_Remilia: 6,
+    StageEX_Flandre: 7
+  });
+
+  const HighProbType = Object.freeze({
+    None: 'None',
+    Guarantee3G: 'Guarantee3G',
+    Guarantee5G: 'Guarantee5G',
+    Infinite: 'Infinite'
+  });
+
+  const SlumpEvent = Object.freeze({
+    None: 0,
+    ATHit: 1,
+    EnterEX: 2,
+    LongFreeze: 3
+  });
+
+  const DEFAULT_BOSS_MAX_HP = 1000;
+
+  const BOSS_DB = {
+    [BossStage.Stage1_Rumia]: {
+      stage: BossStage.Stage1_Rumia, stageLabel: 'Stage 1', bossName: 'ルーミア', title: '宵闇の妖怪',
+      maxHp: DEFAULT_BOSS_MAX_HP, baseAttack: 1, defenseMult: 1.35,
+      gimmick: '固有ギミックなし (基本バトル)', instantCancelGames: 40, allowsKuraiBombCounter: true
+    },
+    [BossStage.Stage2_Cirno]: {
+      stage: BossStage.Stage2_Cirno, stageLabel: 'Stage 2', bossName: 'チルノ', title: '湖上の氷精',
+      maxHp: DEFAULT_BOSS_MAX_HP, baseAttack: 1, defenseMult: 1.50,
+      gimmick: '弱チェリー無効＆確定反撃ATK2! / 撃破で算数教室(40G〜)', instantCancelGames: 40, allowsKuraiBombCounter: true
+    },
+    [BossStage.Stage3_Meiling]: {
+      stage: BossStage.Stage3_Meiling, stageLabel: 'Stage 3', bossName: '紅 美鈴', title: '華人小娘',
+      maxHp: DEFAULT_BOSS_MAX_HP, baseAttack: 1, defenseMult: 1.25,
+      gimmick: 'スイカ・チャンス目無効(スイカCh有効) / 2連続ハズレで連撃ATK2', instantCancelGames: 60, allowsKuraiBombCounter: true
+    },
+    [BossStage.Stage4_Patchouli]: {
+      stage: BossStage.Stage4_Patchouli, stageLabel: 'Stage 4', bossName: 'パチュリー', title: '知識と日陰の少女',
+      maxHp: DEFAULT_BOSS_MAX_HP, baseAttack: 1, defenseMult: 1.10,
+      gimmick: 'チャンス目無効 / 50%で大魔法攻撃(ATK2)', instantCancelGames: 80, allowsKuraiBombCounter: true
+    },
+    [BossStage.Stage5_Sakuya]: {
+      stage: BossStage.Stage5_Sakuya, stageLabel: 'Stage 5', bossName: '十六夜 咲夜', title: '紅魔館のメイド',
+      maxHp: DEFAULT_BOSS_MAX_HP, baseAttack: 1, defenseMult: 1.40,
+      gimmick: 'レア役のみ有効 / レア役非撃破の次Gハズレで反撃ATK3!', instantCancelGames: 120, allowsKuraiBombCounter: true
+    },
+    [BossStage.Stage6_Remilia]: {
+      stage: BossStage.Stage6_Remilia, stageLabel: 'Stage 6', bossName: 'レミリア', title: '永遠に紅い幼き月',
+      maxHp: DEFAULT_BOSS_MAX_HP, baseAttack: 1, defenseMult: 0.75,
+      gimmick: '同一小役連続制限＆ATK2 / 再生+30 / 2T目5%フラン乱入', instantCancelGames: 200, allowsKuraiBombCounter: false
+    },
+    [BossStage.StageEX_Flandre]: {
+      stage: BossStage.StageEX_Flandre, stageLabel: 'EX Stage', bossName: 'フランドール', title: '悪魔の妹',
+      maxHp: DEFAULT_BOSS_MAX_HP, baseAttack: 2, defenseMult: 0.60,
+      gimmick: '攻撃力2 / 同一小役連続制限 / 再生+30 / Ch1無効 / 撃破で禁忌', instantCancelGames: 130, allowsKuraiBombCounter: false
+    }
+  };
+
+  function getNextStage(st) {
+    if (st === BossStage.Stage1_Rumia) return BossStage.Stage2_Cirno;
+    if (st === BossStage.Stage2_Cirno) return BossStage.Stage3_Meiling;
+    if (st === BossStage.Stage3_Meiling) return BossStage.Stage4_Patchouli;
+    if (st === BossStage.Stage4_Patchouli) return BossStage.Stage5_Sakuya;
+    if (st === BossStage.Stage5_Sakuya) return BossStage.Stage6_Remilia;
+    return BossStage.StageEX_Flandre;
+  }
+
+  const PROB = Object.freeze({
+    Replay: 1.0 / 7.30,
+    Suika: 1.0 / 85.33,
+    TwoStageCherry: 1.0 / 50.00,
+    CommonStrongCherry: 1.0 / 800.00,
+    ChanceMe: 1.0 / 128.00,
+    WeakAnomaly: 1.0 / 256.00,
+    StrongAnomaly: 1.0 / 1024.00,
+    NormalBell11: 0.0,
+    NormalBell3: 0.20,
+    NormalBellMiss1Medal: 0.337,
+    NormalATBell11: 0.390,
+    NormalATBell3: 0.210,
+    UpperATBell11: 0.537,
+    UpperATBell3: 0.183,
+    CycleLength: 40,
+    PointPartEnd: 32,
+    PointsPerLevel: 100,
+    MaxCarryOver: 1000,
+    HighProbCap: 300,
+    MinusSevenDelta: 7,
+    StdCeiling: 25,
+    ResetCeiling: 15,
+    BombDrawCount: 100,
+    BombDrawRate: 0.005,
+    JudgeRareUpRate: 0.10,
+    TsuranukiGames: 4,
+    TsuranukiMissRate: 0.01,
+    TsuranukiCloneReplayBellRate: 0.0383,
+    EndingThreshold: 2400,
+    InitialATGames: 20,
+    HanseikaiGames: 10,
+    KuraiBombHitDmg: 50,
+    GutsPenalty: 25,
+    GutsMin: 5,
+    ATNormalChanceMeBombRate: 0.50,
+    ATNormalStrongCherryBombRate: 0.75,
+    RemiliaFlandreIntrusionRate: 0.05,
+    RemiliaRegenHp: 30,
+    FlandreRegenHp: 30,
+    SisterFightDmg: 100,
+    SCBBaseGuarantee: 10,
+    SCBStrongAnomBonus: 10,
+    BetCost: 3,
+    MaxCredits: 50
+  });
+
+  // Target level weight tables (rows = Lv1..Lv10, cols = Setting 1..6, each col sums to 1000)
+  const LEVEL_WEIGHTS = {
+    normal: [
+      [2, 8, 21, 34, 49, 63],
+      [4, 11, 29, 46, 66, 85],
+      [5, 13, 34, 53, 77, 99],
+      [5, 10, 25, 39, 57, 74],
+      [36, 10, 24, 37, 54, 70],
+      [38, 8, 19, 31, 42, 54],
+      [480, 320, 208, 155, 125, 110],
+      [158, 230, 235, 230, 205, 185],
+      [148, 210, 220, 210, 185, 150],
+      [124, 180, 185, 165, 140, 110]
+    ],
+    c5: [
+      [11, 19, 27, 36, 48, 62],
+      [15, 26, 36, 49, 65, 83],
+      [19, 31, 43, 57, 76, 96],
+      [15, 25, 35, 46, 61, 78],
+      [15, 25, 35, 46, 61, 77],
+      [15, 24, 34, 46, 59, 74],
+      [410, 360, 320, 280, 250, 220],
+      [500, 490, 470, 440, 380, 310]
+    ],
+    c10: [
+      [12, 44, 66, 86, 104, 120],
+      [18, 62, 86, 110, 132, 150],
+      [25, 70, 98, 120, 144, 160],
+      [25, 62, 84, 106, 124, 140],
+      [90, 70, 92, 112, 128, 140],
+      [130, 92, 114, 126, 138, 140],
+      [700, 600, 460, 340, 230, 150]
+    ],
+    c15: [
+      [30, 116, 132, 148, 164, 180],
+      [40, 146, 162, 178, 194, 210],
+      [45, 164, 178, 192, 206, 220],
+      [45, 148, 156, 164, 172, 180],
+      [340, 170, 160, 150, 140, 130],
+      [500, 256, 212, 168, 124, 80]
+    ],
+    c20: [
+      [180, 200, 220, 240, 260, 280],
+      [220, 236, 252, 268, 284, 300],
+      [240, 246, 252, 258, 264, 270],
+      [200, 180, 160, 140, 120, 100],
+      [160, 138, 116, 94, 72, 50]
+    ]
+  };
+
+  function isRareFlag(f) {
+    return f === SlotFlag.Suika || f === SlotFlag.WeakCherry || f === SlotFlag.MidCherry
+      || f === SlotFlag.ThreeChoiceStrongCherry || f === SlotFlag.CommonStrongCherry
+      || f === SlotFlag.ChanceMe || f === SlotFlag.WeakAnomaly || f === SlotFlag.StrongAnomaly;
+  }
+
+  function isAnomalyFlag(f) {
+    return f === SlotFlag.WeakAnomaly || f === SlotFlag.StrongAnomaly;
+  }
+
+  function getBattleRoleCategory(f) {
+    if (f === SlotFlag.Bell3 || f === SlotFlag.Bell11) return 'Bell';
+    if (f === SlotFlag.Miss || f === SlotFlag.BellMiss1Medal) return 'None';
+    return f;
+  }
+
+  function getFlagName(f) {
+    switch (f) {
+      case SlotFlag.Miss: return 'ハズレ';
+      case SlotFlag.BellMiss1Medal: return 'こぼし1枚役';
+      case SlotFlag.Replay: return 'リプレイ';
+      case SlotFlag.Bell3: return '3枚ベル';
+      case SlotFlag.Bell11: return '11枚ベル';
+      case SlotFlag.Suika: return 'スイカ';
+      case SlotFlag.WeakCherry: return '弱チェリー (2段階)';
+      case SlotFlag.MidCherry: return '中チェリー (2段階)';
+      case SlotFlag.ThreeChoiceStrongCherry: return '3択強チェリー (2段階)';
+      case SlotFlag.CommonStrongCherry: return '共通強チェリー';
+      case SlotFlag.ChanceMe: return 'チャンス目';
+      case SlotFlag.WeakAnomaly: return '弱異変目';
+      case SlotFlag.StrongAnomaly: return '強異変目';
+      default: return String(f);
+    }
+  }
+
+  function getStateName(st, isUpper) {
+    switch (st) {
+      case GameState.Normal: return '通常時';
+      case GameState.TsuranukiChallenge: return 'ツラヌキチャレンジ (4G・突破率50%)';
+      case GameState.ForOfAKind: return '特化『禁忌 (フォーオブアカインド)』(4G)';
+      case GameState.NormalAT: return '通常AT『幻想郷ラッシュ』(純増約2.47枚/G)';
+      case GameState.UpperAT_EX: return '上位AT『EXステージ』(純増約4.00枚/G)';
+      case GameState.ATLastAttack: return 'LAST ATTACK (最終G・レア役で再突入!)';
+      case GameState.Battle: return isUpper ? 'EXバトル中 (上位AT純増 約4.00枚/G)' : 'ATバトル中 (通常AT純増 約2.47枚/G)';
+      case GameState.SpellCardBreak: return '特化『スペルカードブレイク』';
+      case GameState.CirnoMathZone: return '特化『チルノの算数教室』';
+      case GameState.SisterFight: return '特化『姉妹喧嘩モード』';
+      case GameState.Hanseikai: return '完全駆け抜け救済『反省会』(10G)';
+      default: return st;
+    }
+  }
+
+  function getBattleHighProbName(type, rem) {
+    if (type === HighProbType.Guarantee3G) return `バトル高確 (3G保証・残${rem}G)`;
+    if (type === HighProbType.Guarantee5G) return `バトル高確 (5G保証・残${rem}G)`;
+    if (type === HighProbType.Infinite) return 'バトル高確【無限】';
+    return '通常状態';
+  }
+
+  function roundAwayFromZero(v) {
+    return Math.floor(v + 0.5);
+  }
+
+  function randInt(maxExclusive) {
+    return Math.floor(Math.random() * maxExclusive);
+  }
+
+  // =========================================================================
+  // 2. Probability Helpers (1:1 Port of SlotProbabilityTables.cs)
+  // =========================================================================
+  function rollFlag(state, isUpperATMode) {
+    let bell11Prob, bell3Prob;
+    if (state === GameState.Normal || state === GameState.TsuranukiChallenge) {
+      bell11Prob = PROB.NormalBell11;
+      bell3Prob = PROB.NormalBell3;
+    } else if (state === GameState.UpperAT_EX || state === GameState.ForOfAKind || state === GameState.SisterFight || (isUpperATMode && state !== GameState.Hanseikai)) {
+      bell11Prob = PROB.UpperATBell11;
+      bell3Prob = PROB.UpperATBell3;
+    } else {
+      bell11Prob = PROB.NormalATBell11;
+      bell3Prob = PROB.NormalATBell3;
+    }
+
+    const r = Math.random();
+    let c = 0;
+    c += PROB.StrongAnomaly; if (r < c) return { flag: SlotFlag.StrongAnomaly, cherryDetail: '' };
+    c += PROB.WeakAnomaly; if (r < c) return { flag: SlotFlag.WeakAnomaly, cherryDetail: '' };
+    c += PROB.CommonStrongCherry; if (r < c) return { flag: SlotFlag.CommonStrongCherry, cherryDetail: '' };
+    c += PROB.ChanceMe; if (r < c) return { flag: SlotFlag.ChanceMe, cherryDetail: '' };
+    c += PROB.Suika; if (r < c) return { flag: SlotFlag.Suika, cherryDetail: '' };
+    c += PROB.TwoStageCherry;
+    if (r < c) {
+      if (randInt(3) !== 0) return { flag: SlotFlag.WeakCherry, cherryDetail: '第2停止ハズレ (6/9) → 弱チェリー' };
+      if (randInt(3) !== 0) return { flag: SlotFlag.MidCherry, cherryDetail: '第2正解・第3ハズレ (2/9) → 中チェリー' };
+      return { flag: SlotFlag.ThreeChoiceStrongCherry, cherryDetail: '第2正解・第3正解 (1/9) → 3択強チェリー!' };
+    }
+    c += PROB.Replay; if (r < c) return { flag: SlotFlag.Replay, cherryDetail: '' };
+    c += bell11Prob; if (r < c) return { flag: SlotFlag.Bell11, cherryDetail: '' };
+    c += bell3Prob; if (r < c) return { flag: SlotFlag.Bell3, cherryDetail: '' };
+    if (state === GameState.Normal || state === GameState.TsuranukiChallenge) {
+      c += PROB.NormalBellMiss1Medal;
+      if (r < c) return { flag: SlotFlag.BellMiss1Medal, cherryDetail: '' };
+    }
+    return { flag: SlotFlag.Miss, cherryDetail: '' };
+  }
+
+  function getMedalPayout(flag) {
+    switch (flag) {
+      case SlotFlag.BellMiss1Medal: return 1;
+      case SlotFlag.Replay:
+      case SlotFlag.Bell3:
+      case SlotFlag.Suika:
+      case SlotFlag.WeakCherry:
+      case SlotFlag.MidCherry:
+      case SlotFlag.ThreeChoiceStrongCherry:
+      case SlotFlag.CommonStrongCherry:
+      case SlotFlag.ChanceMe:
+      case SlotFlag.WeakAnomaly:
+      case SlotFlag.StrongAnomaly:
+        return 3;
+      case SlotFlag.Bell11: return 11;
+      default: return 0;
+    }
+  }
+
+  function getNormalPoints(flag, isHighProb) {
+    if (flag === SlotFlag.StrongAnomaly) return 1000;
+    let base = 0;
+    switch (flag) {
+      case SlotFlag.Replay: base = 5; break;
+      case SlotFlag.Bell3:
+      case SlotFlag.Bell11: base = 15; break;
+      case SlotFlag.WeakCherry: base = 50; break;
+      case SlotFlag.Suika: base = 60; break;
+      case SlotFlag.ChanceMe: base = 80; break;
+      case SlotFlag.MidCherry:
+      case SlotFlag.WeakAnomaly: base = 100; break;
+      case SlotFlag.ThreeChoiceStrongCherry: base = 200; break;
+      case SlotFlag.CommonStrongCherry: base = 250; break;
+      default: return 0;
+    }
+    if (!isHighProb) return base;
+    return Math.min(PROB.HighProbCap, base * 2);
+  }
+
+  function rollBombCount(flag) {
+    if (flag === SlotFlag.ChanceMe || flag === SlotFlag.CommonStrongCherry) return 1;
+    if (flag === SlotFlag.Suika || flag === SlotFlag.MidCherry) {
+      const r = Math.random();
+      if (r < 0.650) return 0;
+      if (r < 0.950) return 1;
+      if (r < 0.995) return 2;
+      return 3;
+    }
+    return 0;
+  }
+
+  function rollBombHits100(count) {
+    let hits = 0;
+    for (let b = 0; b < count; b++) {
+      for (let i = 0; i < PROB.BombDrawCount; i++) {
+        if (Math.random() < PROB.BombDrawRate) hits++;
+      }
+    }
+    return hits;
+  }
+
+  function getTsuranukiWinRate(flag, isReal) {
+    if (isRareFlag(flag)) return 1.0;
+    if (flag === SlotFlag.Replay || flag === SlotFlag.Bell3 || flag === SlotFlag.Bell11) {
+      return isReal ? 1.0 : PROB.TsuranukiCloneReplayBellRate;
+    }
+    return PROB.TsuranukiMissRate;
+  }
+
+  function rollHighProbGames() {
+    const r = Math.random();
+    if (r < 0.60) return 8;
+    if (r < 0.90) return 12;
+    return 16;
+  }
+
+  function rollBattleHighProbType() {
+    const pick = randInt(3);
+    if (pick === 0) return { type: HighProbType.Guarantee3G, games: 3 };
+    if (pick === 1) return { type: HighProbType.Guarantee5G, games: 5 };
+    return { type: HighProbType.Infinite, games: 0 };
+  }
+
+  function rollNormalBattleInitialHp() {
+    const r = Math.random();
+    if (r < 0.50) return 2;
+    if (r < 0.90) return 3;
+    return 5;
+  }
+
+  function rollBattleBaseDamageAndCharge(flag) {
+    let chargeGain = 0;
+    switch (flag) {
+      case SlotFlag.Miss: return { dmg: 0, chargeGain: 0 };
+      case SlotFlag.Replay:
+        if (Math.random() < 0.30) chargeGain = 1;
+        return { dmg: 0, chargeGain };
+      case SlotFlag.Bell3: return { dmg: 30, chargeGain: 0 };
+      case SlotFlag.Bell11: {
+        const p = randInt(3);
+        return { dmg: p === 0 ? 30 : (p === 1 ? 50 : 60), chargeGain: 0 };
+      }
+      case SlotFlag.WeakCherry: return { dmg: 100, chargeGain: 0 };
+      case SlotFlag.Suika: return { dmg: 100, chargeGain: 1 };
+      case SlotFlag.ChanceMe: return { dmg: 120, chargeGain: 0 };
+      case SlotFlag.MidCherry: return { dmg: randInt(2) === 0 ? 100 : 150, chargeGain: 1 };
+      case SlotFlag.WeakAnomaly: {
+        const p = randInt(3);
+        return { dmg: p === 0 ? 100 : (p === 1 ? 150 : 200), chargeGain: 2 };
+      }
+      case SlotFlag.ThreeChoiceStrongCherry: {
+        const p = randInt(3);
+        return { dmg: p === 0 ? 150 : (p === 1 ? 200 : 250), chargeGain: 1 };
+      }
+      case SlotFlag.CommonStrongCherry: return { dmg: 300, chargeGain: 1 };
+      case SlotFlag.StrongAnomaly: return { dmg: DEFAULT_BOSS_MAX_HP, chargeGain: 0 };
+      default: return { dmg: 0, chargeGain: 0 };
+    }
+  }
+
+  function getChargeMultiplier(lv) {
+    if (lv === 1) return 1.5;
+    if (lv === 2) return 3.0;
+    if (lv === 3) return 10.0;
+    return 1.0;
+  }
+
+  function rollCirnoAdditionGames() {
+    const jackpot = Math.random() >= 0.90;
+    return { games: jackpot ? 101 : 11, jackpot };
+  }
+
+  function rollForOfAKindStep() {
+    const r = Math.random();
+    if (r < 0.01) return -1;
+    if (r < 0.34) return 10;
+    if (r < 0.67) return 30;
+    return 50;
+  }
+
+  function rollSCBHitGames() {
+    const r = Math.random();
+    if (r < 0.590) return 1;
+    if (r < 0.840) return 2;
+    if (r < 0.945) return 5;
+    if (r < 0.990) return 10;
+    if (r < 0.998) return 20;
+    return 50;
+  }
+
+  function rollSCBInitialLoopRate(stage) {
+    const r = Math.random();
+    if (stage === BossStage.Stage1_Rumia) {
+      return { rate: r < 0.80 ? 90 : (r < 0.99 ? 91 : 94), sisterAfter: false };
+    }
+    if (stage === BossStage.Stage3_Meiling) {
+      return { rate: r < 0.50 ? 91 : (r < 0.80 ? 92 : (r < 0.99 ? 93 : 96)), sisterAfter: false };
+    }
+    if (stage === BossStage.Stage4_Patchouli) {
+      return { rate: r < 0.50 ? 94 : (r < 0.80 ? 95 : (r < 0.99 ? 96 : 99)), sisterAfter: false };
+    }
+    if (stage === BossStage.Stage5_Sakuya) {
+      return { rate: r < 0.30 ? 95 : (r < 0.70 ? 96 : (r < 0.98 ? 97 : 99)), sisterAfter: false };
+    }
+    if (stage === BossStage.Stage6_Remilia) {
+      if (r < 0.70) return { rate: 98, sisterAfter: false };
+      if (r < 0.90) return { rate: 99, sisterAfter: false };
+      return { rate: 99, sisterAfter: true };
+    }
+    return { rate: 90, sisterAfter: false };
+  }
+
+  function rewriteSCBLoopRate(curRate, stage, flag) {
+    if (!isRareFlag(flag)) return { rate: curRate, directEX: false, sister80: false };
+    const r = Math.random();
+    let drawn = curRate;
+    let directEX = false;
+    let sister80 = false;
+    switch (flag) {
+      case SlotFlag.WeakCherry: drawn = r < 0.70 ? 93 : (r < 0.90 ? 94 : 95); break;
+      case SlotFlag.MidCherry: drawn = r < 0.40 ? 93 : (r < 0.70 ? 94 : 95); break;
+      case SlotFlag.Suika: drawn = r < 0.80 ? 94 : (r < 0.90 ? 96 : (r < 0.99 ? 98 : 99)); break;
+      case SlotFlag.ThreeChoiceStrongCherry:
+      case SlotFlag.CommonStrongCherry:
+        drawn = r < 0.30 ? 95 : (r < 0.60 ? 96 : (r < 0.90 ? 97 : (r < 0.95 ? 98 : 99))); break;
+      case SlotFlag.ChanceMe: drawn = r < 0.50 ? 96 : (r < 0.95 ? 97 : (r < 0.99 ? 98 : 99)); break;
+      case SlotFlag.WeakAnomaly: drawn = r < 0.80 ? 97 : (r < 0.95 ? 98 : 99); break;
+      case SlotFlag.StrongAnomaly:
+        if (stage === BossStage.Stage6_Remilia) return { rate: 99, directEX: false, sister80: true };
+        directEX = true;
+        drawn = r < 0.75 ? 98 : 99;
+        break;
+    }
+    const nextRate = drawn <= curRate ? Math.min(99, curRate + 1) : Math.min(99, drawn);
+    return { rate: nextRate, directEX, sister80 };
+  }
+
+  function rollCirnoTimedInitialLoopRate() {
+    const r = Math.random();
+    if (r < 0.70) return 97;
+    if (r < 0.95) return 98;
+    return 99;
+  }
+
+  function rollSisterFightInitialLoopRate() {
+    const r = Math.random();
+    if (r < 0.70) return 60;
+    if (r < 0.90) return 70;
+    return 80;
+  }
+
+  function rollTargetLevel(setting, cycleNumber) {
+    const s = Math.max(1, Math.min(6, setting)) - 1;
+    let tbl = LEVEL_WEIGHTS.normal;
+    if (cycleNumber === 5) tbl = LEVEL_WEIGHTS.c5;
+    else if (cycleNumber === 10) tbl = LEVEL_WEIGHTS.c10;
+    else if (cycleNumber === 15) tbl = LEVEL_WEIGHTS.c15;
+    else if (cycleNumber === 20) tbl = LEVEL_WEIGHTS.c20;
+    const roll = randInt(1000);
+    let acc = 0;
+    for (let i = 0; i < tbl.length; i++) {
+      acc += tbl[i][s];
+      if (roll < acc) return i + 1;
+    }
+    return tbl.length;
+  }
+
+  function calcCarryOver(pts) {
+    if (pts <= 1000) return 0;
+    return Math.min(pts - 1000, PROB.MaxCarryOver);
+  }
+
+  function isInATFamily(st) {
+    return st === GameState.NormalAT || st === GameState.UpperAT_EX || st === GameState.ATLastAttack
+      || st === GameState.Battle || st === GameState.SpellCardBreak || st === GameState.CirnoMathZone
+      || st === GameState.SisterFight || st === GameState.ForOfAKind || st === GameState.Hanseikai;
+  }
+
+  // =========================================================================
+  // 3. SlotEngine (1:1 Port of SlotEngine.cs)
+  // =========================================================================
+  class SlotEngine {
+    constructor(initialSetting = 1) {
+      this.setting = Math.max(1, Math.min(6, initialSetting));
+      this.isResetMode = false;
+      this.logs = [];
+      this.slumpHistory = [];
+      this.resetSession(true);
+    }
+
+    get netMedals() { return this.totalOut - this.totalIn; }
+    get payoutRate() { return this.totalIn > 0 ? (this.totalOut / this.totalIn) * 100.0 : 0.0; }
+    get advantageZoneNetMedals() { return this.netMedals - this.advantageZoneBaseNetMedals; }
+    get ceilingCycle() { return this.isResetMode ? PROB.ResetCeiling : PROB.StdCeiling; }
+    get selfLevel() { return Math.floor(this.currentPoints / PROB.PointsPerLevel); }
+    get currentBossInfo() { return BOSS_DB[this.currentBossStage]; }
+    get tsuranukiCurrentGameIndex() { return PROB.TsuranukiGames - this.tsuranukiRemainingGames; }
+    get tsuranukiRealAppeared() {
+      return this.gameState === GameState.TsuranukiChallenge
+        && this.tsuranukiCurrentGameIndex > this.tsuranukiRealGameIndex;
+    }
+    get isZeroGPhase() {
+      return (this.gameState === GameState.SpellCardBreak && !this.scbStartGamePending)
+        || (this.gameState === GameState.CirnoMathZone && !this.cirnoStartGamePending);
+    }
+
+    setSetting(s) {
+      const clamped = Math.max(1, Math.min(6, s));
+      if (this.setting === clamped) return;
+      this.setting = clamped;
+      this.addLog(`設定を【設定${this.setting}】へ変更（次周期から目標Lvテーブル反映）`, 'hi-gold');
+    }
+
+    setResetMode(rm) {
+      if (this.isResetMode === rm) return;
+      this.isResetMode = rm;
+      this.addLog(this.isResetMode ? '朝イチ設定変更モードON（天井：15周期 / 600G）' : '通常天井モード（天井：25周期 / 1,000G）', 'hi-cyan');
+    }
+
+    resetSession(silentInit = false) {
+      this.totalSpins = 0;
+      this.normalSpinsTotal = 0;
+      this.normalSpinsSinceAT = 0;
+      this.atFirstHitCount = 0;
+      this.credits = PROB.MaxCredits;
+      this.autoRefillCount = 0;
+      this.totalIn = 0;
+      this.totalOut = 0;
+      this.peakNetMedals = 0;
+      this.minNetMedals = 0;
+      this.maxMY = 0;
+      this.advantageZoneBaseNetMedals = 0;
+      this.advantageZoneCutCount = 0;
+      this.slumpHistory = [{ spin: 0, net: 0, ev: SlumpEvent.None }];
+      this.gameState = GameState.Normal;
+      this.carryOverPoints = 0;
+      this.consecutiveAnomalyCount = 0;
+      this.resetATRuntimeFields();
+      this.tsuranukiRemainingGames = 0;
+      this.tsuranukiRealGameIndex = 0;
+      this.tsuranukiFromEnding = false;
+      this.lastSpinResult = null;
+      this.logs = [];
+      this.startNewCycle(1, 0, false);
+      this.addLog(silentInit
+        ? `設定${this.setting}で初期化（第1周期 目標Lv${this.initialTargetLevel}）`
+        : `遊技データリセット（設定${this.setting}・第1周期 目標Lv${this.initialTargetLevel}）`);
+    }
+
+    resetATRuntimeFields() {
+      this.isUpperATMode = false;
+      this.currentBossStage = BossStage.Stage1_Rumia;
+      this.bossHp = DEFAULT_BOSS_MAX_HP;
+      this.atRemainingGames = 0;
+      this.atTotalGamesThisRun = 0;
+      this.atNetMedalsThisRun = 0;
+      this.atHadBattleThisRun = false;
+      this.battleCountThisAT = 0;
+      this.bossDefeatedCountThisAT = 0;
+      this.battleHighProb = HighProbType.None;
+      this.battleHighProbRemainingGames = 0;
+      this.battleBombStock = 0;
+
+      this.playerHp = 0;
+      this.playerMaxHp = 0;
+      this.battleChargeLevel = 0;
+      this.battleGutsPercent = 0;
+      this.battleTurnCount = 0;
+      this.battleConsecutiveMissCount = 0;
+      this.battleLastRoleCategory = 'None';
+      this.battleSameRoleStreak = 0;
+      this.remiliaCounterAtk2Active = false;
+      this.sakuyaCounterAtk3Pending = false;
+      this.battleStartedFromLastAttack = false;
+      this.battleIsRunThroughRelief = false;
+      this.battleStrongAnomalyUpgraded = false;
+
+      this.kinkiRemainingGames = 0;
+      this.kinkiAccumulatedGames = 0;
+
+      this.scbHitsDone = 0;
+      this.scbGuaranteeHits = 0;
+      this.scbLoopRate = 0;
+      this.scbAccumulatedGames = 0;
+      this.scbStartGamePending = false;
+      this.scbDirectEXAfter = false;
+      this.scbSisterFightAfter = false;
+      this.scbSisterFight80 = false;
+
+      this.cirnoSecondsElapsed = 0;
+      this.cirnoMinGuaranteeGames = 0;
+      this.cirnoLoopRate = 0;
+      this.cirnoAccumulatedGames = 0;
+      this.cirnoStartGamePending = false;
+      this.cirnoDualRollBest = false;
+      this.cirnoDirectEXAfter = false;
+
+      this.sisterFightHitsDone = 0;
+      this.sisterFightLoopRate = 0;
+      this.sisterFightAccumulatedDamage = 0;
+
+      this.hanseikaiRemainingGames = 0;
+    }
+
+    startNewCycle(cycleNumber, carryPts, isDekire) {
+      this.currentCycleNumber = cycleNumber;
+      this.currentCycleGame = 0;
+      this.currentPoints = Math.max(0, Math.min(PROB.MaxCarryOver, carryPts));
+      this.initialTargetLevel = rollTargetLevel(this.setting, cycleNumber);
+      this.effectiveTargetLevel = this.initialTargetLevel;
+      this.bombStock = 0;
+      this.bombReductionTotal = 0;
+      this.minusSevenReliefActive = false;
+      this.highProbRemainingGames = 0;
+      this.isDekirePullbackCycle = isDekire;
+    }
+
+    enterATRun(stage, initialGames, upperAT) {
+      this.resetATRuntimeFields();
+      this.currentBossStage = stage;
+      this.isUpperATMode = upperAT || stage === BossStage.StageEX_Flandre;
+      this.bossHp = DEFAULT_BOSS_MAX_HP;
+      this.atRemainingGames = initialGames;
+      this.atTotalGamesThisRun = initialGames;
+      this.gameState = this.isUpperATMode ? GameState.UpperAT_EX : GameState.NormalAT;
+    }
+
+    finishATToNormal() {
+      const carry = this.carryOverPoints;
+      this.carryOverPoints = 0;
+      this.resetATRuntimeFields();
+      this.gameState = GameState.Normal;
+      this.startNewCycle(1, carry, false);
+    }
+
+    // Debug helpers
+    debugEnterAT(stage = BossStage.Stage1_Rumia, initialGames = 20) {
+      this.atFirstHitCount++;
+      this.normalSpinsSinceAT = 0;
+      this.enterATRun(stage, initialGames, stage === BossStage.StageEX_Flandre);
+      this.addLog(`【デバッグ】${this.currentBossInfo.stageLabel}(${this.currentBossInfo.bossName}) AT ${initialGames}G へ直接突入`, 'hi-gold');
+    }
+
+    debugForceBattle(stageOverride = null) {
+      if (this.gameState === GameState.Normal) {
+        this.debugEnterAT(stageOverride || BossStage.Stage1_Rumia, 20);
+      } else if (stageOverride && stageOverride !== this.currentBossStage) {
+        this.currentBossStage = stageOverride;
+        this.isUpperATMode = stageOverride === BossStage.StageEX_Flandre;
+        this.bossHp = DEFAULT_BOSS_MAX_HP;
+      }
+      this.startBattle(null, false, false, false);
+      this.addLog(`【デバッグ】${this.currentBossInfo.stageLabel} ${this.currentBossInfo.bossName}戦 強制開始 (HP:${this.playerHp}/根性:${this.battleGutsPercent}%)`, 'hi-red');
+    }
+
+    debugForceHanseikai() {
+      if (this.gameState === GameState.Normal) {
+        this.atFirstHitCount++;
+        this.normalSpinsSinceAT = 0;
+        this.enterATRun(BossStage.Stage1_Rumia, 0, false);
+      } else {
+        this.atRemainingGames = 0;
+        this.atHadBattleThisRun = false;
+      }
+      this.hanseikaiRemainingGames = PROB.HanseikaiGames;
+      this.gameState = GameState.Hanseikai;
+      this.addLog('【デバッグ】完全駆け抜け救済『反省会(10G)』へ直接突入', 'hi-cyan');
+    }
+
+    debugForceLongFreeze() {
+      const res = {
+        spinNumber: this.totalSpins,
+        flag: SlotFlag.StrongAnomaly,
+        cherryDetail: 'デバッグ強制フリーズ',
+        medalPayout: 0,
+        gamesAdded: 0,
+        summaryMessage: ''
+      };
+      this.consecutiveAnomalyCount = 0;
+      this.triggerLongFreeze(res);
+      this.recordSlumpPoint(SlumpEvent.LongFreeze);
+      this.lastSpinResult = res;
+    }
+
+    instantFinishSpecialZone() {
+      if (this.gameState === GameState.SpellCardBreak) {
+        const fixed = this.currentBossInfo.instantCancelGames;
+        const finalG = this.scbHitsDone === 0 ? fixed : Math.max(this.scbAccumulatedGames, fixed);
+        this.scbAccumulatedGames = finalG;
+        this.scbStartGamePending = false;
+        const msg = this.finishSpellCardBreak(finalG, true);
+        this.lastSpinResult = {
+          spinNumber: this.totalSpins,
+          flag: this.lastSpinResult ? this.lastSpinResult.flag : SlotFlag.Miss,
+          cherryDetail: '',
+          medalPayout: 0,
+          gamesAdded: finalG,
+          summaryMessage: msg
+        };
+        return msg;
+      }
+      if (this.gameState === GameState.CirnoMathZone) {
+        let g = 0;
+        while (this.gameState === GameState.CirnoMathZone && g < 300) { this.spin(); g++; }
+        return `チルノの算数教室一括精算完了（計+${this.cirnoAccumulatedGames}G）`;
+      }
+      if (this.gameState === GameState.SisterFight) {
+        let g = 0;
+        while (this.gameState === GameState.SisterFight && g < 100) { this.spin(); g++; }
+        return `姉妹喧嘩モード一括精算完了（蓄積ダメ:${this.sisterFightAccumulatedDamage}）`;
+      }
+      if (this.gameState === GameState.ForOfAKind) {
+        let g = 0;
+        while (this.gameState === GameState.ForOfAKind && g < 10) { this.spin(); g++; }
+        return `禁忌一括精算完了（計+${this.kinkiAccumulatedGames}G）`;
+      }
+      return '';
+    }
+
+    // Main Spin Entry
+    spin(forcedFlag = null) {
+      if (this.gameState === GameState.SpellCardBreak && !this.scbStartGamePending) {
+        const z = {
+          spinNumber: this.totalSpins,
+          flag: this.lastSpinResult ? this.lastSpinResult.flag : SlotFlag.Miss,
+          cherryDetail: '0G連ボタン連打（G数・メダル非消費）',
+          medalPayout: 0,
+          gamesAdded: 0,
+          summaryMessage: ''
+        };
+        this.resolveSCBZeroGHit(z);
+        this.lastSpinResult = z;
+        return z;
+      }
+      if (this.gameState === GameState.CirnoMathZone && !this.cirnoStartGamePending) {
+        const z = {
+          spinNumber: this.totalSpins,
+          flag: this.lastSpinResult ? this.lastSpinResult.flag : SlotFlag.Miss,
+          cherryDetail: '0G連秒数連打（G数・メダル非消費）',
+          medalPayout: 0,
+          gamesAdded: 0,
+          summaryMessage: ''
+        };
+        this.resolveCirnoZeroGSecond(z);
+        this.lastSpinResult = z;
+        return z;
+      }
+
+      // 1. Hopperless Auto-BET
+      if (this.credits < PROB.BetCost) {
+        this.credits += PROB.MaxCredits;
+        this.autoRefillCount++;
+      }
+      this.credits -= PROB.BetCost;
+      this.totalIn += PROB.BetCost;
+      this.totalSpins++;
+
+      // 2. Flag Roll
+      let flag, cherryDetail = '';
+      let forcedByCharge4 = false;
+      if (this.gameState === GameState.Battle && this.battleChargeLevel >= 4 && !forcedFlag) {
+        flag = SlotFlag.StrongAnomaly;
+        forcedByCharge4 = true;
+      } else if (forcedFlag) {
+        flag = forcedFlag;
+      } else {
+        const rolled = rollFlag(this.gameState, this.isUpperATMode);
+        flag = rolled.flag;
+        cherryDetail = rolled.cherryDetail;
+      }
+
+      // 3. Payout
+      const payout = getMedalPayout(flag);
+      this.totalOut += payout;
+      this.credits = Math.min(PROB.MaxCredits, this.credits + payout);
+
+      const res = {
+        spinNumber: this.totalSpins,
+        flag,
+        cherryDetail,
+        medalPayout: payout,
+        gamesAdded: 0,
+        wonATThisSpin: false,
+        triggeredLongFreeze: false,
+        summaryMessage: ''
+      };
+
+      // 4. Long Freeze (2 consecutive natural anomalies)
+      if (!forcedByCharge4 && isAnomalyFlag(flag)) {
+        this.consecutiveAnomalyCount++;
+      } else if (!forcedByCharge4) {
+        this.consecutiveAnomalyCount = 0;
+      }
+
+      if (!forcedByCharge4 && this.consecutiveAnomalyCount >= 2 && this.gameState !== GameState.ForOfAKind) {
+        this.consecutiveAnomalyCount = 0;
+        res.triggeredLongFreeze = true;
+        res.wonATThisSpin = true;
+        this.triggerLongFreeze(res);
+        this.recordSlumpPoint(SlumpEvent.LongFreeze);
+        this.lastSpinResult = res;
+        return res;
+      }
+
+      const wasUpper = this.isUpperATMode;
+
+      // 5. State Resolution
+      switch (this.gameState) {
+        case GameState.Normal: this.resolveNormalSpin(res); break;
+        case GameState.TsuranukiChallenge: this.resolveTsuranukiSpin(res); break;
+        case GameState.ForOfAKind: this.resolveForOfAKindSpin(res); break;
+        case GameState.NormalAT:
+        case GameState.UpperAT_EX: this.resolveATNormalPartSpin(res); break;
+        case GameState.ATLastAttack: this.resolveATLastAttackSpin(res); break;
+        case GameState.Battle: this.resolveBattleSpin(res, forcedByCharge4); break;
+        case GameState.SpellCardBreak: this.resolveSCBStartSpin(res); break;
+        case GameState.CirnoMathZone: this.resolveCirnoStartSpin(res); break;
+        case GameState.SisterFight: this.resolveSisterFightSpin(res); break;
+        case GameState.Hanseikai: this.resolveHanseikaiSpin(res); break;
+      }
+
+      // 6. Advantage Zone 2,400-medal cut
+      if (isInATFamily(this.gameState) && this.advantageZoneNetMedals >= PROB.EndingThreshold) {
+        this.triggerEndingToTsuranuki(res);
+      }
+
+      let ev = SlumpEvent.None;
+      if (!wasUpper && this.isUpperATMode) ev = SlumpEvent.EnterEX;
+      else if (res.wonATThisSpin) ev = SlumpEvent.ATHit;
+      this.recordSlumpPoint(ev);
+      this.lastSpinResult = res;
+      return res;
+    }
+
+    triggerLongFreeze(res) {
+      const alreadyInAT = isInATFamily(this.gameState);
+      const carryG = alreadyInAT ? this.atRemainingGames : 0;
+      const carryTotal = alreadyInAT ? this.atTotalGamesThisRun : 0;
+      const carryNet = alreadyInAT ? this.atNetMedalsThisRun : 0;
+      if (this.gameState === GameState.Normal) {
+        this.atFirstHitCount++;
+        this.normalSpinsSinceAT = 0;
+        this.carryOverPoints = calcCarryOver(this.currentPoints);
+        this.bombStock = 0;
+        this.highProbRemainingGames = 0;
+      }
+      this.enterATRun(BossStage.StageEX_Flandre, carryG + PROB.InitialATGames, true);
+      if (alreadyInAT) {
+        this.atTotalGamesThisRun = carryTotal + PROB.InitialATGames;
+        this.atNetMedalsThisRun = carryNet;
+      }
+      this.startForOfAKind();
+      res.summaryMessage = '【ロングフリーズ発生!!】異変目2連続 → 上位AT(EX)＋初期20G＋特化『禁忌』直行！';
+      this.addLog(res.summaryMessage, 'hi-violet');
+    }
+
+    triggerEndingToTsuranuki(res) {
+      const advNet = this.advantageZoneNetMedals;
+      const runNet = this.atNetMedalsThisRun;
+      this.advantageZoneCutCount++;
+      this.advantageZoneBaseNetMedals = this.netMedals;
+      this.tsuranukiFromEnding = true;
+      this.tsuranukiRemainingGames = PROB.TsuranukiGames;
+      this.tsuranukiRealGameIndex = randInt(PROB.TsuranukiGames);
+      this.gameState = GameState.TsuranukiChallenge;
+      const runStr = (runNet >= 0 ? '+' : '') + runNet.toLocaleString();
+      res.summaryMessage = `【有利区間完走エンディング!!】有利区間差枚 +${advNet.toLocaleString()}枚（今回AT ${runStr}枚）→ 切断＆『ツラヌキチャレンジ(4G・50%)』突入！`;
+      this.addLog(res.summaryMessage, 'hi-gold');
+    }
+
+    // Normal Mode
+    resolveNormalSpin(res) {
+      this.normalSpinsTotal++;
+      this.normalSpinsSinceAT++;
+      this.currentCycleGame++;
+      const isPointPart = this.currentCycleGame <= PROB.PointPartEnd;
+      const notes = [];
+
+      if (isPointPart) {
+        const wasHigh = this.highProbRemainingGames > 0;
+        const pts = getNormalPoints(res.flag, wasHigh);
+        if (pts > 0) {
+          this.currentPoints += pts;
+          notes.push(`+${pts}pt${wasHigh && res.flag !== SlotFlag.StrongAnomaly ? '(高確×2)' : ''}`);
+        }
+        if (res.flag === SlotFlag.WeakAnomaly) {
+          const addG = rollHighProbGames();
+          this.highProbRemainingGames += addG;
+          notes.push(wasHigh ? `異変高確+${addG}G上乗せ` : `異変高確突入(${addG}G)`);
+        } else if (wasHigh) {
+          this.highProbRemainingGames = Math.max(0, this.highProbRemainingGames - 1);
+        }
+
+        const bombs = rollBombCount(res.flag);
+        if (bombs > 0) {
+          const red = rollBombHits100(bombs);
+          this.bombStock += bombs;
+          this.bombReductionTotal += red;
+          this.effectiveTargetLevel -= red;
+          notes.push(`ボム+${bombs}(内部Lv-${red})`);
+        }
+
+        if (this.currentCycleGame === PROB.PointPartEnd) {
+          if (this.highProbRemainingGames > 0) {
+            this.highProbRemainingGames = 0;
+            notes.push('32G到達・異変高確終了');
+          }
+          if (this.currentPoints < PROB.PointsPerLevel) {
+            this.minusSevenReliefActive = true;
+            this.effectiveTargetLevel -= PROB.MinusSevenDelta;
+            notes.push(`【-7Lv救済発動!】目標Lv→${this.effectiveTargetLevel}`);
+            this.addLog(`第${this.currentCycleNumber}周期32G終了時 ${this.currentPoints}pt(<100pt) → 目標Lv -7救済発動！(目標Lv${this.effectiveTargetLevel})`, 'hi-cyan');
+          } else {
+            notes.push('ジャッジパート(33G〜40G)突入');
+          }
+        }
+      } else {
+        if (res.flag === SlotFlag.StrongAnomaly) {
+          this.currentPoints += 1000;
+          notes.push('ジャッジ中強異変目! +1,000pt(10Lv)');
+        } else if (isRareFlag(res.flag)) {
+          if (Math.random() < PROB.JudgeRareUpRate) {
+            this.currentPoints += PROB.PointsPerLevel;
+            notes.push('ジャッジ中レア役10%当選! +1Lv(+100pt)');
+          } else {
+            notes.push('ジャッジ中レア役(Lv昇格非当選)');
+          }
+        }
+      }
+
+      if (this.currentCycleGame >= PROB.CycleLength) {
+        this.resolveCycleJudge(res, notes);
+      }
+
+      res.summaryMessage = notes.length === 0
+        ? `${getFlagName(res.flag)}（第${this.currentCycleNumber}周期 ${this.currentCycleGame}G）`
+        : `${getFlagName(res.flag)}：` + notes.join(' / ');
+    }
+
+    resolveCycleJudge(res, notes) {
+      const reachedCeiling = this.currentCycleNumber >= this.ceilingCycle;
+      if (reachedCeiling) {
+        this.currentPoints += 1000;
+        notes.push(`【天井到達(${this.ceilingCycle}周期)】内部+1,000pt確定!`);
+      }
+      const finalSelf = this.selfLevel;
+      const finalTarget = this.effectiveTargetLevel;
+      const usedBombs = this.bombStock;
+      const usedRed = this.bombReductionTotal;
+      const won = this.isDekirePullbackCycle || reachedCeiling || finalSelf >= finalTarget;
+
+      if (usedBombs > 0) notes.push(`ボム${usedBombs}個発動(計Lv-${usedRed})→消滅`);
+      const nextCarry = this.isDekirePullbackCycle ? 0 : calcCarryOver(this.currentPoints);
+      this.carryOverPoints = nextCarry;
+
+      if (won) {
+        res.wonATThisSpin = true;
+        this.atFirstHitCount++;
+        this.normalSpinsSinceAT = 0;
+        this.bombStock = 0;
+        this.bombReductionTotal = 0;
+
+        if (finalTarget <= -3 && !this.isDekirePullbackCycle && !reachedCeiling && this.currentCycleNumber !== 20) {
+          this.tsuranukiFromEnding = false;
+          this.tsuranukiRemainingGames = PROB.TsuranukiGames;
+          this.tsuranukiRealGameIndex = randInt(PROB.TsuranukiGames);
+          this.gameState = GameState.TsuranukiChallenge;
+          notes.push(`【AT当選(目標Lv${finalTarget})】ツラヌキチャレンジ(4G)突入!`);
+          this.addLog(`第${this.currentCycleNumber}周期 突破(自Lv${finalSelf}≧目標Lv${finalTarget}) → ツラヌキチャレンジ(4G)突入！`, 'hi-gold');
+        } else {
+          let startG = PROB.InitialATGames;
+          if (!this.isDekirePullbackCycle && !reachedCeiling && this.currentCycleNumber === 20) {
+            const c = rollCirnoAdditionGames();
+            startG += c.games;
+            notes.push(c.jackpot ? `20周期『チルノ算数教室』大成功 +${c.games}G!` : `20周期『チルノ算数教室』+${c.games}G!`);
+          }
+          this.enterATRun(BossStage.Stage1_Rumia, startG, false);
+          notes.push(`【AT当選!】通常AT 初期${startG}G開始(次回持越:${this.carryOverPoints}pt)`);
+          this.addLog(`第${this.currentCycleNumber}周期 突破(自Lv${finalSelf}≧目標Lv${finalTarget}) → 通常AT ${startG}G開始`, 'hi-gold');
+        }
+      } else {
+        const failed = this.currentCycleNumber;
+        notes.push(`周期失敗(自Lv${finalSelf} < 目標Lv${finalTarget}) → 次周期へ`);
+        this.addLog(`第${failed}周期 失敗（自Lv${finalSelf} < 目標Lv${finalTarget}）→ 第${failed + 1}周期へ`);
+        this.startNewCycle(failed + 1, nextCarry, false);
+      }
+    }
+
+    // Tsuranuki Challenge (4G, 1 random Real Flandre + 3 Clones)
+    resolveTsuranukiSpin(res) {
+      const idx = PROB.TsuranukiGames - this.tsuranukiRemainingGames;
+      const isReal = idx === this.tsuranukiRealGameIndex;
+      this.tsuranukiRemainingGames = Math.max(0, this.tsuranukiRemainingGames - 1);
+      const winRate = getTsuranukiWinRate(res.flag, isReal);
+      const success = winRate >= 1.0 || Math.random() < winRate;
+      const formTag = isReal ? '【フラン本体!!】' : '【分身】';
+
+      if (success) {
+        this.tsuranukiRemainingGames = 0;
+        this.tsuranukiFromEnding = false;
+        this.enterATRun(BossStage.StageEX_Flandre, PROB.InitialATGames, true);
+        this.startForOfAKind();
+        let reason;
+        if (isRareFlag(res.flag)) reason = `${formTag}${getFlagName(res.flag)}で問答無用突破!!`;
+        else if (res.flag === SlotFlag.Replay || res.flag === SlotFlag.Bell3 || res.flag === SlotFlag.Bell11) {
+          reason = isReal ? `${formTag}${getFlagName(res.flag)}で全小役確定突破!!` : `${formTag}${getFlagName(res.flag)}で自力突破!!(3.8%)`;
+        } else reason = `${formTag}ハズレ1%の薄いとこ突破!!`;
+        res.summaryMessage = `【ツラヌキチャレンジ突破!!】${reason} → 最上位特化『禁忌』＋上位AT(EX)直行！`;
+        this.addLog(res.summaryMessage, 'hi-violet');
+        return;
+      }
+
+      if (this.tsuranukiRemainingGames > 0) {
+        const nextHint = (this.tsuranukiRemainingGames === 1 && !this.tsuranukiRealAppeared)
+          ? ' ★次G(最終G)は本体確定!! 全小役で突破!!' : '';
+        res.summaryMessage = `【ツラヌキチャレンジ ${idx + 1}/4G】${formTag}${getFlagName(res.flag)} 非当選（残${this.tsuranukiRemainingGames}G）${nextHint}`;
+        return;
+      }
+
+      if (this.tsuranukiFromEnding) {
+        this.tsuranukiFromEnding = false;
+        this.resetATRuntimeFields();
+        this.gameState = GameState.Normal;
+        this.startNewCycle(1, 0, true);
+        res.summaryMessage = 'ツラヌキチャレンジ(4G)失敗 → 通常時へ（次1周期目はAT確定引き戻し）';
+        this.addLog(res.summaryMessage, 'hi-cyan');
+      } else {
+        this.enterATRun(BossStage.Stage1_Rumia, PROB.InitialATGames, false);
+        res.summaryMessage = 'ツラヌキチャレンジ(4G)失敗 → 即座に通常AT（初期20G・Stage1 ルーミア）へ突入！';
+        this.addLog(res.summaryMessage, 'hi-gold');
+      }
+    }
+
+    // AT Normal Part
+    resolveATNormalPartSpin(res) {
+      this.atNetMedalsThisRun += res.medalPayout - PROB.BetCost;
+      this.atRemainingGames = Math.max(0, this.atRemainingGames - 1);
+
+      const inHigh = this.battleHighProb !== HighProbType.None;
+      const hadGuar = this.battleHighProb === HighProbType.Guarantee3G || this.battleHighProb === HighProbType.Guarantee5G;
+      let addG = 0, enterBattle = false, fixedHp = null, strongWin = false;
+      const notes = [];
+
+      switch (res.flag) {
+        case SlotFlag.Miss:
+        case SlotFlag.Bell3:
+        case SlotFlag.Bell11:
+        case SlotFlag.Replay:
+          if (inHigh && Math.random() < (1.0 / 40.0)) {
+            enterBattle = true;
+            notes.push('バトル高確中1/40当選!');
+          }
+          break;
+        case SlotFlag.WeakCherry:
+          if (Math.random() < 0.05) {
+            const c = rollCirnoAdditionGames();
+            addG += c.games;
+            notes.push(c.jackpot ? `弱チェ5%『チルノ算数教室』大成功 +${c.games}G!` : `弱チェ5%『チルノ算数教室』失敗でも +${c.games}G!`);
+          }
+          if (inHigh) { enterBattle = true; notes.push('バトル高確中・弱チェでバトル確定!'); }
+          break;
+        case SlotFlag.Suika:
+          if (inHigh) { enterBattle = true; notes.push('バトル高確中・スイカでバトル確定!'); }
+          else this.assignBattleHighProb(notes);
+          break;
+        case SlotFlag.MidCherry:
+          if (Math.random() < 0.25) { addG += 10; notes.push('中チェ25%直乗せ +10G!'); }
+          if (inHigh) { enterBattle = true; notes.push('バトル高確中・中チェでバトル確定!'); }
+          else this.assignBattleHighProb(notes);
+          break;
+        case SlotFlag.ChanceMe:
+          addG += 10; enterBattle = true;
+          if (inHigh || Math.random() < PROB.ATNormalChanceMeBombRate) {
+            this.battleBombStock++;
+            notes.push('チャンス目 +10G & ボム+1 & バトル確定!');
+          } else notes.push('チャンス目 +10G & バトル確定!');
+          break;
+        case SlotFlag.WeakAnomaly:
+          addG += 10; enterBattle = true; fixedHp = 5;
+          notes.push('弱異変目 +10G & バトル確定(HP5固定)!');
+          break;
+        case SlotFlag.ThreeChoiceStrongCherry:
+        case SlotFlag.CommonStrongCherry:
+          addG += 20; enterBattle = true;
+          if (inHigh || Math.random() < PROB.ATNormalStrongCherryBombRate) {
+            this.battleBombStock++;
+            notes.push('強チェリー +20G & ボム+1 & バトル確定!');
+          } else notes.push('強チェリー +20G & バトル確定!');
+          break;
+        case SlotFlag.StrongAnomaly:
+          addG += 30; enterBattle = true; fixedHp = 10; strongWin = true;
+          notes.push('強異変目 +30G & バトル確定(HP10固定・勝利＆報酬優遇)!');
+          break;
+      }
+
+      if (addG > 0) {
+        this.atRemainingGames += addG;
+        this.atTotalGamesThisRun += addG;
+        res.gamesAdded = addG;
+      }
+
+      let isLastAttack = false;
+      if (!enterBattle && this.atRemainingGames <= 0) {
+        if (isRareFlag(res.flag)) {
+          enterBattle = true; isLastAttack = true; notes.push('最終Gレア役 → バトル突入確定!');
+        } else if (hadGuar && this.battleHighProbRemainingGames > 0) {
+          enterBattle = true; isLastAttack = true; notes.push('最終Gバトル高確保証残存 → バトル突入確定!');
+        }
+      } else if (enterBattle && this.atRemainingGames <= 0) {
+        isLastAttack = true;
+      }
+
+      if (enterBattle) {
+        this.startBattle(fixedHp, isLastAttack, strongWin, false);
+        const msg = notes.join(' / ') + ` → ${this.currentBossInfo.stageLabel} ${this.currentBossInfo.bossName}戦(HP:${this.playerHp}, 根性:${this.battleGutsPercent}%)`;
+        res.summaryMessage = msg;
+        this.addLog(msg, 'hi-red');
+        return;
+      }
+
+      if (hadGuar) {
+        this.battleHighProbRemainingGames = Math.max(0, this.battleHighProbRemainingGames - 1);
+        if (this.battleHighProbRemainingGames === 0) {
+          this.battleHighProb = HighProbType.None;
+          notes.push('バトル高確終了');
+        }
+      }
+
+      if (this.atRemainingGames <= 0) {
+        if (!this.atHadBattleThisRun) {
+          this.currentBossStage = BossStage.Stage1_Rumia;
+          this.isUpperATMode = false;
+          this.bossHp = DEFAULT_BOSS_MAX_HP;
+          this.startBattle(null, false, false, true);
+          res.summaryMessage = `AT残り0G（駆け抜け）→【救済Stage1 ルーミア戦】突入！(自機HP:${this.playerHp} / 根性:${this.battleGutsPercent}% / 敗北時は反省会10Gへ)`;
+          this.addLog(res.summaryMessage, 'hi-cyan');
+        } else {
+          const totG = this.atTotalGamesThisRun, atN = this.atNetMedalsThisRun;
+          this.finishATToNormal();
+          res.summaryMessage = `AT終了（累計${totG}G / AT差枚 ${atN >= 0 ? '+' : ''}${atN.toLocaleString()}枚）→ 通常第1周期へ`;
+          this.addLog(res.summaryMessage);
+        }
+        return;
+      }
+
+      const modeLabel = this.isUpperATMode ? '上位AT(EX)' : `通常AT(${this.currentBossInfo.stageLabel})`;
+      res.summaryMessage = notes.length === 0
+        ? `${modeLabel}：${getFlagName(res.flag)}（残り${this.atRemainingGames}G）`
+        : `${modeLabel}：${getFlagName(res.flag)} → ${notes.join(' / ')}（残り${this.atRemainingGames}G）`;
+    }
+
+    assignBattleHighProb(notes) {
+      const rolled = rollBattleHighProbType();
+      this.battleHighProb = rolled.type;
+      this.battleHighProbRemainingGames = rolled.games;
+      notes.push(getBattleHighProbName(rolled.type, rolled.games) + '移行!');
+    }
+
+    resolveATLastAttackSpin(res) {
+      this.atNetMedalsThisRun += res.medalPayout - PROB.BetCost;
+      if (isRareFlag(res.flag)) {
+        let addG = 0, fixedHp = null, strongWin = false;
+        if (res.flag === SlotFlag.ChanceMe) {
+          addG = 10;
+          if (Math.random() < PROB.ATNormalChanceMeBombRate) this.battleBombStock++;
+        } else if (res.flag === SlotFlag.WeakAnomaly) { addG = 10; fixedHp = 5; }
+        else if (res.flag === SlotFlag.ThreeChoiceStrongCherry || res.flag === SlotFlag.CommonStrongCherry) {
+          addG = 20;
+          if (Math.random() < PROB.ATNormalStrongCherryBombRate) this.battleBombStock++;
+        } else if (res.flag === SlotFlag.StrongAnomaly) { addG = 30; fixedHp = 10; strongWin = true; }
+        else if (res.flag === SlotFlag.MidCherry && Math.random() < 0.25) { addG = 10; }
+
+        if (addG > 0) {
+          this.atRemainingGames += addG;
+          this.atTotalGamesThisRun += addG;
+          res.gamesAdded = addG;
+        }
+        this.startBattle(fixedHp, this.atRemainingGames <= 0, strongWin, false);
+        res.summaryMessage = `【LAST ATTACK成功!!】${getFlagName(res.flag)} → ${this.currentBossInfo.bossName}戦再突入(敵HP:${this.bossHp}引継 / 自機HP:${this.playerHp})！`;
+        this.addLog(res.summaryMessage, 'hi-gold');
+        return;
+      }
+
+      const totG = this.atTotalGamesThisRun, atN = this.atNetMedalsThisRun;
+      this.finishATToNormal();
+      res.summaryMessage = `LAST ATTACK失敗（${getFlagName(res.flag)}）→ AT終了（計${totG}G / 差枚 ${atN >= 0 ? '+' : ''}${atN.toLocaleString()}枚）`;
+      this.addLog(res.summaryMessage);
+    }
+
+    // Battle System
+    startBattle(fixedHp, fromLastAttack, strongUpgraded, isRunThroughRelief) {
+      this.atHadBattleThisRun = true;
+      this.battleCountThisAT++;
+      this.battleHighProb = HighProbType.None;
+      this.battleHighProbRemainingGames = 0;
+      const hp = fixedHp !== null ? fixedHp : rollNormalBattleInitialHp();
+      this.playerHp = hp;
+      this.playerMaxHp = hp;
+      this.battleChargeLevel = 0;
+      this.battleTurnCount = 0;
+      this.battleConsecutiveMissCount = 0;
+      this.battleLastRoleCategory = 'None';
+      this.battleSameRoleStreak = 0;
+      this.remiliaCounterAtk2Active = false;
+      this.sakuyaCounterAtk3Pending = false;
+      this.battleStartedFromLastAttack = fromLastAttack;
+      this.battleIsRunThroughRelief = isRunThroughRelief;
+      this.battleStrongAnomalyUpgraded = strongUpgraded;
+      this.battleGutsPercent = Math.max(PROB.GutsMin, 100 - this.atRemainingGames);
+      this.gameState = GameState.Battle;
+    }
+
+    resolveBattleSpin(res, forcedByCharge4) {
+      this.atNetMedalsThisRun += res.medalPayout - PROB.BetCost;
+      this.battleTurnCount++;
+      const boss = this.currentBossInfo;
+
+      // Stage 6 Remilia 2T 5% Flandre intrusion
+      if (this.currentBossStage === BossStage.Stage6_Remilia && this.battleTurnCount === 2 && Math.random() < PROB.RemiliaFlandreIntrusionRate) {
+        this.bossHp = 0;
+        this.bossDefeatedCountThisAT++;
+        this.startSisterFight(false);
+        res.summaryMessage = '【フランドール乱入!!(2T目5%)】レミリア戦即クリア扱い →『姉妹喧嘩モード』直行！';
+        this.addLog(res.summaryMessage, 'hi-violet');
+        return;
+      }
+
+      if (res.flag === SlotFlag.StrongAnomaly) {
+        this.bossHp = 0;
+        this.battleStrongAnomalyUpgraded = true;
+        const cause = forcedByCharge4 ? 'チャージ4段階(虹)→強異変目確定!' : 'バトル中 強異変目成立!';
+        this.handleBattleVictory(res, `${cause} ${boss.bossName}撃破＆報酬優遇!`);
+        return;
+      }
+
+      if (res.flag === SlotFlag.Miss) {
+        this.resolveBattlePlayerHit(res, boss, null, '', true);
+        return;
+      }
+
+      this.battleConsecutiveMissCount = 0;
+      this.sakuyaCounterAtk3Pending = false;
+
+      // Stage 2 Cirno Weak Cherry counter ATK2
+      if (this.currentBossStage === BossStage.Stage2_Cirno && res.flag === SlotFlag.WeakCherry) {
+        this.resolveBattlePlayerHit(res, boss, 2, '(氷壁カウンター反撃ATK2!!)', false);
+        return;
+      }
+
+      const { dmg: baseDmg, chargeGain } = rollBattleBaseDamageAndCharge(res.flag);
+      const notes = [];
+
+      let blocked = false;
+      if (this.currentBossStage === BossStage.Stage3_Meiling && res.flag === SlotFlag.Suika) {
+        blocked = true; notes.push('気功ガード(スイカ無効※チャージ有効)');
+      } else if (this.currentBossStage === BossStage.Stage3_Meiling && res.flag === SlotFlag.ChanceMe) {
+        blocked = true; notes.push('気功ガード(チャンス目無効)');
+      } else if (this.currentBossStage === BossStage.Stage4_Patchouli && res.flag === SlotFlag.ChanceMe) {
+        blocked = true; notes.push('賢者の石バリア(チャンス目無効)');
+      } else if (this.currentBossStage === BossStage.Stage5_Sakuya && (res.flag === SlotFlag.Bell3 || res.flag === SlotFlag.Bell11 || res.flag === SlotFlag.Replay)) {
+        blocked = true; notes.push('時間停止ガード(レア役以外無効)');
+      }
+
+      let streakMult = 1.0;
+      const cat = getBattleRoleCategory(res.flag);
+      if (cat === this.battleLastRoleCategory && cat !== 'None') {
+        this.battleSameRoleStreak++;
+      } else {
+        this.battleLastRoleCategory = cat;
+        this.battleSameRoleStreak = cat !== 'None' ? 1 : 0;
+      }
+
+      if ((this.currentBossStage === BossStage.Stage6_Remilia || this.currentBossStage === BossStage.StageEX_Flandre) && baseDmg > 0 && !blocked) {
+        if (this.battleSameRoleStreak === 2) {
+          streakMult = 0.5; notes.push('連続制限(2連続:ダメ半減)');
+        } else if (this.battleSameRoleStreak >= 3) {
+          streakMult = 0.0; notes.push('連続攻撃見切り(3連続:0ダメ!)');
+          if (this.currentBossStage === BossStage.Stage6_Remilia) {
+            this.remiliaCounterAtk2Active = true;
+            notes.push('レミリアATK2強化!');
+          }
+        }
+      }
+
+      let finalDmg = 0;
+      if (!blocked && baseDmg > 0 && streakMult > 0) {
+        let chargeMult = getChargeMultiplier(this.battleChargeLevel);
+        if (this.currentBossStage === BossStage.StageEX_Flandre && this.battleChargeLevel === 1) {
+          chargeMult = 1.0;
+          notes.push('Ch1無効(1.0倍)');
+        }
+        finalDmg = roundAwayFromZero(baseDmg * chargeMult * boss.defenseMult * streakMult);
+        if (this.battleChargeLevel === 1 && this.currentBossStage !== BossStage.StageEX_Flandre && finalDmg > 300) {
+          finalDmg = 300;
+          notes.push('Ch1上限300適用');
+        }
+      }
+
+      if (finalDmg > 0) {
+        this.bossHp = Math.max(0, this.bossHp - finalDmg);
+        if (this.currentBossStage === BossStage.Stage6_Remilia && this.remiliaCounterAtk2Active) {
+          this.remiliaCounterAtk2Active = false;
+          notes.push('ATK2強化解除');
+        }
+        notes.unshift(`${finalDmg}ダメージ(残HP:${this.bossHp})`);
+      } else if (notes.length === 0) {
+        notes.push('0ダメージ');
+      }
+
+      if (this.bossHp <= 0) {
+        this.handleBattleVictory(res, `${getFlagName(res.flag)}で${finalDmg}ダメ → ${boss.bossName}撃破!!`);
+        return;
+      }
+
+      if (this.currentBossStage === BossStage.Stage5_Sakuya && isRareFlag(res.flag)) {
+        this.sakuyaCounterAtk3Pending = true;
+        notes.push('咲夜反撃警戒(次GハズレATK3!)');
+      }
+
+      if (chargeGain > 0) {
+        this.battleChargeLevel = Math.min(4, this.battleChargeLevel + chargeGain);
+        notes.push(this.battleChargeLevel >= 4 ? '★チャージ4段階(虹)!! 次G強異変目確定!' : `チャージ→Lv${this.battleChargeLevel}`);
+        if (this.currentBossStage === BossStage.Stage6_Remilia) {
+          const before = this.bossHp;
+          this.bossHp = Math.min(boss.maxHp, this.bossHp + PROB.RemiliaRegenHp);
+          notes.push(`吸血鬼の再生(+${this.bossHp - before}HP)`);
+        } else if (this.currentBossStage === BossStage.StageEX_Flandre) {
+          const before = this.bossHp;
+          this.bossHp = Math.min(boss.maxHp, this.bossHp + PROB.FlandreRegenHp);
+          notes.push(`吸血鬼の再生(+${this.bossHp - before}HP)`);
+        }
+      } else {
+        if (this.battleChargeLevel > 0) notes.push('チャージリセット');
+        this.battleChargeLevel = 0;
+      }
+
+      res.summaryMessage = `【${boss.stageLabel} ${boss.bossName}】${getFlagName(res.flag)}：` + notes.join(' / ');
+    }
+
+    resolveBattlePlayerHit(res, boss, forcedAtk, forcedTag, isMissHit) {
+      if (isMissHit) this.battleConsecutiveMissCount++;
+      let enemyAtk = forcedAtk !== null ? forcedAtk : boss.baseAttack;
+      let atkTag = forcedTag || '';
+
+      if (forcedAtk === null) {
+        if (this.currentBossStage === BossStage.Stage3_Meiling && this.battleConsecutiveMissCount >= 2) {
+          enemyAtk = 2; atkTag = '(連撃ATK2!)';
+        } else if (this.currentBossStage === BossStage.Stage4_Patchouli && Math.random() < 0.50) {
+          enemyAtk = 2; atkTag = '(大魔法攻撃ATK2!)';
+        } else if (this.currentBossStage === BossStage.Stage5_Sakuya && this.sakuyaCounterAtk3Pending) {
+          enemyAtk = 3; atkTag = '(時間停止反撃ATK3!!)';
+        } else if (this.currentBossStage === BossStage.Stage6_Remilia && this.remiliaCounterAtk2Active) {
+          enemyAtk = 2; atkTag = '(連続見切り強化ATK2!)';
+        }
+      }
+
+      this.sakuyaCounterAtk3Pending = false;
+      this.battleChargeLevel = 0;
+      this.battleSameRoleStreak = 0;
+      this.battleLastRoleCategory = 'None';
+
+      this.playerHp -= enemyAtk;
+      this.battleGutsPercent = Math.max(PROB.GutsMin, this.battleGutsPercent - PROB.GutsPenalty);
+
+      if (this.playerHp > 0) {
+        const prefix = isMissHit ? 'ハズレ被弾' : `${getFlagName(res.flag)}無効＆確定反撃`;
+        res.summaryMessage = `【${boss.bossName}攻撃${atkTag}】${prefix} HP-${enemyAtk}（残HP:${this.playerHp} / 根性:${this.battleGutsPercent}%）`;
+        return;
+      }
+
+      // Priority 1: Kurai Bomb
+      if (this.battleBombStock > 0) {
+        this.battleBombStock--;
+        this.playerHp = 1;
+        if (boss.allowsKuraiBombCounter) {
+          const hits = rollBombHits100(1);
+          const dmg = hits * PROB.KuraiBombHitDmg;
+          this.bossHp = Math.max(0, this.bossHp - dmg);
+          if (this.bossHp <= 0) {
+            this.handleBattleVictory(res, `【喰らいボム逆転勝利!!】0.5%×100回→${hits}ヒット(${dmg}ダメ)で${boss.bossName}撃破!`);
+            return;
+          }
+          res.summaryMessage = `【喰らいボム発動!】HP1生還＋${hits}ヒット反撃(${dmg}固定ダメ / 残HP:${this.bossHp} / 残ボム:${this.battleBombStock})`;
+          this.addLog(res.summaryMessage, 'hi-gold');
+          return;
+        }
+        res.summaryMessage = `【喰らいボム発動(防御結界)!】HP1生還（${boss.bossName}は反撃無効 / 残ボム:${this.battleBombStock}）`;
+        this.addLog(res.summaryMessage, 'hi-gold');
+        return;
+      }
+
+      // Priority 2: Guts
+      if (Math.random() * 100.0 < this.battleGutsPercent) {
+        this.playerHp = 1;
+        res.summaryMessage = `【根性値発動!!(${this.battleGutsPercent}%)】HP1で食いしばり生還！`;
+        this.addLog(res.summaryMessage, 'hi-gold');
+        return;
+      }
+
+      // Strong anomaly guaranteed win safety
+      if (this.battleStrongAnomalyUpgraded) {
+        this.playerHp = 1;
+        res.summaryMessage = '【強異変目 勝利確定恩恵】被弾耐性でHP1生還！';
+        return;
+      }
+
+      // Defeat
+      this.playerHp = 0;
+      if (this.battleIsRunThroughRelief) {
+        this.battleIsRunThroughRelief = false;
+        this.hanseikaiRemainingGames = PROB.HanseikaiGames;
+        this.gameState = GameState.Hanseikai;
+        res.summaryMessage = '救済ルーミア戦敗北（完全駆け抜け確定）→ 救済『反省会(10G)』突入！異変目でStage1引き戻し！';
+        this.addLog(res.summaryMessage, 'hi-cyan');
+      } else if (this.atRemainingGames > 0) {
+        this.gameState = this.isUpperATMode ? GameState.UpperAT_EX : GameState.NormalAT;
+        res.summaryMessage = `バトル敗北… ${boss.bossName}残HP:${this.bossHp}引継 → AT復帰（残り${this.atRemainingGames}G）`;
+        this.addLog(res.summaryMessage);
+      } else if (this.battleStartedFromLastAttack) {
+        this.gameState = GameState.ATLastAttack;
+        res.summaryMessage = `最終Gバトル敗北 →【LAST ATTACK再ループ!!】次Gレア役で${boss.bossName}(残HP:${this.bossHp})と再戦！`;
+        this.addLog(res.summaryMessage, 'hi-gold');
+      } else {
+        const totG = this.atTotalGamesThisRun, atN = this.atNetMedalsThisRun;
+        this.finishATToNormal();
+        res.summaryMessage = `バトル敗北＆AT残り0G → AT終了（計${totG}G / 差枚 ${atN >= 0 ? '+' : ''}${atN.toLocaleString()}枚）`;
+        this.addLog(res.summaryMessage);
+      }
+    }
+
+    handleBattleVictory(res, banner) {
+      this.battleIsRunThroughRelief = false;
+      this.bossDefeatedCountThisAT++;
+      const upgraded = this.battleStrongAnomalyUpgraded;
+
+      if (this.currentBossStage === BossStage.Stage2_Cirno) {
+        this.startCirnoMathZone(upgraded);
+        res.summaryMessage = `${banner} → 特化『チルノの算数教室(秒数連打・最低40G保証)』突入！`;
+        this.addLog(res.summaryMessage, 'hi-violet');
+        return;
+      }
+      if (this.currentBossStage === BossStage.StageEX_Flandre) {
+        this.startForOfAKind();
+        res.summaryMessage = `${banner} → 最上位特化『禁忌(フォーオブアカインド)』突入！`;
+        this.addLog(res.summaryMessage, 'hi-violet');
+        return;
+      }
+      this.startSpellCardBreak(this.currentBossStage, upgraded);
+      res.summaryMessage = `${banner} → 特化『スペルカードブレイク(${this.scbLoopRate}% / ${this.scbGuaranteeHits}打保証)』突入！`;
+      this.addLog(res.summaryMessage, 'hi-violet');
+    }
+
+    // Special Zone 1: Spell Card Break
+    startSpellCardBreak(stage, upgraded) {
+      this.scbHitsDone = 0;
+      this.scbGuaranteeHits = PROB.SCBBaseGuarantee + (upgraded ? PROB.SCBStrongAnomBonus : 0);
+      const rolled = rollSCBInitialLoopRate(stage);
+      this.scbLoopRate = rolled.rate;
+      this.scbAccumulatedGames = 0;
+      this.scbStartGamePending = true;
+      this.scbDirectEXAfter = false;
+      this.scbSisterFightAfter = rolled.sisterAfter;
+      this.scbSisterFight80 = false;
+      this.gameState = GameState.SpellCardBreak;
+    }
+
+    resolveSCBStartSpin(res) {
+      this.atNetMedalsThisRun += res.medalPayout - PROB.BetCost;
+      this.scbStartGamePending = false;
+      let note = '';
+      if (isRareFlag(res.flag)) {
+        const before = this.scbLoopRate;
+        const rw = rewriteSCBLoopRate(before, this.currentBossStage, res.flag);
+        this.scbLoopRate = rw.rate;
+        if (rw.directEX) this.scbDirectEXAfter = true;
+        if (rw.sister80) { this.scbSisterFightAfter = true; this.scbSisterFight80 = true; }
+        note = `【突入G ${getFlagName(res.flag)}書換: ${before}%→${this.scbLoopRate}%!】`;
+        this.addLog(`スペルカードブレイク突入G書換：${getFlagName(res.flag)} (${before}%→${this.scbLoopRate}%)`, 'hi-violet');
+      }
+      res.summaryMessage = `【スペルカードブレイク開始!!】0G連ボタン連打 (${this.scbLoopRate}% / ${this.scbGuaranteeHits}打保証 / 即キャンセル+${this.currentBossInfo.instantCancelGames}G) ${note}`;
+    }
+
+    resolveSCBZeroGHit(res) {
+      this.scbHitsDone++;
+      const addG = rollSCBHitGames();
+      this.scbAccumulatedGames += addG;
+      res.gamesAdded = addG;
+      const cont = this.scbHitsDone < this.scbGuaranteeHits || (Math.random() * 100.0 < this.scbLoopRate);
+      if (cont) {
+        const tag = this.scbHitsDone < this.scbGuaranteeHits
+          ? `保証内 ${this.scbHitsDone}/${this.scbGuaranteeHits}打`
+          : `${this.scbLoopRate}%継続`;
+        res.summaryMessage = `【スペルカードブレイク 0G連 ${this.scbHitsDone}打目】+${addG}G（累計+${this.scbAccumulatedGames}G / ${tag}）`;
+        return;
+      }
+      res.summaryMessage = this.finishSpellCardBreak(this.scbAccumulatedGames, false);
+    }
+
+    finishSpellCardBreak(totalAdded, wasCancel) {
+      this.atRemainingGames += totalAdded;
+      this.atTotalGamesThisRun += totalAdded;
+      const modeNote = wasCancel ? `即キャンセル一括告知 +${totalAdded}G` : `0G連 ${this.scbHitsDone}打・計+${totalAdded}G`;
+      if (this.scbSisterFightAfter) {
+        this.startSisterFight(this.scbSisterFight80);
+        const msg = `【スペルカードブレイク終了】${modeNote} → 6面特典『姉妹喧嘩モード』突入！`;
+        this.addLog(msg, 'hi-violet');
+        return msg;
+      }
+      if (this.scbDirectEXAfter || this.currentBossStage === BossStage.Stage6_Remilia) {
+        this.currentBossStage = BossStage.StageEX_Flandre;
+        this.isUpperATMode = true;
+        this.bossHp = DEFAULT_BOSS_MAX_HP;
+        this.gameState = GameState.UpperAT_EX;
+        const msg = `【スペルカードブレイク終了】${modeNote} → 上位AT『EXステージ(フランドール戦)』突入！`;
+        this.addLog(msg, 'hi-red');
+        return msg;
+      }
+      this.currentBossStage = getNextStage(this.currentBossStage);
+      this.bossHp = DEFAULT_BOSS_MAX_HP;
+      this.gameState = GameState.NormalAT;
+      const msg = `【スペルカードブレイク終了】${modeNote} → 次戦 ${this.currentBossInfo.stageLabel} ${this.currentBossInfo.bossName}（残AT:${this.atRemainingGames}G）`;
+      this.addLog(msg, 'hi-gold');
+      return msg;
+    }
+
+    // Special Zone 2: Cirno Math Zone
+    startCirnoMathZone(dualBest) {
+      this.cirnoSecondsElapsed = 0;
+      this.cirnoMinGuaranteeGames = 40;
+      this.cirnoLoopRate = rollCirnoTimedInitialLoopRate();
+      this.cirnoAccumulatedGames = 0;
+      this.cirnoStartGamePending = true;
+      this.cirnoDualRollBest = dualBest;
+      this.cirnoDirectEXAfter = false;
+      this.gameState = GameState.CirnoMathZone;
+    }
+
+    resolveCirnoStartSpin(res) {
+      this.atNetMedalsThisRun += res.medalPayout - PROB.BetCost;
+      this.cirnoStartGamePending = false;
+      let note = '';
+      switch (res.flag) {
+        case SlotFlag.WeakCherry: this.cirnoMinGuaranteeGames = Math.max(this.cirnoMinGuaranteeGames, 60); note = '[弱チェ書換: 最低保証60G]'; break;
+        case SlotFlag.MidCherry: this.cirnoMinGuaranteeGames = Math.max(this.cirnoMinGuaranteeGames, 60); this.cirnoLoopRate = 91; note = '[中チェ書換: 保証60G+91%]'; break;
+        case SlotFlag.Suika: this.cirnoLoopRate = 93; note = '[スイカ書換: 93%ループ]'; break;
+        case SlotFlag.ThreeChoiceStrongCherry:
+        case SlotFlag.CommonStrongCherry:
+          this.cirnoMinGuaranteeGames = Math.max(this.cirnoMinGuaranteeGames, 100); note = '[強チェ書換: 最低保証100G]'; break;
+        case SlotFlag.ChanceMe: this.cirnoLoopRate = 95; note = '[チャンス目書換: 95%ループ]'; break;
+        case SlotFlag.WeakAnomaly: this.cirnoLoopRate = 98; note = '[弱異変目書換: 98%ループ]'; break;
+        case SlotFlag.StrongAnomaly: this.cirnoLoopRate = 99; this.cirnoDirectEXAfter = true; note = '[強異変目書換: 99%＋終了後EX直行!!]'; break;
+      }
+      res.summaryMessage = `【チルノの算数教室 開始!!】0G連秒数連打 (最低保証${this.cirnoMinGuaranteeGames}G / ${this.cirnoLoopRate}%継続) ${note}`;
+    }
+
+    resolveCirnoZeroGSecond(res) {
+      this.cirnoSecondsElapsed++;
+      let added = 0, ended = false;
+      for (let t = 0; t < 10; t++) {
+        this.cirnoAccumulatedGames++;
+        added++;
+        if (this.cirnoAccumulatedGames >= this.cirnoMinGuaranteeGames) {
+          if (Math.random() * 100.0 >= this.cirnoLoopRate) { ended = true; break; }
+        }
+      }
+      res.gamesAdded = added;
+      if (!ended) {
+        res.summaryMessage = `【チルノ算数教室 0G連 ${this.cirnoSecondsElapsed}秒目】+${added}G（計+${this.cirnoAccumulatedGames}G / 保証${this.cirnoMinGuaranteeGames}G・${this.cirnoLoopRate}%）`;
+        return;
+      }
+      let finalG = Math.max(this.cirnoMinGuaranteeGames, this.cirnoAccumulatedGames);
+      let dualNote = '';
+      if (this.cirnoDualRollBest) {
+        let g2 = this.cirnoMinGuaranteeGames;
+        while (Math.random() * 100.0 < this.cirnoLoopRate && g2 < 1000) g2++;
+        if (g2 > finalG) { finalG = g2; dualNote = `(強異変目2回抽選上位採用:${finalG}G!)`; }
+        else dualNote = `(2回抽選:${finalG}G vs ${g2}G)`;
+        this.cirnoAccumulatedGames = finalG;
+      }
+      this.atRemainingGames += finalG;
+      this.atTotalGamesThisRun += finalG;
+      if (this.cirnoDirectEXAfter) {
+        this.currentBossStage = BossStage.StageEX_Flandre;
+        this.isUpperATMode = true;
+        this.bossHp = DEFAULT_BOSS_MAX_HP;
+        this.gameState = GameState.UpperAT_EX;
+        res.summaryMessage = `【チルノ算数教室終了】計+${finalG}G ${dualNote} → 上位AT『EXステージ』直行！`;
+        this.addLog(res.summaryMessage, 'hi-red');
+        return;
+      }
+      this.currentBossStage = BossStage.Stage3_Meiling;
+      this.bossHp = DEFAULT_BOSS_MAX_HP;
+      this.gameState = GameState.NormalAT;
+      res.summaryMessage = `【チルノ算数教室終了】計+${finalG}G ${dualNote} → Stage 3 紅 美鈴（残AT:${this.atRemainingGames}G）`;
+      this.addLog(res.summaryMessage, 'hi-gold');
+    }
+
+    // Special Zone 3: Sister Fight
+    startSisterFight(guarantee80) {
+      this.sisterFightHitsDone = 0;
+      this.sisterFightLoopRate = guarantee80 ? 80 : rollSisterFightInitialLoopRate();
+      this.sisterFightAccumulatedDamage = 0;
+      this.isUpperATMode = true;
+      this.gameState = GameState.SisterFight;
+    }
+
+    resolveSisterFightSpin(res) {
+      this.atNetMedalsThisRun += res.medalPayout - PROB.BetCost;
+      this.sisterFightHitsDone++;
+      const rareCont = res.flag === SlotFlag.WeakAnomaly || res.flag === SlotFlag.StrongAnomaly || res.flag === SlotFlag.CommonStrongCherry;
+      if (rareCont && this.sisterFightLoopRate < 80) {
+        this.sisterFightLoopRate = Math.min(80, this.sisterFightLoopRate + 10);
+      }
+      const ok = this.sisterFightHitsDone === 1 || rareCont || (Math.random() * 100.0 < this.sisterFightLoopRate);
+      if (ok) {
+        this.sisterFightAccumulatedDamage += PROB.SisterFightDmg;
+        const rTag = rareCont ? ` [${getFlagName(res.flag)}書換継続!]` : '';
+        res.summaryMessage = `【姉妹喧嘩 ${this.sisterFightHitsDone}戦目 継続!】EXフラン事前ダメ +100（計:${this.sisterFightAccumulatedDamage} / ${this.sisterFightLoopRate}%）${rTag}`;
+        return;
+      }
+      this.currentBossStage = BossStage.StageEX_Flandre;
+      this.isUpperATMode = true;
+      this.bossHp = Math.max(0, DEFAULT_BOSS_MAX_HP - this.sisterFightAccumulatedDamage);
+      if (this.bossHp <= 0) {
+        this.bossDefeatedCountThisAT++;
+        this.startForOfAKind();
+        res.summaryMessage = `【姉妹喧嘩終了(蓄積${this.sisterFightAccumulatedDamage}ダメ!)】EXフラン初期HP0 → 即撃破で特化『禁忌』直行!!`;
+        this.addLog(res.summaryMessage, 'hi-violet');
+        return;
+      }
+      this.gameState = GameState.UpperAT_EX;
+      res.summaryMessage = `【姉妹喧嘩終了】計${this.sisterFightAccumulatedDamage}ダメ蓄積 → 上位AT『EXフランドール』(初期HP:${this.bossHp})突入！`;
+      this.addLog(res.summaryMessage, 'hi-red');
+    }
+
+    // Special Zone 4: For of a Kind (禁忌)
+    startForOfAKind() {
+      this.currentBossStage = BossStage.StageEX_Flandre;
+      this.isUpperATMode = true;
+      this.kinkiRemainingGames = 4;
+      this.kinkiAccumulatedGames = 0;
+      this.gameState = GameState.ForOfAKind;
+    }
+
+    resolveForOfAKindSpin(res) {
+      this.atNetMedalsThisRun += res.medalPayout - PROB.BetCost;
+      const step = rollForOfAKindStep();
+      if (step < 0) {
+        this.kinkiAccumulatedGames = 400;
+        this.kinkiRemainingGames = 0;
+        this.atRemainingGames += 400;
+        this.atTotalGamesThisRun += 400;
+        res.gamesAdded = 400;
+        this.bossHp = DEFAULT_BOSS_MAX_HP;
+        this.gameState = GameState.UpperAT_EX;
+        res.summaryMessage = `【禁忌 1%プチュン!!】合計 +400G 書き換え！上位AT(EX) 残り${this.atRemainingGames}G開始！`;
+        this.addLog(res.summaryMessage, 'hi-violet');
+        return;
+      }
+      this.kinkiAccumulatedGames += step;
+      this.kinkiRemainingGames--;
+      res.gamesAdded = step;
+      if (this.kinkiRemainingGames <= 0) {
+        this.atRemainingGames += this.kinkiAccumulatedGames;
+        this.atTotalGamesThisRun += this.kinkiAccumulatedGames;
+        this.bossHp = DEFAULT_BOSS_MAX_HP;
+        this.gameState = GameState.UpperAT_EX;
+        res.summaryMessage = `【禁忌 終了】+${step}G（計+${this.kinkiAccumulatedGames}G）→ 上位AT(EX) 残り${this.atRemainingGames}G開始！`;
+        this.addLog(res.summaryMessage, 'hi-gold');
+      } else {
+        res.summaryMessage = `【禁忌】+${step}G上乗せ（累計+${this.kinkiAccumulatedGames}G / 残り${this.kinkiRemainingGames}G）`;
+      }
+    }
+
+    // Hanseikai (10G)
+    resolveHanseikaiSpin(res) {
+      this.atNetMedalsThisRun += res.medalPayout - PROB.BetCost;
+      this.hanseikaiRemainingGames = Math.max(0, this.hanseikaiRemainingGames - 1);
+      if (res.flag === SlotFlag.WeakAnomaly) {
+        this.atRemainingGames += 10; this.atTotalGamesThisRun += 10; res.gamesAdded = 10;
+        this.currentBossStage = BossStage.Stage1_Rumia; this.isUpperATMode = false; this.bossHp = DEFAULT_BOSS_MAX_HP;
+        this.startBattle(5, false, false, false);
+        res.summaryMessage = '【反省会 引き戻し成功!!】弱異変目 → +10G上乗せ＆Stage 1 ルーミア戦（自機HP5固定）突入！';
+        this.addLog(res.summaryMessage, 'hi-gold');
+        return;
+      }
+      if (res.flag === SlotFlag.StrongAnomaly) {
+        this.atRemainingGames += 30; this.atTotalGamesThisRun += 30; res.gamesAdded = 30;
+        this.currentBossStage = BossStage.Stage1_Rumia; this.isUpperATMode = false; this.bossHp = DEFAULT_BOSS_MAX_HP;
+        this.startBattle(10, false, true, false);
+        res.summaryMessage = '【反省会 引き戻し大成功!!】強異変目 → +30G上乗せ＆Stage 1 ルーミア戦（HP10固定・勝利＆報酬優遇）突入！';
+        this.addLog(res.summaryMessage, 'hi-violet');
+        return;
+      }
+      if (this.hanseikaiRemainingGames <= 0) {
+        const totG = this.atTotalGamesThisRun, atN = this.atNetMedalsThisRun;
+        this.finishATToNormal();
+        res.summaryMessage = `反省会終了（異変目非成立・AT計${totG}G / 差枚 ${atN >= 0 ? '+' : ''}${atN.toLocaleString()}枚）→ 通常第1周期へ`;
+        this.addLog(res.summaryMessage);
+        return;
+      }
+      res.summaryMessage = `反省会：${getFlagName(res.flag)}（残り${this.hanseikaiRemainingGames}G / 異変目で引き戻し）`;
+    }
+
+    recordSlumpPoint(ev) {
+      const net = this.netMedals;
+      if (net > this.peakNetMedals) this.peakNetMedals = net;
+      if (net < this.minNetMedals) this.minNetMedals = net;
+      const my = net - this.minNetMedals;
+      if (my > this.maxMY) this.maxMY = my;
+
+      if (this.slumpHistory.length >= 50000) {
+        const compacted = [];
+        for (let i = 0; i < this.slumpHistory.length; i++) {
+          if ((i & 1) === 0 || this.slumpHistory[i].ev !== SlumpEvent.None || i === this.slumpHistory.length - 1) {
+            compacted.push(this.slumpHistory[i]);
+          }
+        }
+        this.slumpHistory = compacted;
+      }
+      this.slumpHistory.push({ spin: this.totalSpins, net, ev });
+    }
+
+    addLog(msg, cls = '') {
+      this.logs.unshift({ text: `[${this.totalSpins}G] ${msg}`, cls });
+      if (this.logs.length > 35) this.logs.length = 35;
+    }
+
+    fastSpinGames(gameCount) {
+      const targetSpins = this.totalSpins + gameCount;
+      let safety = 0;
+      const limit = gameCount * 15 + 500;
+      while (this.totalSpins < targetSpins && safety < limit) {
+        this.spin();
+        safety++;
+      }
+    }
+  }
+
+  // =========================================================================
+  // 4. UI Controller & Real-Time Canvas Slump Graph
+  // =========================================================================
+  const engine = new SlotEngine(1);
+  let autoSpin = false;
+  let fastAuto = false;
+  let autoTimer = null;
+  let graphOpen = false;
+  let graphPlotCache = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  function fmtSigned(n) {
+    return (n > 0 ? '+' : '') + n.toLocaleString();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function getStatePillClass(st) {
+    if (st === GameState.Normal) return 'state-pill state-normal';
+    if (st === GameState.UpperAT_EX) return 'state-pill state-ex';
+    if (st === GameState.Battle) return engine.isUpperATMode ? 'state-pill state-ex' : 'state-pill state-battle';
+    if (st === GameState.TsuranukiChallenge) return 'state-pill state-tsuranuki';
+    if (st === GameState.Hanseikai) return 'state-pill state-hanseikai';
+    if (st === GameState.SpellCardBreak || st === GameState.CirnoMathZone || st === GameState.SisterFight || st === GameState.ForOfAKind) {
+      return 'state-pill state-special';
+    }
+    return 'state-pill state-at';
+  }
+
+  function renderMonitor() {
+    const st = engine.gameState;
+    const boss = engine.currentBossInfo;
+    const stageCard = $('stageCard');
+    stageCard.className = 'stage-card'
+      + (engine.isUpperATMode ? ' mode-ex' : '')
+      + (st === GameState.TsuranukiChallenge ? ' mode-tsuranuki' : '')
+      + ((st === GameState.SpellCardBreak || st === GameState.CirnoMathZone || st === GameState.SisterFight || st === GameState.ForOfAKind) ? ' mode-special' : '');
+
+    if (st === GameState.Normal) {
+      const remG = PROB.CycleLength - engine.currentCycleGame;
+      const phase = engine.currentCycleGame < PROB.PointPartEnd ? 'ポイントパート (1〜32G)' : 'ジャッジパート (33〜40G)';
+      const reliefTag = engine.minusSevenReliefActive ? '<span class="cyan">★-7Lv救済発動中!</span>' : '';
+      const dekireTag = engine.isDekirePullbackCycle ? '<span class="gold">★AT確定引き戻し周期!</span>' : '';
+      const highTag = engine.highProbRemainingGames > 0 ? `<span class="violet">★異変高確 残り${engine.highProbRemainingGames}G（pt×2）</span>` : '通常状態';
+      $('monitorBox').innerHTML = `
+        <div class="monitor-header">
+          <div class="monitor-title">通常時 — 第${engine.currentCycleNumber}周期 <span style="font-size:0.82rem;color:var(--text-dim);">/ 天井${engine.ceilingCycle}周期</span></div>
+          <div class="monitor-sub">${phase}</div>
+        </div>
+        <div class="kv-grid">
+          <div class="kv">
+            <div class="kv-label">保有ポイント / 自Lv</div>
+            <div class="big-number gold">${engine.currentPoints}<span style="font-size:0.9rem;">pt</span> <span style="font-size:1rem;color:#fff;">(Lv${engine.selfLevel})</span></div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">目標レベル（現在）</div>
+            <div class="big-number ${engine.effectiveTargetLevel <= engine.selfLevel ? 'pos' : 'cyan'}">Lv ${engine.effectiveTargetLevel}</div>
+            <div class="monitor-sub">初期Lv${engine.initialTargetLevel} / ボム削減-${engine.bombReductionTotal}</div>
+          </div>
+        </div>
+        <div class="gimmick-pill">
+          周期ジャッジまで残り <b>${remG}G</b> ｜ ${highTag} ${reliefTag} ${dekireTag}
+        </div>
+      `;
+      return;
+    }
+
+    if (st === GameState.Battle) {
+      const hpPct = Math.max(0, Math.min(100, (engine.bossHp / boss.maxHp) * 100));
+      const hearts = engine.playerHp > 0 ? '♥'.repeat(Math.min(12, engine.playerHp)) : '×';
+      let dots = '';
+      for (let i = 1; i <= 4; i++) {
+        const cls = engine.battleChargeLevel >= i ? `on-${engine.battleChargeLevel}` : '';
+        dots += `<span class="charge-dot ${cls}"></span>`;
+      }
+      const warn = [];
+      if (engine.battleIsRunThroughRelief) warn.push('駆け抜け救済バトル(敗北時→反省会10G)');
+      if (engine.battleStrongAnomalyUpgraded) warn.push('強異変目・勝利確定＆報酬優遇!');
+      if (engine.sakuyaCounterAtk3Pending) warn.push('⚠次Gハズレで咲夜反撃ATK3!');
+      if (engine.remiliaCounterAtk2Active) warn.push('⚠レミリアATK2強化中!');
+      if (engine.battleChargeLevel >= 4) warn.push('★次G 強異変目確定!!');
+
+      $('monitorBox').innerHTML = `
+        <div class="monitor-header">
+          <div class="monitor-title ${engine.isUpperATMode ? 'neg' : 'orange'}">${boss.stageLabel}：${boss.bossName} <span style="font-size:0.78rem;color:var(--text-dim);">（${boss.title} / 防御×${boss.defenseMult.toFixed(2)}）</span></div>
+          <div class="monitor-sub">Turn ${engine.battleTurnCount} / 残AT ${engine.atRemainingGames}G</div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:800;">
+            <span>BOSS HP</span>
+            <span>${engine.bossHp} / ${boss.maxHp}</span>
+          </div>
+          <div class="bar-wrap" style="height:14px;"><div class="bar-fill bar-hp" style="width:${hpPct.toFixed(1)}%"></div></div>
+        </div>
+        <div class="kv-grid">
+          <div class="kv">
+            <div class="kv-label">自機HP (${engine.playerHp}/${engine.playerMaxHp})</div>
+            <div class="hearts">${hearts}</div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">根性値 / 保有ボム</div>
+            <div class="kv-val"><span class="gold">${engine.battleGutsPercent}%</span> / ボム <span class="cyan">${engine.battleBombStock}個</span></div>
+          </div>
+          <div class="kv full" style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="kv-label">チャージ段階 (Lv${engine.battleChargeLevel}/4${engine.currentBossStage === BossStage.StageEX_Flandre ? ' ※Ch1無効' : ''})</span>
+            <div class="charge-dots">${dots}</div>
+          </div>
+        </div>
+        <div class="gimmick-pill">${escapeHtml(boss.gimmick)}${warn.length ? '<br><b style="color:#fde047;">' + escapeHtml(warn.join(' ／ ')) + '</b>' : ''}</div>
+      `;
+      return;
+    }
+
+    if (st === GameState.SpellCardBreak) {
+      const phase = engine.scbStartGamePending ? '突入G（レア役で継続率書換抽選！）' : `0G連ボタン連打フェーズ（${engine.scbHitsDone}打目）`;
+      $('monitorBox').innerHTML = `
+        <div class="monitor-header">
+          <div class="monitor-title violet">特化『スペルカードブレイク』</div>
+          <div class="monitor-sub">${phase}</div>
+        </div>
+        <div class="kv-grid">
+          <div class="kv">
+            <div class="kv-label">累計上乗せG数</div>
+            <div class="big-number gold">+${engine.scbAccumulatedGames} G</div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">継続率 / 最低保証</div>
+            <div class="big-number violet">${engine.scbLoopRate}% <span style="font-size:0.95rem;color:#fff;">(${engine.scbGuaranteeHits}打保証)</span></div>
+          </div>
+        </div>
+        <div class="gimmick-pill">0G連（G数・メダル非消費）で1打ごとに抽選！［即一括精算］で固定 <b>+${boss.instantCancelGames}G</b> を一括告知できます。</div>
+      `;
+      return;
+    }
+
+    if (st === GameState.CirnoMathZone) {
+      const phase = engine.cirnoStartGamePending ? '突入G（レア役で保証G・継続率書換！）' : `0G連秒数連打（${engine.cirnoSecondsElapsed}秒経過）`;
+      $('monitorBox').innerHTML = `
+        <div class="monitor-header">
+          <div class="monitor-title cyan">特化『チルノの算数教室』</div>
+          <div class="monitor-sub">${phase}</div>
+        </div>
+        <div class="kv-grid">
+          <div class="kv">
+            <div class="kv-label">累計上乗せG数</div>
+            <div class="big-number gold">+${engine.cirnoAccumulatedGames} G</div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">最低保証 / 継続率</div>
+            <div class="big-number cyan">${engine.cirnoMinGuaranteeGames}G <span style="font-size:0.95rem;color:#fff;">/ ${engine.cirnoLoopRate}%</span></div>
+          </div>
+        </div>
+        <div class="gimmick-pill">1押下＝1秒分(0.1秒×10回・0G連)を進行！最低保証40G（突入Gレア役で最大100G保証・EX直行あり）。</div>
+      `;
+      return;
+    }
+
+    if (st === GameState.SisterFight) {
+      $('monitorBox').innerHTML = `
+        <div class="monitor-header">
+          <div class="monitor-title violet">特化『姉妹喧嘩モード』</div>
+          <div class="monitor-sub">${engine.sisterFightHitsDone}戦目消化済 / 継続率 ${engine.sisterFightLoopRate}%</div>
+        </div>
+        <div class="kv-grid">
+          <div class="kv">
+            <div class="kv-label">EXフラン事前蓄積ダメージ</div>
+            <div class="big-number neg">${engine.sisterFightAccumulatedDamage} <span style="font-size:0.95rem;color:#fff;">/ 1,000</span></div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">継続率</div>
+            <div class="big-number violet">${engine.sisterFightLoopRate}%</div>
+          </div>
+        </div>
+        <div class="gimmick-pill">継続ごとにEXフランドールの初期HPを -100！1,000到達で即撃破＆『禁忌』直行！</div>
+      `;
+      return;
+    }
+
+    if (st === GameState.ForOfAKind) {
+      $('monitorBox').innerHTML = `
+        <div class="monitor-header">
+          <div class="monitor-title neg">最上位特化『禁忌（フォーオブアカインド）』</div>
+          <div class="monitor-sub">残り ${engine.kinkiRemainingGames} / 4 G</div>
+        </div>
+        <div class="kv-grid">
+          <div class="kv">
+            <div class="kv-label">累計上乗せG数</div>
+            <div class="big-number gold">+${engine.kinkiAccumulatedGames} G</div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">毎G振り分け</div>
+            <div class="kv-val">+10 / +30 / +50G<br><span class="violet" style="font-size:0.78rem;">1%プチュンで+400G!!</span></div>
+          </div>
+        </div>
+        <div class="gimmick-pill">4G間のナビ3択上乗せ！終了後は上位AT『EXステージ（純増約4.00枚/G）』へ突入！</div>
+      `;
+      return;
+    }
+
+    if (st === GameState.TsuranukiChallenge) {
+      const curIdx = engine.tsuranukiCurrentGameIndex;
+      let slots = '';
+      for (let i = 0; i < 4; i++) {
+        const cls = i < curIdx ? 'done' : (i === curIdx ? 'current' : '');
+        const label = i < curIdx ? '消化済' : (i === 3 && !engine.tsuranukiRealAppeared && curIdx === 3 ? '★本体確定!' : '勝負');
+        slots += `<div class="ts-slot ${cls}">${i + 1}G目<br>${label}</div>`;
+      }
+      const route = engine.tsuranukiFromEnding ? '完走エンディング後（失敗時は1周期目AT確定）' : 'マイナスLv突破経由（失敗時は通常AT20Gへ）';
+      $('monitorBox').innerHTML = `
+        <div class="monitor-header">
+          <div class="monitor-title gold">ツラヌキチャレンジ（4G・トータル突破率50.0%）</div>
+          <div class="monitor-sub">残り ${engine.tsuranukiRemainingGames} G</div>
+        </div>
+        <div class="tsuranuki-slots">${slots}</div>
+        <div class="gimmick-pill">${route}<br>4Gのうちランダム1Gが<b>フラン本体（全小役100%突破）</b>、残り3Gは分身（レア役100%・リプ/ベル3.83%・ハズレ1%）。</div>
+      `;
+      return;
+    }
+
+    if (st === GameState.Hanseikai) {
+      $('monitorBox').innerHTML = `
+        <div class="monitor-header">
+          <div class="monitor-title cyan">完全駆け抜け救済『反省会』</div>
+          <div class="monitor-sub">純増約2.47枚/G・10G固定</div>
+        </div>
+        <div class="kv-grid">
+          <div class="kv">
+            <div class="kv-label">残りゲーム数</div>
+            <div class="big-number cyan">${engine.hanseikaiRemainingGames} <span style="font-size:0.95rem;">/ 10 G</span></div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">引き戻し条件</div>
+            <div class="kv-val violet">弱異変目：+10G＆HP5<br>強異変目：+30G＆HP10</div>
+          </div>
+        </div>
+        <div class="gimmick-pill">10G間に「弱異変目」または「強異変目」成立で即座にStage 1 ルーミア戦へ引き戻し！</div>
+      `;
+      return;
+    }
+
+    // NormalAT / UpperAT_EX / ATLastAttack
+    const isLast = st === GameState.ATLastAttack;
+    $('monitorBox').innerHTML = `
+      <div class="monitor-header">
+        <div class="monitor-title ${engine.isUpperATMode ? 'neg' : 'gold'}">${isLast ? 'LAST ATTACK（最終G）' : (engine.isUpperATMode ? '上位AT『EXステージ』' : 'AT『幻想郷ラッシュ』')}</div>
+        <div class="monitor-sub">${boss.stageLabel}：${boss.bossName}（敵残HP ${engine.bossHp}/${boss.maxHp}）</div>
+      </div>
+      <div class="kv-grid">
+        <div class="kv">
+          <div class="kv-label">AT残りゲーム数</div>
+          <div class="big-number ${engine.isUpperATMode ? 'neg' : 'gold'}">${engine.atRemainingGames} G</div>
+          <div class="monitor-sub">累計 ${engine.atTotalGamesThisRun}G / 今回AT ${fmtSigned(engine.atNetMedalsThisRun)}枚</div>
+        </div>
+        <div class="kv">
+          <div class="kv-label">バトル高確 / 保有ボム</div>
+          <div class="kv-val cyan">${getBattleHighProbName(engine.battleHighProb, engine.battleHighProbRemainingGames)}</div>
+          <div class="monitor-sub">保有ボム ${engine.battleBombStock}個 ／ 撃破 ${engine.bossDefeatedCountThisAT}体</div>
+        </div>
+      </div>
+      <div class="gimmick-pill">${isLast ? '最終Gでレア役を引けば敵HP引継ぎで即バトル再突入!!' : (engine.isUpperATMode ? '上位AT純増 約4.00枚/G！フランドール撃破で最上位特化『禁忌』へ！' : '通常AT純増 約2.47枚/G！レア役＆バトル高確でボスバトルへ突入！')}</div>
+    `;
+  }
+
+  function getFlagRarityClass(flag) {
+    if (!flag || flag === SlotFlag.Miss || flag === SlotFlag.BellMiss1Medal) return 'flag-rarity-miss';
+    if (flag === SlotFlag.WeakAnomaly || flag === SlotFlag.StrongAnomaly) return 'flag-rarity-anomaly';
+    if (flag === SlotFlag.ThreeChoiceStrongCherry || flag === SlotFlag.CommonStrongCherry || flag === SlotFlag.ChanceMe) return 'flag-rarity-strong';
+    if (isRareFlag(flag)) return 'flag-rarity-rare';
+    return 'flag-rarity-small';
+  }
+
+  function renderAll() {
+    // Header & State Pill
+    const pill = $('statePill');
+    pill.className = getStatePillClass(engine.gameState);
+    pill.textContent = getStateName(engine.gameState, engine.isUpperATMode);
+
+    document.querySelectorAll('.set-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.setting) === engine.setting);
+    });
+    $('lblSettingInfo').textContent = `設定${engine.setting}`;
+    $('btnResetMode').textContent = engine.isResetMode ? '天井:朝イチ15' : '天井:通常25';
+    $('btnResetMode').classList.toggle('active', engine.isResetMode);
+    $('btnAuto').classList.toggle('active', autoSpin);
+    $('btnFast').classList.toggle('active', fastAuto);
+
+    // Left Stats
+    $('valTotalSpins').textContent = `${engine.totalSpins.toLocaleString()} G`;
+    const hitRate = engine.atFirstHitCount > 0 && engine.normalSpinsTotal > 0
+      ? `1/${(engine.normalSpinsTotal / engine.atFirstHitCount).toFixed(1)}`
+      : '-';
+    $('valATHits').textContent = `${engine.atFirstHitCount}回 (${hitRate})`;
+
+    const netEl = $('valNetMedals');
+    netEl.textContent = `${fmtSigned(engine.netMedals)} 枚`;
+    netEl.className = 'kv-val ' + (engine.netMedals > 0 ? 'pos' : (engine.netMedals < 0 ? 'neg' : ''));
+
+    const prEl = $('valPayoutRate');
+    prEl.textContent = `${engine.payoutRate.toFixed(2)}%`;
+    prEl.className = 'kv-val ' + (engine.payoutRate >= 100 ? 'pos' : (engine.totalIn > 0 ? 'neg' : ''));
+
+    const advNet = engine.advantageZoneNetMedals;
+    $('valCutCount').textContent = `切断 ${engine.advantageZoneCutCount}回`;
+    $('valAdvNet').textContent = `${fmtSigned(advNet)} / +2,400 枚`;
+    $('barAdv').style.width = `${Math.max(0, Math.min(100, (advNet / PROB.EndingThreshold) * 100)).toFixed(1)}%`;
+
+    $('valCredits').textContent = `${engine.credits}枚 (${engine.autoRefillCount}回)`;
+    $('valMyPeak').textContent = `${engine.maxMY.toLocaleString()} / ${fmtSigned(engine.peakNetMedals)}`;
+
+    // Left Cycle Card
+    $('lblCyclePhase').textContent = engine.currentCycleGame < PROB.PointPartEnd ? 'ポイントパート' : 'ジャッジパート';
+    $('valCycleNum').textContent = `第${engine.currentCycleNumber}周期 / ${engine.ceilingCycle}`;
+    $('valCycleGame').textContent = `${engine.currentCycleGame} / 40 G`;
+    $('barCycle').style.width = `${Math.min(100, (engine.currentCycleGame / 40) * 100).toFixed(1)}%`;
+    $('valPoints').textContent = `${engine.currentPoints} pt (Lv${engine.selfLevel})`;
+    $('valTargetLv').textContent = engine.initialTargetLevel === engine.effectiveTargetLevel
+      ? `Lv${engine.effectiveTargetLevel}`
+      : `Lv${engine.initialTargetLevel} → Lv${engine.effectiveTargetLevel}`;
+    $('valNormalBomb').textContent = `${engine.bombStock}個 (Lv-${engine.bombReductionTotal})`;
+    $('valHighProb').textContent = `${engine.highProbRemainingGames > 0 ? `残${engine.highProbRemainingGames}G` : '通常'} / ${engine.carryOverPoints}pt`;
+
+    // Center Monitor
+    renderMonitor();
+
+    // Flag Banner
+    const r = engine.lastSpinResult;
+    const fb = $('flagBanner');
+    if (r) {
+      fb.className = 'flag-banner ' + getFlagRarityClass(r.flag);
+      $('valFlagName').textContent = getFlagName(r.flag) + (r.cherryDetail ? ` — ${r.cherryDetail}` : '');
+      $('valFlagPayout').textContent = engine.isZeroGPhase
+        ? '0G連（BET・G数非消費）'
+        : `BET 3枚 / 払出 ${r.medalPayout}枚 (${fmtSigned(r.medalPayout - 3)})`;
+      $('valFlagSummary').textContent = r.summaryMessage;
+    } else {
+      fb.className = 'flag-banner flag-rarity-miss';
+      $('valFlagName').textContent = '待機中（Spaceまたは下のボタンで開始）';
+      $('valFlagPayout').textContent = 'BET 3枚 / 払出 0枚';
+      $('valFlagSummary').textContent = 'ホッパーレス仕様：Spaceキーまたは「BET / レバーオン」で1G進行します。';
+    }
+
+    // Spin & Instant Cancel Buttons
+    const spinBtn = $('btnSpin');
+    if (engine.isZeroGPhase) {
+      spinBtn.className = 'spin-btn zero-g';
+      spinBtn.textContent = engine.gameState === GameState.SpellCardBreak
+        ? 'PUSH!! 0G連打 [Space]'
+        : 'PUSH!! 1秒連打 [Space]';
+    } else {
+      spinBtn.className = 'spin-btn';
+      spinBtn.textContent = 'BET / レバーオン [Space]';
+    }
+
+    const inSpecial = engine.gameState === GameState.SpellCardBreak || engine.gameState === GameState.CirnoMathZone
+      || engine.gameState === GameState.SisterFight || engine.gameState === GameState.ForOfAKind;
+    const cancelBtn = $('btnInstantCancel');
+    cancelBtn.style.display = inSpecial ? 'inline-block' : 'none';
+    cancelBtn.textContent = engine.gameState === GameState.SpellCardBreak
+      ? `即キャンセル(+${engine.currentBossInfo.instantCancelGames}G) [C]`
+      : '一括精算 [C]';
+
+    // Logs
+    $('lblAnomalyStreak').textContent = `異変目連続: ${engine.consecutiveAnomalyCount}`;
+    const logList = $('logList');
+    logList.innerHTML = engine.logs.map(item =>
+      `<div class="log-item ${item.cls}">${escapeHtml(item.text)}</div>`
+    ).join('');
+
+    if (graphOpen) renderSlumpGraph();
+  }
+
+  // =========================================================================
+  // 5. Slump Graph Renderer (HiDPI Canvas + Hover Tooltip)
+  // =========================================================================
+  function chooseYStep(maxAbs) {
+    if (maxAbs <= 1200) return 500;
+    if (maxAbs <= 3500) return 1000;
+    if (maxAbs <= 9000) return 2000;
+    if (maxAbs <= 22000) return 5000;
+    return 10000;
+  }
+
+  function renderSlumpGraph() {
+    $('graphTitleSetting').textContent = `（設定${engine.setting}）`;
+    $('kpiSpins').textContent = `${engine.totalSpins.toLocaleString()} G`;
+    $('kpiNet').textContent = `${fmtSigned(engine.netMedals)} 枚`;
+    $('kpiNet').className = 'kv-val ' + (engine.netMedals >= 0 ? 'pos' : 'neg');
+    $('kpiMy').textContent = `${engine.maxMY.toLocaleString()} 枚`;
+    const hitRate = engine.atFirstHitCount > 0 && engine.normalSpinsTotal > 0
+      ? `1/${(engine.normalSpinsTotal / engine.atFirstHitCount).toFixed(1)}`
+      : '-';
+    $('kpiHits').textContent = `${engine.atFirstHitCount}回 (${hitRate})`;
+    $('kpiRate').textContent = `${engine.payoutRate.toFixed(2)}% / ${engine.advantageZoneCutCount}切断`;
+
+    const canvas = $('slumpCanvas');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(300, Math.floor(rect.width));
+    const h = Math.max(240, Math.floor(rect.height));
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 62, padR = 18, padT = 18, padB = 30;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    const pts = engine.slumpHistory;
+    const maxSpin = Math.max(100, pts[pts.length - 1].spin);
+
+    let maxAbs = 1000;
+    for (let i = 0; i < pts.length; i++) {
+      const a = Math.abs(pts[i].net);
+      if (a > maxAbs) maxAbs = a;
+    }
+    const step = chooseYStep(maxAbs);
+    const yMax = Math.ceil((maxAbs * 1.12) / step) * step;
+    const yMin = -yMax;
+
+    const toX = (spin) => padL + (spin / maxSpin) * plotW;
+    const toY = (net) => padT + (1 - (net - yMin) / (yMax - yMin)) * plotH;
+    const zeroY = toY(0);
+
+    // Grid lines
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let y = yMin; y <= yMax; y += step) {
+      const py = toY(y);
+      ctx.strokeStyle = y === 0 ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.09)';
+      ctx.lineWidth = y === 0 ? 1.5 : 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, py);
+      ctx.lineTo(w - padR, py);
+      ctx.stroke();
+
+      ctx.fillStyle = y === 0 ? '#fff' : '#9c8db0';
+      ctx.fillText((y > 0 ? '+' : '') + y.toLocaleString(), padL - 8, py);
+    }
+
+    // X-axis ticks
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    const xTicks = 5;
+    for (let i = 0; i <= xTicks; i++) {
+      const sp = Math.round((maxSpin / xTicks) * i);
+      const px = toX(sp);
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(px, padT);
+      ctx.lineTo(px, h - padB);
+      ctx.stroke();
+      ctx.fillStyle = '#9c8db0';
+      ctx.fillText(`${sp.toLocaleString()}G`, px, h - padB + 7);
+    }
+
+    // Downsample polyline for crisp fast draw
+    const stride = Math.max(1, Math.floor(pts.length / 900));
+    const sampled = [];
+    for (let i = 0; i < pts.length; i += stride) sampled.push(pts[i]);
+    if (sampled[sampled.length - 1] !== pts[pts.length - 1]) sampled.push(pts[pts.length - 1]);
+
+    // Area Fill
+    if (sampled.length >= 2) {
+      const grad = ctx.createLinearGradient(0, padT, 0, h - padB);
+      grad.addColorStop(0, 'rgba(245, 197, 66, 0.30)');
+      grad.addColorStop(0.5, 'rgba(230, 57, 86, 0.08)');
+      grad.addColorStop(1, 'rgba(56, 189, 248, 0.25)');
+      ctx.beginPath();
+      ctx.moveTo(toX(sampled[0].spin), zeroY);
+      for (let i = 0; i < sampled.length; i++) ctx.lineTo(toX(sampled[i].spin), toY(sampled[i].net));
+      ctx.lineTo(toX(sampled[sampled.length - 1].spin), zeroY);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Main line
+      ctx.beginPath();
+      for (let i = 0; i < sampled.length; i++) {
+        const px = toX(sampled[i].spin), py = toY(sampled[i].net);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = engine.netMedals >= 0 ? '#f5c542' : '#38bdf8';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+    }
+
+    // Event markers
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      if (p.ev === SlumpEvent.None) continue;
+      const px = toX(p.spin), py = toY(p.net);
+      if (p.ev === SlumpEvent.ATHit) {
+        ctx.fillStyle = '#f5c542';
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.ev === SlumpEvent.EnterEX) {
+        ctx.fillStyle = '#ff5c93';
+        ctx.beginPath();
+        ctx.moveTo(px, py - 5);
+        ctx.lineTo(px + 5, py);
+        ctx.lineTo(px, py + 5);
+        ctx.lineTo(px - 5, py);
+        ctx.closePath();
+        ctx.fill();
+      } else if (p.ev === SlumpEvent.LongFreeze) {
+        ctx.fillStyle = '#c084fc';
+        ctx.beginPath();
+        ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+    }
+
+    graphPlotCache = { padL, padR, padT, padB, plotW, plotH, maxSpin, pts };
+  }
+
+  function setAutoSpin(enabled) {
+    autoSpin = enabled;
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    if (autoSpin) {
+      const interval = fastAuto ? 25 : 150;
+      autoTimer = setInterval(() => {
+        const steps = fastAuto ? 4 : 1;
+        for (let i = 0; i < steps; i++) engine.spin();
+        renderAll();
+      }, interval);
+    }
+    renderAll();
+  }
+
+  function setGraphOpen(open) {
+    graphOpen = open;
+    $('graphModal').classList.toggle('open', open);
+    if (open) requestAnimationFrame(renderSlumpGraph);
+  }
+
+  // =========================================================================
+  // 6. Event Listeners
+  // =========================================================================
+  $('btnSpin').addEventListener('click', () => { engine.spin(); renderAll(); });
+  $('btnInstantCancel').addEventListener('click', () => { engine.instantFinishSpecialZone(); renderAll(); });
+
+  document.querySelectorAll('.set-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      engine.setSetting(Number(btn.dataset.setting));
+      renderAll();
+    });
+  });
+
+  $('btnResetMode').addEventListener('click', () => { engine.setResetMode(!engine.isResetMode); renderAll(); });
+  $('btnAuto').addEventListener('click', () => setAutoSpin(!autoSpin));
+  $('btnFast').addEventListener('click', () => {
+    fastAuto = !fastAuto;
+    if (autoSpin) setAutoSpin(true);
+    else renderAll();
+  });
+  $('btnGraph').addEventListener('click', () => setGraphOpen(!graphOpen));
+  $('btnCloseGraph').addEventListener('click', () => setGraphOpen(false));
+  $('graphModal').addEventListener('click', (e) => { if (e.target === $('graphModal')) setGraphOpen(false); });
+
+  const runBatch = (n) => { engine.fastSpinGames(n); renderAll(); };
+  $('btnSim100').addEventListener('click', () => runBatch(100));
+  $('btnSim1000').addEventListener('click', () => runBatch(1000));
+  $('btnSim10000').addEventListener('click', () => runBatch(10000));
+  $('btnGraph100').addEventListener('click', () => runBatch(100));
+  $('btnGraph1000').addEventListener('click', () => runBatch(1000));
+  $('btnGraph10000').addEventListener('click', () => runBatch(10000));
+
+  const doReset = () => {
+    if (autoSpin) setAutoSpin(false);
+    engine.resetSession();
+    renderAll();
+  };
+  $('btnResetSession').addEventListener('click', doReset);
+  $('btnGraphReset').addEventListener('click', doReset);
+
+  $('btnDbgWeakAnom').addEventListener('click', () => { engine.spin(SlotFlag.WeakAnomaly); renderAll(); });
+  $('btnDbgStrongAnom').addEventListener('click', () => { engine.spin(SlotFlag.StrongAnomaly); renderAll(); });
+  $('btnDbgFreeze').addEventListener('click', () => { engine.debugForceLongFreeze(); renderAll(); });
+  $('btnDbgAT').addEventListener('click', () => { engine.debugEnterAT(BossStage.Stage1_Rumia, 20); renderAll(); });
+  $('btnDbgBattle').addEventListener('click', () => { engine.debugForceBattle(); renderAll(); });
+  $('btnDbgEX').addEventListener('click', () => { engine.debugEnterAT(BossStage.StageEX_Flandre, 20); renderAll(); });
+  $('btnDbgHansei').addEventListener('click', () => { engine.debugForceHanseikai(); renderAll(); });
+
+  // Canvas hover tooltip
+  $('slumpCanvas').addEventListener('mousemove', (e) => {
+    if (!graphPlotCache || graphPlotCache.pts.length === 0) return;
+    const rect = $('slumpCanvas').getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const { padL, plotW, maxSpin, pts } = graphPlotCache;
+    if (mx < padL || mx > padL + plotW) { $('graphTooltip').style.display = 'none'; return; }
+    const targetSpin = ((mx - padL) / plotW) * maxSpin;
+    // Binary search nearest spin
+    let lo = 0, hi = pts.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (pts[mid].spin < targetSpin) lo = mid + 1;
+      else hi = mid;
+    }
+    const p = pts[lo];
+    const tip = $('graphTooltip');
+    tip.textContent = `${p.spin.toLocaleString()}G ： ${fmtSigned(p.net)}枚`;
+    tip.style.display = 'block';
+    tip.style.left = `${Math.min(rect.width - 140, Math.max(8, mx + 12))}px`;
+    tip.style.top = `${Math.max(8, my - 28)}px`;
+  });
+  $('slumpCanvas').addEventListener('mouseleave', () => { $('graphTooltip').style.display = 'none'; });
+  window.addEventListener('resize', () => { if (graphOpen) renderSlumpGraph(); });
+
+  // Keyboard controls
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.code === 'Space' || e.code === 'Enter') {
+      e.preventDefault();
+      if (!graphOpen) { engine.spin(); renderAll(); }
+    } else if (e.key === 'g' || e.key === 'G') {
+      e.preventDefault();
+      setGraphOpen(!graphOpen);
+    } else if (e.key === 'Escape') {
+      if (graphOpen) setGraphOpen(false);
+    } else if (e.key === 'a' || e.key === 'A') {
+      setAutoSpin(!autoSpin);
+    } else if (e.key === 'f' || e.key === 'F') {
+      fastAuto = !fastAuto;
+      if (autoSpin) setAutoSpin(true);
+      else renderAll();
+    } else if (e.key === 'c' || e.key === 'C') {
+      if (engine.instantFinishSpecialZone()) renderAll();
+    } else if (e.key >= '1' && e.key <= '6') {
+      engine.setSetting(Number(e.key));
+      renderAll();
+    }
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
