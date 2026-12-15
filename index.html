@@ -3,16 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>東方回胴録 〜紅魔郷〜 紅魔郷アルファ版0.2（ブラウザ試打版）</title>
-<meta name="description" content="パチスロ『東方回胴録 〜紅魔郷〜』紅魔郷アルファ版0.2 ブラウザ試打版。40G周期・全7ステージバトル・EXフランドール・4G自力ツラヌキ・スランプグラフ搭載（PC・スマホ対応）。">
+<title>東方回胴録 〜紅魔郷〜 紅魔郷アルファ版0.3（正規版・ブラウザ試打版）</title>
+<meta name="description" content="パチスロ『東方回胴録 〜紅魔郷〜』紅魔郷アルファ版0.3（正規版）ブラウザ試打版。初期30G・EX純増3.80枚・0G連『真・姉妹喧嘩バトル(白7 vs 黄7)』・スランプグラフ搭載（PC・スマホ対応）。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="東方回胴録 〜紅魔郷〜【紅魔郷アルファ版0.2】ブラウザ試打版">
-<meta property="og:description" content="40G周期・全7ステージバトル・EXフランドール・4G自力ツラヌキ・スランプグラフ搭載。PC・スマホのブラウザですぐ遊べる試打プロトタイプ。">
-<meta property="og:image" content="ogp.png">
+<meta property="og:url" content="https://wizardralf.github.io/slot/">
+<meta property="og:title" content="東方回胴録 〜紅魔郷〜【紅魔郷アルファ版0.3 正規版】ブラウザ試打版">
+<meta property="og:description" content="初期30G・EX3.80枚・0G連『真・姉妹喧嘩バトル(白7 vs 黄7)』・4G自力ツラヌキ・スランプグラフ搭載。PC・スマホですぐ遊べる試打機。">
+<meta property="og:image" content="https://wizardralf.github.io/slot/ogp.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="東方回胴録 〜紅魔郷〜【紅魔郷アルファ版0.2】ブラウザ試打版">
-<meta name="twitter:description" content="40G周期・全7ステージバトル・EXフランドール・4G自力ツラヌキ・スランプグラフ搭載（PC・スマホ対応）。">
-<meta name="twitter:image" content="ogp.png">
+<meta name="twitter:title" content="東方回胴録 〜紅魔郷〜【紅魔郷アルファ版0.3 正規版】ブラウザ試打版">
+<meta name="twitter:description" content="初期30G・EX3.80枚・0G連『真・姉妹喧嘩バトル(白7 vs 黄7)』・スランプグラフ搭載（PC・スマホ対応）。">
+<meta name="twitter:image" content="https://wizardralf.github.io/slot/ogp.png">
 <style>
   :root {
     --bg: #0c0910;
@@ -545,6 +546,18 @@
     display: none;
     white-space: nowrap;
   }
+
+  .duel-wrap { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .duel-side { background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:9px; padding:8px 10px; }
+  .duel-side.remilia { border-color:#e2e8f0; }
+  .duel-side.flandre { border-color:#facc15; }
+  .seven-flash { text-align:center; padding:7px 10px; border-radius:8px; font-weight:900; font-size:0.92rem; letter-spacing:0.04em; }
+  .seven-white { background:linear-gradient(90deg, rgba(226,232,240,0.22), rgba(230,57,86,0.25)); border:1px solid #f8fafc; color:#fff; box-shadow:0 0 12px rgba(248,250,252,0.28); }
+  .seven-yellow { background:linear-gradient(90deg, rgba(250,204,21,0.32), rgba(249,115,22,0.32)); border:1px solid #fef08a; color:#fef9c3; box-shadow:0 0 18px rgba(250,204,21,0.55); }
+  .seven-wait { background:rgba(255,255,255,0.06); border:1px dashed #6b4e8f; color:var(--text-dim); }
+  .bar-rem { background:linear-gradient(90deg, #94a3b8, #f8fafc, #fb7185); }
+  .bar-flan { background:linear-gradient(90deg, #eab308, #fde047, #fb923c); }
+  .dekire-badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.75rem; font-weight:900; background:linear-gradient(90deg,#ff4d4d,#facc15,#34d399,#38bdf8,#c084fc); color:#111; }
 </style>
 </head>
 <body>
@@ -553,7 +566,7 @@
   <header class="topbar">
     <div class="brand">
       <h1>東方回胴録 〜紅魔郷〜</h1>
-      <span class="ver-badge">紅魔郷アルファ版0.2 ・ 軽量ブラウザ版</span>
+      <span class="ver-badge" style="border-color:#f5c542;color:#fef08a;background:rgba(245,197,66,0.18);">紅魔郷アルファ版0.3（正規版） ・ 30G / EX3.80 / 真・姉妹喧嘩0G連</span>
       <span id="statePill" class="state-pill state-normal">通常時</span>
     </div>
     <div class="top-controls">
@@ -686,7 +699,7 @@
       <div class="card">
         <div class="card-title">
           <span>高速テスト・デバッグ検証</span>
-          <span style="font-size:0.68rem;color:var(--text-dim);">仕様 Ver.1.1同期</span>
+          <span style="font-size:0.68rem;color:var(--text-dim);">正規版 Ver.1.2 (アルファ0.3)</span>
         </div>
         <div class="btn-grid" style="margin-bottom:8px;">
           <button id="btnSim100" class="dbg-btn accent-cyan">+100G</button>
@@ -701,6 +714,8 @@
           <button id="btnDbgBattle" class="dbg-btn">即バトル</button>
           <button id="btnDbgEX" class="dbg-btn accent-danger">即EX (フラン)</button>
           <button id="btnDbgHansei" class="dbg-btn">即反省会 (10G)</button>
+          <button id="btnDbgSisterDuel" class="dbg-btn accent-gold">即・真姉妹喧嘩(0G連)</button>
+          <button id="btnDbgIntrusion" class="dbg-btn accent-violet">即・乱入姉妹(70-100%)</button>
           <button id="btnResetSession" class="dbg-btn">データリセット</button>
         </div>
       </div>
@@ -790,6 +805,7 @@
     SpellCardBreak: 'SpellCardBreak',
     CirnoMathZone: 'CirnoMathZone',
     SisterFight: 'SisterFight',
+    SisterDuel0G: 'SisterDuel0G',
     Hanseikai: 'Hanseikai'
   });
 
@@ -879,8 +895,8 @@
     NormalBellMiss1Medal: 0.337,
     NormalATBell11: 0.390,
     NormalATBell3: 0.210,
-    UpperATBell11: 0.537,
-    UpperATBell3: 0.183,
+    UpperATBell11: 0.512,
+    UpperATBell3: 0.208,
     CycleLength: 40,
     PointPartEnd: 32,
     PointsPerLevel: 100,
@@ -896,7 +912,8 @@
     TsuranukiMissRate: 0.01,
     TsuranukiCloneReplayBellRate: 0.0383,
     EndingThreshold: 2400,
-    InitialATGames: 20,
+    InitialATGames: 30,
+    EXInitialATGames: 20,
     HanseikaiGames: 10,
     KuraiBombHitDmg: 50,
     GutsPenalty: 25,
@@ -916,16 +933,16 @@
   // Target level weight tables (rows = Lv1..Lv10, cols = Setting 1..6, each col sums to 1000)
   const LEVEL_WEIGHTS = {
     normal: [
-      [2, 8, 21, 34, 49, 63],
-      [4, 11, 29, 46, 66, 85],
-      [5, 13, 34, 53, 77, 99],
-      [5, 10, 25, 39, 57, 74],
-      [36, 10, 24, 37, 54, 70],
-      [38, 8, 19, 31, 42, 54],
-      [480, 320, 208, 155, 125, 110],
-      [158, 230, 235, 230, 205, 185],
-      [148, 210, 220, 210, 185, 150],
-      [124, 180, 185, 165, 140, 110]
+      [14, 14, 21, 28, 38, 49],
+      [19, 19, 29, 38, 51, 66],
+      [25, 24, 35, 45, 61, 76],
+      [22, 21, 29, 37, 48, 60],
+      [45, 42, 46, 49, 54, 57],
+      [43, 42, 44, 45, 48, 49],
+      [424, 404, 334, 276, 218, 169],
+      [156, 172, 186, 194, 190, 178],
+      [138, 146, 154, 160, 160, 162],
+      [114, 116, 122, 128, 132, 134]
     ],
     c5: [
       [11, 19, 27, 36, 48, 62],
@@ -1004,12 +1021,13 @@
       case GameState.TsuranukiChallenge: return 'ツラヌキチャレンジ (4G・突破率50%)';
       case GameState.ForOfAKind: return '特化『禁忌 (フォーオブアカインド)』(4G)';
       case GameState.NormalAT: return '通常AT『幻想郷ラッシュ』(純増約2.47枚/G)';
-      case GameState.UpperAT_EX: return '上位AT『EXステージ』(純増約4.00枚/G)';
+      case GameState.UpperAT_EX: return '上位AT『EXステージ』(純増約3.80枚/G)';
       case GameState.ATLastAttack: return 'LAST ATTACK (最終G・レア役で再突入!)';
-      case GameState.Battle: return isUpper ? 'EXバトル中 (上位AT純増 約4.00枚/G)' : 'ATバトル中 (通常AT純増 約2.47枚/G)';
+      case GameState.Battle: return isUpper ? 'EXバトル中 (上位AT純増 約3.80枚/G)' : 'ATバトル中 (通常AT純増 約2.47枚/G)';
       case GameState.SpellCardBreak: return '特化『スペルカードブレイク』';
       case GameState.CirnoMathZone: return '特化『チルノの算数教室』';
-      case GameState.SisterFight: return '特化『姉妹喧嘩モード』';
+      case GameState.SisterFight: return 'プレミア乱入『姉妹喧嘩モード』(70/80/90/デキレ)';
+      case GameState.SisterDuel0G: return '0G連『真・姉妹喧嘩バトル』(白7 vs 黄7)';
       case GameState.Hanseikai: return '完全駆け抜け救済『反省会』(10G)';
       default: return st;
     }
@@ -1235,8 +1253,7 @@
     }
     if (stage === BossStage.Stage6_Remilia) {
       if (r < 0.70) return { rate: 98, sisterAfter: false };
-      if (r < 0.90) return { rate: 99, sisterAfter: false };
-      return { rate: 99, sisterAfter: true };
+      return { rate: 99, sisterAfter: false };
     }
     return { rate: 90, sisterAfter: false };
   }
@@ -1275,9 +1292,10 @@
 
   function rollSisterFightInitialLoopRate() {
     const r = Math.random();
-    if (r < 0.70) return 60;
-    if (r < 0.90) return 70;
-    return 80;
+    if (r < 0.50) return 70;
+    if (r < 0.80) return 80;
+    if (r < 0.95) return 90;
+    return 100; // デキレ（プレミア枠・10連完走→EXフラン即撃破＆禁忌直行!!）
   }
 
   function rollTargetLevel(setting, cycleNumber) {
@@ -1304,7 +1322,7 @@
   function isInATFamily(st) {
     return st === GameState.NormalAT || st === GameState.UpperAT_EX || st === GameState.ATLastAttack
       || st === GameState.Battle || st === GameState.SpellCardBreak || st === GameState.CirnoMathZone
-      || st === GameState.SisterFight || st === GameState.ForOfAKind || st === GameState.Hanseikai;
+      || st === GameState.SisterFight || st === GameState.SisterDuel0G || st === GameState.ForOfAKind || st === GameState.Hanseikai;
   }
 
   // =========================================================================
@@ -1332,7 +1350,8 @@
     }
     get isZeroGPhase() {
       return (this.gameState === GameState.SpellCardBreak && !this.scbStartGamePending)
-        || (this.gameState === GameState.CirnoMathZone && !this.cirnoStartGamePending);
+        || (this.gameState === GameState.CirnoMathZone && !this.cirnoStartGamePending)
+        || this.gameState === GameState.SisterDuel0G;
     }
 
     setSetting(s) {
@@ -1429,6 +1448,10 @@
       this.sisterFightHitsDone = 0;
       this.sisterFightLoopRate = 0;
       this.sisterFightAccumulatedDamage = 0;
+      this.sisterDuelRemiliaHp = DEFAULT_BOSS_MAX_HP;
+      this.sisterDuelFlandreHp = DEFAULT_BOSS_MAX_HP;
+      this.sisterDuelSwings = 0;
+      this.sisterDuelLastSeven = 'None'; // 'White' (Remilia) or 'Yellow' (Flandre)
 
       this.hanseikaiRemainingGames = 0;
     }
@@ -1498,6 +1521,30 @@
       this.addLog('【デバッグ】完全駆け抜け救済『反省会(10G)』へ直接突入', 'hi-cyan');
     }
 
+    debugForceSisterDuel0G() {
+      if (this.gameState === GameState.Normal) {
+        this.atFirstHitCount++;
+        this.normalSpinsSinceAT = 0;
+        this.enterATRun(BossStage.Stage6_Remilia, 80, false);
+      } else {
+        this.currentBossStage = BossStage.Stage6_Remilia;
+        if (this.atRemainingGames < 30) this.atRemainingGames = 80;
+      }
+      this.startSisterDuel0G();
+      this.addLog('【デバッグ】0G連『真・姉妹喧嘩バトル（白7 vs 黄7）』へ直接突入！', 'hi-gold');
+    }
+
+    debugForceIntrusionSisterFight() {
+      if (this.gameState === GameState.Normal) {
+        this.atFirstHitCount++;
+        this.normalSpinsSinceAT = 0;
+        this.enterATRun(BossStage.Stage6_Remilia, 30, false);
+      }
+      this.startSisterFight(false);
+      const tag = this.sisterFightLoopRate >= 100 ? '【デキレ100%プレミア!!】' : this.sisterFightLoopRate + '%';
+      this.addLog('【デバッグ】2T目5%乱入『プレミアム姉妹喧嘩モード』直行（ループ率:' + tag + '）', 'hi-violet');
+    }
+
     debugForceLongFreeze() {
       const res = {
         spinNumber: this.totalSpins,
@@ -1535,6 +1582,11 @@
         while (this.gameState === GameState.CirnoMathZone && g < 300) { this.spin(); g++; }
         return `チルノの算数教室一括精算完了（計+${this.cirnoAccumulatedGames}G）`;
       }
+      if (this.gameState === GameState.SisterDuel0G) {
+        let g = 0;
+        while (this.gameState === GameState.SisterDuel0G && g < 40) { this.spin(); g++; }
+        return this.lastSpinResult ? this.lastSpinResult.summaryMessage : '真・姉妹喧嘩バトル決着';
+      }
       if (this.gameState === GameState.SisterFight) {
         let g = 0;
         while (this.gameState === GameState.SisterFight && g < 100) { this.spin(); g++; }
@@ -1560,6 +1612,19 @@
           summaryMessage: ''
         };
         this.resolveSCBZeroGHit(z);
+        this.lastSpinResult = z;
+        return z;
+      }
+      if (this.gameState === GameState.SisterDuel0G) {
+        const z = {
+          spinNumber: this.totalSpins,
+          flag: this.lastSpinResult ? this.lastSpinResult.flag : SlotFlag.Miss,
+          cherryDetail: '0G連 真・姉妹喧嘩（G数・メダル非消費）',
+          medalPayout: 0,
+          gamesAdded: 0,
+          summaryMessage: ''
+        };
+        this.resolveSisterDuel0GHit(z);
         this.lastSpinResult = z;
         return z;
       }
@@ -1675,9 +1740,9 @@
         this.bombStock = 0;
         this.highProbRemainingGames = 0;
       }
-      this.enterATRun(BossStage.StageEX_Flandre, carryG + PROB.InitialATGames, true);
+      this.enterATRun(BossStage.StageEX_Flandre, carryG + PROB.EXInitialATGames, true);
       if (alreadyInAT) {
-        this.atTotalGamesThisRun = carryTotal + PROB.InitialATGames;
+        this.atTotalGamesThisRun = carryTotal + PROB.EXInitialATGames;
         this.atNetMedalsThisRun = carryNet;
       }
       this.startForOfAKind();
@@ -1829,7 +1894,7 @@
       if (success) {
         this.tsuranukiRemainingGames = 0;
         this.tsuranukiFromEnding = false;
-        this.enterATRun(BossStage.StageEX_Flandre, PROB.InitialATGames, true);
+        this.enterATRun(BossStage.StageEX_Flandre, PROB.EXInitialATGames, true);
         this.startForOfAKind();
         let reason;
         if (isRareFlag(res.flag)) reason = `${formTag}${getFlagName(res.flag)}で問答無用突破!!`;
@@ -1857,7 +1922,7 @@
         this.addLog(res.summaryMessage, 'hi-cyan');
       } else {
         this.enterATRun(BossStage.Stage1_Rumia, PROB.InitialATGames, false);
-        res.summaryMessage = 'ツラヌキチャレンジ(4G)失敗 → 即座に通常AT（初期20G・Stage1 ルーミア）へ突入！';
+        res.summaryMessage = 'ツラヌキチャレンジ(4G)失敗 → 即座に通常AT（初期30G・Stage1 ルーミア）へ突入！';
         this.addLog(res.summaryMessage, 'hi-gold');
       }
     }
@@ -2337,13 +2402,19 @@
         this.addLog(msg, 'hi-violet');
         return msg;
       }
-      if (this.scbDirectEXAfter || this.currentBossStage === BossStage.Stage6_Remilia) {
+      if (this.scbDirectEXAfter) {
         this.currentBossStage = BossStage.StageEX_Flandre;
         this.isUpperATMode = true;
         this.bossHp = DEFAULT_BOSS_MAX_HP;
         this.gameState = GameState.UpperAT_EX;
-        const msg = `【スペルカードブレイク終了】${modeNote} → 上位AT『EXステージ(フランドール戦)』突入！`;
+        const msg = `【スペルカードブレイク終了】${modeNote} → 強異変目恩恵で上位AT『EXステージ』直行！`;
         this.addLog(msg, 'hi-red');
+        return msg;
+      }
+      if (this.currentBossStage === BossStage.Stage6_Remilia) {
+        this.startSisterDuel0G();
+        const msg = `【スペルカードブレイク終了】${modeNote} → 0G連『真・姉妹喧嘩バトル（白7 vs 黄7）』突入!!`;
+        this.addLog(msg, 'hi-gold');
         return msg;
       }
       this.currentBossStage = getNextStage(this.currentBossStage);
@@ -2426,10 +2497,57 @@
       this.addLog(res.summaryMessage, 'hi-gold');
     }
 
-    // Special Zone 3: Sister Fight
-    startSisterFight(guarantee80) {
+    // Special Zone 3A: 0G連『真・姉妹喧嘩バトル（白7レミリア vs 黄7フラン）』
+    startSisterDuel0G() {
+      this.sisterDuelRemiliaHp = DEFAULT_BOSS_MAX_HP;
+      this.sisterDuelFlandreHp = DEFAULT_BOSS_MAX_HP;
+      this.sisterDuelSwings = 0;
+      this.sisterDuelLastSeven = 'None';
+      this.gameState = GameState.SisterDuel0G;
+    }
+
+    resolveSisterDuel0GHit(res) {
+      this.sisterDuelSwings++;
+      const isYellowFlandre = Math.random() < 0.50; // 完全50%
+      if (isYellowFlandre) {
+        this.sisterDuelLastSeven = 'Yellow';
+        this.sisterDuelRemiliaHp = Math.max(0, this.sisterDuelRemiliaHp - 100);
+        if (this.sisterDuelRemiliaHp <= 0) {
+          // 黄7（フラン）勝利 → EXフランドールへ！フランが受けたダメージそのまま残存
+          const remainHp = Math.max(100, this.sisterDuelFlandreHp);
+          const takenDmg = DEFAULT_BOSS_MAX_HP - remainHp;
+          this.currentBossStage = BossStage.StageEX_Flandre;
+          this.isUpperATMode = true;
+          this.bossHp = remainHp;
+          this.gameState = GameState.UpperAT_EX;
+          res.summaryMessage = `【黄7(フラン)勝利!!】背後LED発光でレミリア撃破！EXフランドール突入（被弾${takenDmg}ダメ引継 → 初期HP:${remainHp}!!）`;
+          this.addLog(res.summaryMessage, 'hi-red');
+          return;
+        }
+        res.summaryMessage = `【真・姉妹喧嘩 ${this.sisterDuelSwings}打目】★背後LED点灯→黄7(フラン)揃い！レミリアに100ダメ（レミリア残HP:${this.sisterDuelRemiliaHp} / フラン残HP:${this.sisterDuelFlandreHp}）`;
+      } else {
+        this.sisterDuelLastSeven = 'White';
+        this.sisterDuelFlandreHp = Math.max(0, this.sisterDuelFlandreHp - 100);
+        if (this.sisterDuelFlandreHp <= 0) {
+          // 白7（レミリア）勝利 → 通常AT 6面レミリア戦やり直し！レミリアが受けたダメージそのまま残存
+          const remainHp = Math.max(100, this.sisterDuelRemiliaHp);
+          const takenDmg = DEFAULT_BOSS_MAX_HP - remainHp;
+          this.currentBossStage = BossStage.Stage6_Remilia;
+          this.isUpperATMode = false;
+          this.bossHp = remainHp;
+          this.gameState = GameState.NormalAT;
+          res.summaryMessage = `【白7(レミリア)勝利!!】通常AT 6面レミリア戦へ復帰（被弾${takenDmg}ダメ引継 → 初期HP:${remainHp}で再戦チャンス!!）`;
+          this.addLog(res.summaryMessage, 'hi-gold');
+          return;
+        }
+        res.summaryMessage = `【真・姉妹喧嘩 ${this.sisterDuelSwings}打目】白7(レミリア)揃い！フランに100ダメ（レミリア残HP:${this.sisterDuelRemiliaHp} / フラン残HP:${this.sisterDuelFlandreHp}）`;
+      }
+    }
+
+    // Special Zone 3B: 2T目5%乱入専用『プレミアム姉妹喧嘩モード（70/80/90/デキレ100%）』
+    startSisterFight(guarantee90) {
       this.sisterFightHitsDone = 0;
-      this.sisterFightLoopRate = guarantee80 ? 80 : rollSisterFightInitialLoopRate();
+      this.sisterFightLoopRate = guarantee90 ? 90 : rollSisterFightInitialLoopRate();
       this.sisterFightAccumulatedDamage = 0;
       this.isUpperATMode = true;
       this.gameState = GameState.SisterFight;
@@ -2439,14 +2557,26 @@
       this.atNetMedalsThisRun += res.medalPayout - PROB.BetCost;
       this.sisterFightHitsDone++;
       const rareCont = res.flag === SlotFlag.WeakAnomaly || res.flag === SlotFlag.StrongAnomaly || res.flag === SlotFlag.CommonStrongCherry;
-      if (rareCont && this.sisterFightLoopRate < 80) {
-        this.sisterFightLoopRate = Math.min(80, this.sisterFightLoopRate + 10);
+      if (rareCont && this.sisterFightLoopRate < 100) {
+        this.sisterFightLoopRate = Math.min(100, this.sisterFightLoopRate + 10);
       }
-      const ok = this.sisterFightHitsDone === 1 || rareCont || (Math.random() * 100.0 < this.sisterFightLoopRate);
+      const isDekire = this.sisterFightLoopRate >= 100;
+      const ok = this.sisterFightHitsDone === 1 || rareCont || isDekire || (Math.random() * 100.0 < this.sisterFightLoopRate);
       if (ok) {
         this.sisterFightAccumulatedDamage += PROB.SisterFightDmg;
+        if (this.sisterFightAccumulatedDamage >= DEFAULT_BOSS_MAX_HP) {
+          this.currentBossStage = BossStage.StageEX_Flandre;
+          this.isUpperATMode = true;
+          this.bossHp = 0;
+          this.bossDefeatedCountThisAT++;
+          this.startForOfAKind();
+          res.summaryMessage = `【プレミアム姉妹喧嘩 1,000ダメ完走!!】EXフラン初期HP0 → 即撃破で最上位特化『禁忌』直行!!`;
+          this.addLog(res.summaryMessage, 'hi-violet');
+          return;
+        }
+        const rateStr = isDekire ? 'デキレ100%プレミア!!' : (this.sisterFightLoopRate + '%');
         const rTag = rareCont ? ` [${getFlagName(res.flag)}書換継続!]` : '';
-        res.summaryMessage = `【姉妹喧嘩 ${this.sisterFightHitsDone}戦目 継続!】EXフラン事前ダメ +100（計:${this.sisterFightAccumulatedDamage} / ${this.sisterFightLoopRate}%）${rTag}`;
+        res.summaryMessage = `【乱入・姉妹喧嘩 ${this.sisterFightHitsDone}戦目 継続!】EXフラン事前ダメ +100（計:${this.sisterFightAccumulatedDamage} / ${rateStr}）${rTag}`;
         return;
       }
       this.currentBossStage = BossStage.StageEX_Flandre;
@@ -2455,12 +2585,12 @@
       if (this.bossHp <= 0) {
         this.bossDefeatedCountThisAT++;
         this.startForOfAKind();
-        res.summaryMessage = `【姉妹喧嘩終了(蓄積${this.sisterFightAccumulatedDamage}ダメ!)】EXフラン初期HP0 → 即撃破で特化『禁忌』直行!!`;
+        res.summaryMessage = `【乱入・姉妹喧嘩終了(蓄積${this.sisterFightAccumulatedDamage}ダメ!)】EXフラン初期HP0 → 即撃破で特化『禁忌』直行!!`;
         this.addLog(res.summaryMessage, 'hi-violet');
         return;
       }
       this.gameState = GameState.UpperAT_EX;
-      res.summaryMessage = `【姉妹喧嘩終了】計${this.sisterFightAccumulatedDamage}ダメ蓄積 → 上位AT『EXフランドール』(初期HP:${this.bossHp})突入！`;
+      res.summaryMessage = `【乱入・姉妹喧嘩終了】計${this.sisterFightAccumulatedDamage}ダメ蓄積 → 上位AT『EXフランドール』(初期HP:${this.bossHp})突入！`;
       this.addLog(res.summaryMessage, 'hi-red');
     }
 
@@ -2594,7 +2724,7 @@
     if (st === GameState.Battle) return engine.isUpperATMode ? 'state-pill state-ex' : 'state-pill state-battle';
     if (st === GameState.TsuranukiChallenge) return 'state-pill state-tsuranuki';
     if (st === GameState.Hanseikai) return 'state-pill state-hanseikai';
-    if (st === GameState.SpellCardBreak || st === GameState.CirnoMathZone || st === GameState.SisterFight || st === GameState.ForOfAKind) {
+    if (st === GameState.SpellCardBreak || st === GameState.CirnoMathZone || st === GameState.SisterFight || st === GameState.SisterDuel0G || st === GameState.ForOfAKind) {
       return 'state-pill state-special';
     }
     return 'state-pill state-at';
@@ -2607,7 +2737,7 @@
     stageCard.className = 'stage-card'
       + (engine.isUpperATMode ? ' mode-ex' : '')
       + (st === GameState.TsuranukiChallenge ? ' mode-tsuranuki' : '')
-      + ((st === GameState.SpellCardBreak || st === GameState.CirnoMathZone || st === GameState.SisterFight || st === GameState.ForOfAKind) ? ' mode-special' : '');
+      + ((st === GameState.SpellCardBreak || st === GameState.CirnoMathZone || st === GameState.SisterFight || st === GameState.SisterDuel0G || st === GameState.ForOfAKind) ? ' mode-special' : '');
 
     if (st === GameState.Normal) {
       const remG = PROB.CycleLength - engine.currentCycleGame;
@@ -2728,11 +2858,51 @@
       return;
     }
 
-    if (st === GameState.SisterFight) {
+    if (st === GameState.SisterDuel0G) {
+      const remPct = Math.max(0, (engine.sisterDuelRemiliaHp / 1000) * 100).toFixed(0);
+      const flanPct = Math.max(0, (engine.sisterDuelFlandreHp / 1000) * 100).toFixed(0);
+      let flashHtml = '<div class="seven-flash seven-wait">レバーオン（Space）で 白7（レミリア）or 黄7（フラン）が 50% で揃う!!</div>';
+      if (engine.sisterDuelLastSeven === 'White') {
+        flashHtml = '<div class="seven-flash seven-white">【白7揃い!!】レミリアの攻撃 → フランドールに 100 ダメージ！</div>';
+      } else if (engine.sisterDuelLastSeven === 'Yellow') {
+        flashHtml = '<div class="seven-flash seven-yellow">★背後LED点灯 →【黄7(フラン)変化揃い!!】レミリアに 100 ダメージ！</div>';
+      }
+      const adv = engine.advantageZoneNetMedals;
+      const tip = adv <= -1500
+        ? '💡現在マイナス域（有利区間 ' + fmtSigned(adv) + '枚）：白7(レミリア)勝利→弱体レミリア再撃破＆SCBループの方が高期待値チャンス!!'
+        : '💡現在 ' + fmtSigned(adv) + '枚：黄7(フラン)勝利でEX突入＆完走狙い！接戦になるほど次戦ボス初期HPが減って激アツ！';
       $('monitorBox').innerHTML = `
         <div class="monitor-header">
-          <div class="monitor-title violet">特化『姉妹喧嘩モード』</div>
-          <div class="monitor-sub">${engine.sisterFightHitsDone}戦目消化済 / 継続率 ${engine.sisterFightLoopRate}%</div>
+          <div class="monitor-title gold">0G連『真・姉妹喧嘩バトル』<span style="font-size:0.8rem;color:var(--text-dim);">（白7 vs 黄7・完全50%・10先）</span></div>
+          <div class="monitor-sub">${engine.sisterDuelSwings}打目 / 残AT ${engine.atRemainingGames}G</div>
+        </div>
+        ${flashHtml}
+        <div class="duel-wrap">
+          <div class="duel-side remilia">
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:800;">
+              <span>白7 レミリア（勝→6面再戦）</span><span>${engine.sisterDuelRemiliaHp}/1000</span>
+            </div>
+            <div class="bar-wrap" style="height:12px;"><div class="bar-fill bar-rem" style="width:${remPct}%"></div></div>
+          </div>
+          <div class="duel-side flandre">
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:800;color:#fde047;">
+              <span>黄7 フラン（勝→EX突入）</span><span>${engine.sisterDuelFlandreHp}/1000</span>
+            </div>
+            <div class="bar-wrap" style="height:12px;"><div class="bar-fill bar-flan" style="width:${flanPct}%"></div></div>
+          </div>
+        </div>
+        <div class="gimmick-pill">${tip}</div>
+      `;
+      return;
+    }
+
+    if (st === GameState.SisterFight) {
+      const isDekire = engine.sisterFightLoopRate >= 100;
+      const rateBadge = isDekire ? '<span class="dekire-badge">デキレ100% プレミア!!</span>' : (engine.sisterFightLoopRate + '%');
+      $('monitorBox').innerHTML = `
+        <div class="monitor-header">
+          <div class="monitor-title violet">2T目5%乱入『プレミアム姉妹喧嘩モード』</div>
+          <div class="monitor-sub">${engine.sisterFightHitsDone}戦目消化済 / 継続率 ${rateBadge}</div>
         </div>
         <div class="kv-grid">
           <div class="kv">
@@ -2740,11 +2910,11 @@
             <div class="big-number neg">${engine.sisterFightAccumulatedDamage} <span style="font-size:0.95rem;color:#fff;">/ 1,000</span></div>
           </div>
           <div class="kv">
-            <div class="kv-label">継続率</div>
-            <div class="big-number violet">${engine.sisterFightLoopRate}%</div>
+            <div class="kv-label">ループ率（70/80/90/デキレ）</div>
+            <div class="big-number violet">${rateBadge}</div>
           </div>
         </div>
-        <div class="gimmick-pill">継続ごとにEXフランドールの初期HPを -100！1,000到達で即撃破＆『禁忌』直行！</div>
+        <div class="gimmick-pill">2T目5%乱入のプレミアム特化！継続ごとにEXフラン初期HP -100！1,000到達（デキレ完走）で即撃破＆『禁忌』直行！</div>
       `;
       return;
     }
@@ -2765,7 +2935,7 @@
             <div class="kv-val">+10 / +30 / +50G<br><span class="violet" style="font-size:0.78rem;">1%プチュンで+400G!!</span></div>
           </div>
         </div>
-        <div class="gimmick-pill">4G間のナビ3択上乗せ！終了後は上位AT『EXステージ（純増約4.00枚/G）』へ突入！</div>
+        <div class="gimmick-pill">4G間のナビ3択上乗せ！終了後は上位AT『EXステージ（純増約3.80枚/G）』へ突入！</div>
       `;
       return;
     }
@@ -2830,7 +3000,7 @@
           <div class="monitor-sub">保有ボム ${engine.battleBombStock}個 ／ 撃破 ${engine.bossDefeatedCountThisAT}体</div>
         </div>
       </div>
-      <div class="gimmick-pill">${isLast ? '最終Gでレア役を引けば敵HP引継ぎで即バトル再突入!!' : (engine.isUpperATMode ? '上位AT純増 約4.00枚/G！フランドール撃破で最上位特化『禁忌』へ！' : '通常AT純増 約2.47枚/G！レア役＆バトル高確でボスバトルへ突入！')}</div>
+      <div class="gimmick-pill">${isLast ? '最終Gでレア役を引けば敵HP引継ぎで即バトル再突入!!' : (engine.isUpperATMode ? '上位AT純増 約3.80枚/G！フランドール撃破で最上位特化『禁忌』へ！' : '通常AT純増 約2.47枚/G！レア役＆バトル高確でボスバトルへ突入！')}</div>
     `;
   }
 
@@ -2916,16 +3086,16 @@
     const spinBtn = $('btnSpin');
     if (engine.isZeroGPhase) {
       spinBtn.className = 'spin-btn zero-g';
-      spinBtn.textContent = engine.gameState === GameState.SpellCardBreak
-        ? 'PUSH!! 0G連打 [Space]'
-        : 'PUSH!! 1秒連打 [Space]';
+      spinBtn.textContent = engine.gameState === GameState.SisterDuel0G
+        ? 'レバーオン!! 白7 vs 黄7 (0G連) [Space]'
+        : (engine.gameState === GameState.SpellCardBreak ? 'PUSH!! 0G連打 [Space]' : 'PUSH!! 1秒連打 [Space]');
     } else {
       spinBtn.className = 'spin-btn';
       spinBtn.textContent = 'BET / レバーオン [Space]';
     }
 
     const inSpecial = engine.gameState === GameState.SpellCardBreak || engine.gameState === GameState.CirnoMathZone
-      || engine.gameState === GameState.SisterFight || engine.gameState === GameState.ForOfAKind;
+      || engine.gameState === GameState.SisterFight || engine.gameState === GameState.SisterDuel0G || engine.gameState === GameState.ForOfAKind;
     const cancelBtn = $('btnInstantCancel');
     cancelBtn.style.display = inSpecial ? 'inline-block' : 'none';
     cancelBtn.textContent = engine.gameState === GameState.SpellCardBreak
@@ -3159,10 +3329,12 @@
   $('btnDbgWeakAnom').addEventListener('click', () => { engine.spin(SlotFlag.WeakAnomaly); renderAll(); });
   $('btnDbgStrongAnom').addEventListener('click', () => { engine.spin(SlotFlag.StrongAnomaly); renderAll(); });
   $('btnDbgFreeze').addEventListener('click', () => { engine.debugForceLongFreeze(); renderAll(); });
-  $('btnDbgAT').addEventListener('click', () => { engine.debugEnterAT(BossStage.Stage1_Rumia, 20); renderAll(); });
+  $('btnDbgAT').addEventListener('click', () => { engine.debugEnterAT(BossStage.Stage1_Rumia, 30); renderAll(); });
   $('btnDbgBattle').addEventListener('click', () => { engine.debugForceBattle(); renderAll(); });
   $('btnDbgEX').addEventListener('click', () => { engine.debugEnterAT(BossStage.StageEX_Flandre, 20); renderAll(); });
   $('btnDbgHansei').addEventListener('click', () => { engine.debugForceHanseikai(); renderAll(); });
+  $('btnDbgSisterDuel').addEventListener('click', () => { engine.debugForceSisterDuel0G(); renderAll(); });
+  $('btnDbgIntrusion').addEventListener('click', () => { engine.debugForceIntrusionSisterFight(); renderAll(); });
 
   // Canvas hover tooltip
   $('slumpCanvas').addEventListener('mousemove', (e) => {
