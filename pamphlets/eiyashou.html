@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>機種パンフレット｜東方回胴録 〜永夜抄〜【決定稿 Ver.1.6 / アルファ版1.0】</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0c0a16;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 20px 12px 36px; color: #f8f5ec;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .toolbar { width: 210mm; max-width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #fde68a; font-size: 13px; }
+  .print-btn { background: linear-gradient(135deg, #d97706, #b91c1c); color: #fff; border: 1px solid #fcd34d; padding: 8px 16px; border-radius: 8px; font-weight: 800; cursor: pointer; }
+  .sheet {
+    width: 210mm; min-height: 297mm;
+    background: radial-gradient(circle at 86% 12%, rgba(251,191,36,0.22) 0%, transparent 40%),
+                radial-gradient(circle at 12% 88%, rgba(234,88,12,0.2) 0%, transparent 45%),
+                linear-gradient(180deg, #0d0c1d 0%, #171226 55%, #0c0916 100%);
+    box-shadow: 0 20px 55px rgba(0,0,0,0.7);
+    display: flex; flex-direction: column; border: 1px solid #6b4214; overflow: hidden;
+  }
+  .hero {
+    background: radial-gradient(circle at 82% 28%, rgba(251,191,36,0.38) 0%, transparent 40%),
+                linear-gradient(135deg, #1b1035 0%, #7c2d12 55%, #2b0f1b 100%);
+    padding: 15px 20px 14px; border-bottom: 3.5px solid #fbbf24;
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .pill { padding: 3px 10px; border-radius: 999px; font-size: 10px; font-weight: 900; letter-spacing: 0.06em; }
+  .pill-main { background: linear-gradient(90deg, #fde047, #fb923c); color: #2b0f0a; }
+  .pill-sub { background: rgba(255,255,255,0.12); border: 1px solid rgba(253,224,71,0.45); color: #fef3c7; }
+  .hero-title-wrap { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  .series { font-size: 10.5px; letter-spacing: 0.22em; color: #fcd34d; font-weight: 800; }
+  h1 { font-size: 26px; font-weight: 900; line-height: 1.15; color: #fff; }
+  h1 span { color: #fbbf24; }
+  .catch { margin-top: 5px; font-size: 12px; color: #fed7aa; font-weight: 800; }
+  .hero-badge-box { background: rgba(15,10,18,0.72); border: 1.5px solid #fbbf24; border-radius: 10px; padding: 7px 12px; text-align: center; min-width: 178px; }
+  .hero-badge-box .lbl { font-size: 9.5px; color: #fcd34d; font-weight: 800; }
+  .hero-badge-box .val { font-size: 18px; font-weight: 900; color: #fef08a; line-height: 1.15; }
+  .hero-badge-box .sub { font-size: 9.2px; color: #fed7aa; }
+  .content { padding: 15px 20px 14px; display: flex; flex-direction: column; gap: 11px; flex: 1; }
+  .sec-head { font-size: 12.5px; font-weight: 900; color: #fcd34d; border-left: 4px solid #fb923c; padding-left: 8px; margin-bottom: 6px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .box { background: rgba(14,11,24,0.78); border: 1px solid #5c3a1a; border-radius: 9px; padding: 9px 11px; }
+  .box-t { font-size: 11.2px; font-weight: 900; color: #fde68a; margin-bottom: 3px; }
+  .box-d { font-size: 10px; color: #e2e8f0; line-height: 1.48; }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .fstep { background: rgba(24,18,36,0.88); border: 1px solid #6b4214; border-radius: 8px; padding: 8px; text-align: center; }
+  .fstep .n { font-size: 9.5px; font-weight: 900; color: #fb923c; }
+  .fstep .t { font-size: 11px; font-weight: 900; color: #fff; margin: 2px 0; }
+  .fstep .d { font-size: 9.3px; color: #cbd5e1; line-height: 1.38; }
+  table { width: 100%; border-collapse: collapse; font-size: 10.2px; background: rgba(10,9,20,0.82); border-radius: 8px; overflow: hidden; }
+  th, td { padding: 5px 6px; text-align: center; border-bottom: 1px solid #3d2817; }
+  th { background: rgba(124,45,18,0.62); color: #fef3c7; font-weight: 900; font-size: 9.8px; }
+  tr.s1 td { background: rgba(251,191,36,0.08); }
+  tr.s6 td { background: rgba(249,115,22,0.18); color: #fef08a; }
+  .reel-strip-box {
+    background: linear-gradient(90deg, rgba(124,45,18,0.38), rgba(69,26,3,0.45));
+    border: 1px solid rgba(251,146,60,0.55); border-radius: 8px; padding: 8px 11px;
+    font-size: 9.7px; color: #ffedd5; line-height: 1.48;
+  }
+  .merit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .merit-card { background: rgba(18,13,26,0.84); border: 1px solid #5c3a1a; border-radius: 8px; padding: 8px 9px; }
+  .m-t { font-size: 10.4px; font-weight: 900; color: #fcd34d; margin-bottom: 3px; }
+  .m-d { font-size: 9.4px; color: #e2e8f0; line-height: 1.42; }
+  .footer {
+    padding: 8px 20px; background: #090712; border-top: 1px solid #5c3a1a;
+    display: flex; justify-content: space-between; font-size: 9.2px; color: #fbbf24;
+  }
+  @media print { body { padding: 0; background: #0c0a16; } .toolbar { display: none; } .sheet { box-shadow: none; border: none; } }
+</style>
+</head>
+<body>
+  <div class="toolbar" style="gap:10px;">
+    <a href="../index.html" style="padding:6px 12px;border-radius:999px;background:rgba(251,191,36,0.16);color:#fef08a;border:1px solid #f59e0b;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap;">← 試打ポータルへ</a>
+    <span>『東方回胴録 〜永夜抄〜』公式A4機種パンフレット（決定稿 Ver.1.6 / アルファ版1.0）</span>
+    <button class="print-btn" onclick="window.print()">🖨 A4印刷 / PDF保存</button>
+  </div>
+  <article class="sheet">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="pill pill-main">シリーズ第3弾【無限AT×後乗せ一括放出 ／ アルファ版1.0】</span>
+        <span class="pill pill-sub">情報非公開バトル × 合算1/37ボナ蓄積 × 40G高速逆回転巻き戻し</span>
+      </div>
+      <div class="hero-title-wrap">
+        <div>
+          <div class="series">TOHO KAIDOROKU SERIES #03</div>
+          <h1>東方回胴録 〜<span>永夜抄</span>〜【α1.0】</h1>
+          <div class="catch">「終わらないスロット。」— どうせまた復活する…その油断を砕く午前5:00の絶望と快感！</div>
+        </div>
+        <div class="hero-badge-box">
+          <div class="lbl">設定1 実戦割 ／ 100%ツラヌキ</div>
+          <div class="val">97.5% 〜 110.9%</div>
+          <div class="sub">検定PASS 50%超・400G NG 0.0%</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <section>
+        <div class="sec-head">Ver.1.6（アルファ版1.0）を象徴する4大コアシステム</div>
+        <div class="grid-4">
+          <div class="box">
+            <div class="box-t">① 情報完全非公開・2軸内部抽選の無限AT（純増0.75枚）</div>
+            <div class="box-d">残りG数・ボスHP・転落テーブルは一切非公開！セット開始時に<b>「耐久(25〜140G)」×「転落役(高69.6%/中30.0%/低転落プレミアム0.4%)」</b>を完全独立抽選。長期戦フェイク敗北→即復活で極上の緊張感を生む！</div>
+          </div>
+          <div class="box">
+            <div class="box-t">② 役別メリハリ『合算1/37.0』擬似ボナ蓄積＆BIG→REG昇格</div>
+            <div class="box-d">強異変<b>100%</b>／弱異変<b>50%</b>／強チェ<b>40%</b>／チャ目・中チェ<b>20%</b>／弱チェ・スイカ<b>10%</b>／非レア役1.86%でボナを後乗せ蓄積し、転落時に純増3.2枚で一括放出！<b>REG(13%)は継続確定のためBIG→REG書き換えが激アツ！</b></div>
+          </div>
+          <div class="box">
+            <div class="box-t">③ AT後1周期目『毎G自力巻き戻し』高速逆回転リール！</div>
+            <div class="box-d">AT終了後40G間は前兆ゼロで毎G自力巻き戻し抽選（<b>駆け抜け後25.0%</b>・スルー時は2周期目チャンス確定／通常終了後6.0%／<b>1周期目の強異変は確定巻き戻し！</b>）。当選瞬間、全リールが高速逆回転してREG+39枚＆次面へ強制復帰！</div>
+          </div>
+          <div class="box">
+            <div class="box-t">④ 4段階グラデーション『不死鳥EX（藤原妹紅）』100%ツラヌキ</div>
+            <div class="box-d">6面制覇(st0)・<b>+2,400枚完走100%ツラヌキ(st1)</b>・ロングフリーズ(st2)・1セット10個ストック(st3)で妹紅EX突入！白7(輝夜)がLED業火透過で<b>炎7（藤原妹紅）</b>へ変貌し、全ボーナス枚数が2倍（最大400枚）へ！</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="sec-head">ゲームフロー＆終わらない夜のループ構造</div>
+        <div class="flow">
+          <div class="fstep"><div class="n">STEP 1｜通常時</div><div class="t">40G周期・20周期天井</div><div class="d">通常ベース33.2G/50枚。朝イチ15周期短縮（三部作統一）。設定差は通常時の初当りのみに完全集約！</div></div>
+          <div class="fstep"><div class="n">STEP 2｜無限AT</div><div class="t">0.75枚でボナを溜める</div><div class="d">合算1/37で擬似ボナをひたすら後乗せ！10個達成なら即・妹紅EX(ストック3個)へ大昇格！</div></div>
+          <div class="fstep"><div class="n">STEP 3｜一括放出</div><div class="t">3.2枚放出＆夜明け3G</div><div class="d">REG・プレミアBIGが含まれていれば継続確定！ストック0転落でも夜明け3G(4:57→5:00)で1/37を引けば復帰！</div></div>
+          <div class="fstep"><div class="n">STEP 4｜40G巻戻し</div><div class="t">高速逆回転タイムリープ</div><div class="d">終了後1周期目(40G)で自力巻き戻し成立なら即REG＆前回次ステージから再開！6面後なら妹紅EX直行！</div></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="sec-head">設定別 確定スペック一覧（Ver.1.6 / α1.0 設定1微上げ反映・600日計測＋模擬検定済）</div>
+        <table>
+          <thead>
+            <tr><th>設定</th><th>AT初当り</th><th>10,000G実戦割</th><th>勝率</th><th>平均MY</th><th>-3,000枚率</th><th>万枚率</th><th>模擬検定 (17.5k)</th></tr>
+          </thead>
+          <tbody>
+            <tr class="s1"><td><b>設定1</b></td><td><b>1 / 261.6</b></td><td><b>97.51%</b></td><td>35.8%</td><td>2,854枚</td><td>23.8%</td><td>0.2%</td><td><b>PASS 50%超</b> (400G 0%)</td></tr>
+            <tr><td><b>設定2</b></td><td>1 / 254.1</td><td><b>98.52%</b></td><td>41.0%</td><td>3,030枚</td><td>19.7%</td><td>0.5%</td><td>—</td></tr>
+            <tr><td><b>設定3</b></td><td>1 / 228.3</td><td><b>101.87%</b></td><td>50.5%</td><td>3,518枚</td><td>10.7%</td><td>0.8%</td><td>—</td></tr>
+            <tr><td><b>設定4</b></td><td>1 / 203.5</td><td><b>105.19%</b></td><td>65.5%</td><td>3,979枚</td><td>6.8%</td><td>1.7%</td><td>—</td></tr>
+            <tr><td><b>設定5</b></td><td>1 / 182.4</td><td><b>108.51%</b></td><td>77.7%</td><td>4,534枚</td><td>2.8%</td><td>3.5%</td><td>—</td></tr>
+            <tr class="s6"><td><b>設定6</b></td><td><b>1 / 166.7</b></td><td><b>110.88%</b></td><td><b>85.3%</b></td><td>4,964枚</td><td><b>1.7%</b></td><td><b>4.0%</b></td><td><b>PASS 20.0%</b> (400G 0%)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="reel-strip-box">
+        <b>🎰 アルファ版1.0 共通21コマ実機リール＆白7透過LEDギミック：</b>
+        赤7＝博麗霊夢 ／ <b>白7＝蓬莱山輝夜 → 不死鳥EX・巻き戻しで背面LED業火透過『炎7・藤原妹紅』へ変貌！</b> ／ BAR＝八意永琳 ／ 特殊図柄(#20)＝紅満月。<br>
+        ベル×5・リプレイ×5（最大間隔5コマ・全5ライン100%引き込み）＆チェリー×4（#2/#8/#12/#18・ハズレ時100%蹴り／成立時100%角停止）。試打版では上部「内部透過: ON/OFF」で秘密テーブルも確認可能！
+      </section>
+
+      <section class="merit-grid">
+        <div class="merit-card"><div class="m-t">① 高検定通過率＆ホール安定黒字</div><div class="m-d">純増0.75枚ベース×一括放出3.2枚の二層構造により400G規制NG 0%＆検定PASS50%超！2ヶ月営業でも<b>ベタピン+60.8万／メリハリ+11.6万黒字</b>。</div></div>
+        <div class="merit-card"><div class="m-t">② 駆け抜けの絶望を最強のワクワクへ</div><div class="m-d">駆け抜け終了後も1周期目25%自力巻き戻し→外れても2周期目確定チャンスステージ→さらに5の倍数周期へ続く黄金の止め時デザイン！</div></div>
+        <div class="merit-card"><div class="m-t">③ 設定1でも夢がある完全平等AT</div><div class="m-d">AT中の性能・ボーナス抽選・ツラヌキ率は全設定完全共通。設定1でもひとたび無限ATと巻き戻しが噛み合えば万枚・妹紅EXループが狙える！</div></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>『東方回胴録 〜永夜抄〜』決定稿 Ver.1.6（アルファ版1.0）機種パンフレット</span>
+      <span>※東方Project（上海アリス幻樂団）二次創作オリジナルスマスロ企画</span>
+    </footer>
+  </article>
+</body>
+</html>

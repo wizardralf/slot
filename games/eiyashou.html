@@ -1,0 +1,2747 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>東方回胴録 〜永夜抄〜【アルファ版1.0】21コマ回転リール＆逆回転巻き戻し搭載版</title>
+<style>
+  :root {
+    --bg: #050611;
+    --bg-panel: #0c0e22;
+    --bg-card: #131732;
+    --bg-card-hi: #1c2248;
+    --border: #2a3160;
+    --text: #eef0ff;
+    --text-dim: #959fc9;
+    --moon: #fbbf24;
+    --moon-hi: #fef08a;
+    --scarlet: #f43f5e;
+    --flame: #f97316;
+    --indigo: #818cf8;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --violet: #c084fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: radial-gradient(circle at top center, #1b1740 0%, #0a0b1d 50%, var(--bg) 85%);
+    color: var(--text);
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    line-height: 1.45;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    font-family: inherit;
+    color: inherit;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    border-radius: 8px;
+    transition: transform 0.06s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  button:hover { background: var(--bg-card-hi); border-color: #636fd1; }
+  button:active { transform: scale(0.97); }
+
+  .app {
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 10px 12px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .moon-flash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0;
+    background: radial-gradient(circle at center, rgba(251,191,36,0.5) 0%, rgba(249,115,22,0.35) 50%, rgba(244,63,94,0.2) 100%);
+    transition: opacity 0.25s ease;
+  }
+  .moon-flash.active { opacity: 1; }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: linear-gradient(90deg, rgba(49,46,129,0.52), rgba(12,14,34,0.96) 50%, rgba(154,52,18,0.28));
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand h1 { font-size: 1.06rem; font-weight: 800; letter-spacing: 0.03em; color: #fff; }
+  .ver-badge {
+    font-size: 0.72rem; padding: 2px 8px; border-radius: 999px;
+    background: rgba(251,191,36,0.18); border: 1px solid var(--moon);
+    color: var(--moon-hi); font-weight: 700;
+  }
+  .state-pill {
+    font-size: 0.8rem; font-weight: 800; padding: 4px 12px;
+    border-radius: 999px; border: 1px solid currentColor; letter-spacing: 0.04em;
+  }
+  .state-normal { color: #cbd5e1; background: rgba(148,163,184,0.12); }
+  .state-at { color: var(--indigo); background: rgba(129,140,248,0.20); box-shadow: 0 0 10px rgba(129,140,248,0.35); }
+  .state-ex { color: #fed7aa; background: linear-gradient(90deg, rgba(249,115,22,0.35), rgba(244,63,94,0.35)); box-shadow: 0 0 14px rgba(249,115,22,0.5); }
+  .state-release { color: var(--moon-hi); background: rgba(251,191,36,0.24); box-shadow: 0 0 12px rgba(251,191,36,0.4); }
+  .state-dawn { color: #fda4af; background: linear-gradient(90deg, rgba(244,63,94,0.28), rgba(251,191,36,0.28)); box-shadow: 0 0 12px rgba(244,63,94,0.4); }
+
+  .top-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .ctl-group {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: rgba(0,0,0,0.34); padding: 3px 5px;
+    border-radius: 8px; border: 1px solid var(--border);
+  }
+  .ctl-group span { font-size: 0.72rem; color: var(--text-dim); margin: 0 4px 0 2px; }
+  .set-btn { width: 26px; height: 26px; font-size: 0.78rem; font-weight: 700; border-radius: 6px; padding: 0; }
+  .set-btn.active { background: #4338ca; border-color: var(--indigo); color: #fff; }
+  .tool-btn { padding: 6px 10px; font-size: 0.78rem; font-weight: 700; }
+  .tool-btn.active { background: rgba(52,211,153,0.22); border-color: var(--emerald); color: #a7f3d0; }
+  .tool-btn.peek-active { background: rgba(251,191,36,0.22); border-color: var(--moon); color: var(--moon-hi); }
+  .tool-btn.graph-btn { background: rgba(56,189,248,0.18); border-color: var(--cyan); color: #bae6fd; }
+  .tool-btn.morning-btn { background: rgba(129,140,248,0.18); border-color: var(--indigo); color: #e0e7ff; }
+
+  .grid { display: grid; grid-template-columns: 315px minmax(0, 1fr) 330px; gap: 10px; align-items: start; }
+  @media (max-width: 1120px) { .grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .panel-title {
+    font-size: 0.82rem; font-weight: 800; color: var(--moon-hi);
+    letter-spacing: 0.04em; border-bottom: 1px solid var(--border);
+    padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .stat-box {
+    background: var(--bg-card); border: 1px solid rgba(129,140,248,0.22);
+    border-radius: 8px; padding: 7px 9px;
+  }
+  .stat-box .lbl { font-size: 0.68rem; color: var(--text-dim); }
+  .stat-box .val { font-size: 0.95rem; font-weight: 800; margin-top: 1px; }
+  .val-pos { color: var(--emerald); }
+  .val-neg { color: var(--scarlet); }
+  .val-moon { color: var(--moon); }
+  .val-flame { color: var(--flame); }
+  .val-indigo { color: var(--indigo); }
+  .val-cyan { color: var(--cyan); }
+
+  .subcard {
+    background: var(--bg-card); border: 1px solid rgba(129,140,248,0.25);
+    border-radius: 10px; padding: 9px 10px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .subcard-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 800; }
+  .bar-track {
+    width: 100%; height: 11px; background: rgba(0,0,0,0.48);
+    border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08);
+  }
+  .bar-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.16s ease; }
+  .bar-indigo { background: linear-gradient(90deg, #4338ca, #818cf8); }
+  .bar-moon { background: linear-gradient(90deg, #d97706, #fbbf24, #fef08a); }
+  .bar-flame { background: linear-gradient(90deg, #dc2626, #f97316, #fbbf24); }
+  .bar-dawn { background: linear-gradient(90deg, #1e1b4b, #f43f5e, #fbbf24); }
+
+  /* Center Monitor */
+  .monitor {
+    background: linear-gradient(180deg, #10132e 0%, #090b1d 100%);
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; display: flex; flex-direction: column; gap: 11px; min-height: 455px;
+  }
+  .monitor.at-bg {
+    background: linear-gradient(180deg, #17143a 0%, #0b0b22 100%);
+    border-color: var(--indigo); box-shadow: 0 0 20px rgba(129,140,248,0.20) inset;
+  }
+  .monitor.ex-bg {
+    background: linear-gradient(180deg, #3b1312 0%, #1d0c1f 55%, #0c0a18 100%);
+    border-color: var(--flame); box-shadow: 0 0 24px rgba(249,115,22,0.28) inset;
+  }
+  .monitor.release-bg {
+    background: linear-gradient(180deg, #33250b 0%, #171226 100%);
+    border-color: var(--moon); box-shadow: 0 0 20px rgba(251,191,36,0.25) inset;
+  }
+  .state-rewind { color: #e9d5ff; background: linear-gradient(90deg, rgba(168,85,247,0.4), rgba(56,189,248,0.35)); box-shadow: 0 0 14px rgba(168,85,247,0.55); }
+.state-chance { color: #fef08a; background: linear-gradient(90deg, rgba(245,158,11,0.32), rgba(234,179,8,0.22)); border: 1px solid rgba(251,191,36,0.55); }
+.monitor.rewind-bg { background: radial-gradient(circle at 50% 35%, rgba(168,85,247,0.28), rgba(15,23,42,0.96) 70%); border-color: #c084fc; }
+.monitor.dawn-bg {
+    background: linear-gradient(180deg, #4c1d3d 0%, #7c2d12 45%, #1e1b4b 100%);
+    border-color: var(--scarlet); box-shadow: 0 0 24px rgba(244,63,94,0.30) inset;
+  }
+
+  .stage-banner {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    background: rgba(0,0,0,0.36); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px; padding: 9px 12px;
+  }
+  .stage-title { font-size: 1.04rem; font-weight: 900; }
+  .stage-sub { font-size: 0.78rem; color: var(--text-dim); }
+
+  .reel-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 10px;
+  }
+  .reel-cell {
+    background: linear-gradient(180deg, #171b3d 0%, #0d1026 100%);
+    border: 1px solid rgba(148,163,184,0.22); border-radius: 8px; height: 64px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 1.14rem; letter-spacing: 0.04em;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+  }
+  .reel-cell .reel-sub { font-size: 0.65rem; font-weight: 700; opacity: 0.82; margin-top: 2px; }
+
+  .flag-banner {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    padding: 8px 12px; border-radius: 10px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+  }
+  .flag-name { font-size: 0.96rem; font-weight: 900; }
+  .flag-effect { font-size: 0.84rem; font-weight: 700; color: var(--moon); }
+
+  .mode-box {
+    background: rgba(0,0,0,0.32); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 9px; flex: 1;
+  }
+  .boss-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+  .boss-name { font-size: 1.14rem; font-weight: 900; color: #fff; }
+  .boss-tag {
+    font-size: 0.74rem; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+    background: rgba(129,140,248,0.20); border: 1px solid var(--indigo); color: #e0e7ff;
+  }
+  .boss-tag.ex { background: rgba(249,115,22,0.26); border-color: var(--flame); color: #fed7aa; }
+
+  .stock-tray {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  }
+  .stock-pill {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 9px; padding: 8px; text-align: center;
+  }
+  .stock-pill .lbl { font-size: 0.68rem; color: var(--text-dim); }
+  .stock-pill .num { font-size: 1.15rem; font-weight: 900; margin-top: 2px; }
+  .stock-pill.has-reg { border-color: var(--cyan); background: rgba(56,189,248,0.14); box-shadow: 0 0 10px rgba(56,189,248,0.22); }
+  .stock-pill.has-prem { border-color: var(--moon); background: rgba(251,191,36,0.18); box-shadow: 0 0 10px rgba(251,191,36,0.28); }
+
+  .at-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  @media (max-width: 600px) { .at-metrics { grid-template-columns: repeat(2, 1fr); } }
+  .at-chip {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px; padding: 6px 8px; text-align: center;
+  }
+  .at-chip .lbl { font-size: 0.66rem; color: var(--text-dim); }
+  .at-chip .val { font-size: 0.94rem; font-weight: 900; margin-top: 1px; }
+
+  .secret-banner {
+    background: rgba(129,140,248,0.12); border: 1px dashed rgba(129,140,248,0.45);
+    border-radius: 8px; padding: 7px 10px; font-size: 0.78rem; color: #c7d2fe;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  }
+  .peek-banner {
+    background: rgba(251,191,36,0.14); border: 1px solid var(--moon);
+    border-radius: 8px; padding: 7px 10px; font-size: 0.78rem; font-weight: 800; color: var(--moon-hi);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  }
+  .dawn-banner {
+    background: linear-gradient(90deg, rgba(244,63,94,0.32), rgba(251,191,36,0.28));
+    border: 1px solid #fda4af; border-radius: 10px; padding: 14px; text-align: center;
+    font-weight: 900; color: #fff;
+  }
+
+  .narrative {
+    font-size: 0.85rem; color: #e2e8f0;
+    background: rgba(255,255,255,0.03); border-left: 3px solid var(--moon);
+    padding: 7px 10px; border-radius: 0 7px 7px 0; min-height: 40px;
+  }
+
+  .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .lever-btn {
+    flex: 1; min-width: 210px; padding: 15px 18px;
+    font-size: 1.06rem; font-weight: 900; letter-spacing: 0.04em;
+    background: linear-gradient(135deg, #3730a3 0%, #6d28d9 48%, #c2410c 100%);
+    border: 1px solid var(--moon); color: #fff; border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(109,40,217,0.38);
+  }
+  .lever-btn:hover { background: linear-gradient(135deg, #4338ca 0%, #7c3aed 48%, #ea580c 100%); border-color: #fff; }
+  .quick-btn {
+    padding: 14px 14px; font-size: 0.84rem; font-weight: 800;
+    background: rgba(251,191,36,0.18); border-color: var(--moon); color: var(--moon-hi); border-radius: 12px;
+  }
+
+  .batch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .batch-btn {
+    padding: 8px 6px; font-size: 0.78rem; font-weight: 800;
+    background: rgba(56,189,248,0.12); border-color: rgba(56,189,248,0.42); color: #bae6fd;
+  }
+  .debug-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+  .dbg-btn { padding: 6px 6px; font-size: 0.73rem; font-weight: 700; }
+  .dbg-btn.moon { border-color: rgba(251,191,36,0.5); color: var(--moon-hi); }
+  .dbg-btn.flame { border-color: rgba(249,115,22,0.55); color: #fed7aa; }
+  .dbg-btn.indigo { border-color: rgba(129,140,248,0.55); color: #e0e7ff; }
+  .dbg-btn.danger { border-color: rgba(244,63,94,0.55); color: #fecdd3; }
+
+  .log-box {
+    height: 315px; overflow-y: auto; background: rgba(0,0,0,0.42);
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px;
+    font-size: 0.74rem; display: flex; flex-direction: column; gap: 4px;
+  }
+  .log-item { padding: 3px 5px; border-radius: 4px; border-left: 2px solid transparent; }
+  .log-normal { color: #cbd5e1; border-left-color: #475569; }
+  .log-rare { color: #93c5fd; border-left-color: var(--cyan); background: rgba(56,189,248,0.06); }
+  .log-bonus { color: #fde047; border-left-color: var(--moon); background: rgba(251,191,36,0.10); font-weight: 700; }
+  .log-at { color: #c7d2fe; border-left-color: var(--indigo); background: rgba(129,140,248,0.10); }
+  .log-ex { color: #fed7aa; border-left-color: var(--flame); background: rgba(249,115,22,0.16); font-weight: 800; }
+  .log-dawn { color: #fecdd3; border-left-color: var(--scarlet); background: rgba(244,63,94,0.14); font-weight: 700; }
+
+  .spec-note {
+    font-size: 0.72rem; color: var(--text-dim); background: var(--bg-panel);
+    border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px;
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
+  }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(4,6,14,0.82); z-index: 1000;
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: min(920px, 100%); background: var(--bg-panel); border: 1px solid var(--moon);
+    border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; }
+  .graph-canvas-wrap {
+    width: 100%; height: 340px; background: #060712; border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+  }
+  #slumpCanvas { width: 100%; height: 100%; display: block; }
+
+/* === SERIES COMMON 21-KOMA ROTATING REEL UNIT (ALPHA 1.0) === */
+.reel21-shell {
+  background: linear-gradient(180deg, #0b0d18 0%, #151829 50%, #090b14 100%);
+  border: 2px solid rgba(251, 191, 36, 0.45);
+  border-radius: 12px;
+  padding: 8px 10px 9px;
+  margin-bottom: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), inset 0 0 18px rgba(0, 0, 0, 0.7);
+  position: relative;
+  user-select: none;
+}
+.reel21-shell.led-ex-active {
+  border-color: var(--r21-ex-color, #facc15);
+  box-shadow: 0 0 22px var(--r21-ex-glow, rgba(250, 204, 21, 0.55)), inset 0 0 20px var(--r21-ex-glow, rgba(250, 204, 21, 0.25));
+}
+.reel21-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 0.72rem;
+  flex-wrap: wrap;
+}
+.reel21-title {
+  font-weight: 800;
+  color: #fde68a;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.reel21-led-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  background: rgba(255,255,255,0.08);
+  color: #cbd5e1;
+  border: 1px solid rgba(255,255,255,0.16);
+}
+.reel21-led-pill.ex-on {
+  background: var(--r21-ex-bg, rgba(250,204,21,0.28));
+  color: var(--r21-ex-color, #fef08a);
+  border-color: var(--r21-ex-color, #facc15);
+  animation: r21Pulse 0.7s infinite alternate;
+}
+@keyframes r21Pulse { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+.reel21-head-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.reel21-mode-btn {
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #bae6fd;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.reel21-mode-btn.instant {
+  background: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.4);
+  color: #cbd5e1;
+}
+.reel21-nav-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 4px;
+  min-height: 20px;
+}
+.reel21-nav-cell {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 900;
+  border-radius: 4px;
+  padding: 1px 4px;
+  color: #64748b;
+  background: rgba(255,255,255,0.03);
+}
+.reel21-nav-cell.nav-on {
+  background: linear-gradient(90deg, rgba(250,204,21,0.28), rgba(249,115,22,0.3));
+  color: #fef08a;
+  border: 1px solid rgba(250,204,21,0.7);
+}
+.reel21-nav-cell.nav-danmaku {
+  background: rgba(244,63,94,0.3);
+  color: #fecdd3;
+  border: 1px solid #fb7185;
+}
+.reel21-canvas-wrap {
+  position: relative;
+  width: 100%;
+  background: #04050a;
+  border: 2px solid #334155;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: inset 0 12px 22px rgba(0,0,0,0.85), inset 0 -12px 22px rgba(0,0,0,0.85);
+}
+#reel21Canvas {
+  display: block;
+  width: 100%;
+  height: 192px;
+  cursor: pointer;
+}
+.reel21-danmaku-banner {
+  display: none;
+  margin-top: 5px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(225,29,72,0.28), rgba(168,85,247,0.28));
+  border: 1px solid #f43f5e;
+  color: #ffe4e6;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-align: center;
+}
+.reel21-danmaku-banner.show { display: block; }
+.reel21-stops {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 7px;
+}
+.reel21-stop-btn {
+  padding: 8px 6px;
+  border-radius: 8px;
+  border: 1.5px solid #475569;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  color: #94a3b8;
+  font-size: 0.78rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.05s, box-shadow 0.12s, background 0.12s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+.reel21-stop-btn .sub { font-size: 0.63rem; font-weight: 700; opacity: 0.85; margin-top: 2px; }
+.reel21-stop-btn.spinning {
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  border-color: #fca5a5;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
+}
+.reel21-stop-btn.spinning:hover { filter: brightness(1.12); }
+.reel21-stop-btn.spinning:active { transform: translateY(1px); }
+.reel21-stop-btn.stopped {
+  background: linear-gradient(180deg, #14532d 0%, #052e16 100%);
+  border-color: #4ade80;
+  color: #bbf7d0;
+}
+.reel21-foot {
+  margin-top: 5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.67rem;
+  color: #94a3b8;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+
+.portal-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.22);
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 0.72rem;
+  font-weight: 800;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+.portal-back-link:hover {
+  background: rgba(251,191,36,0.2);
+  border-color: #fbbf24;
+  color: #fef08a;
+}
+
+</style>
+</head>
+<body>
+<div id="moonFlash" class="moon-flash"></div>
+
+<div class="app">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <a class="portal-back-link" href="../index.html">🏠 機種一覧へ</a>
+      <h1>🌕 東方回胴録 〜永夜抄〜</h1>
+      <span class="ver-badge">永夜抄 アルファ版1.0 / 決定稿 Ver.1.6（21コマ回転リール＆逆回転巻戻し）</span>
+      <span id="statePill" class="state-pill state-normal">通常時</span>
+    </div>
+    <div class="top-controls">
+      <div class="ctl-group">
+        <span>設定</span>
+        <button class="set-btn active" data-set="1">1</button>
+        <button class="set-btn" data-set="2">2</button>
+        <button class="set-btn" data-set="3">3</button>
+        <button class="set-btn" data-set="4">4</button>
+        <button class="set-btn" data-set="5">5</button>
+        <button class="set-btn" data-set="6">6</button>
+      </div>
+      <button id="btnPeek" class="tool-btn" title="通常は完全非公開の内部耐久G・転落テーブルを表示（調整＆バグ取り用）">🔍 内部透過: OFF</button>
+      <button id="btnMorningReset" class="tool-btn morning-btn" title="朝イチ設定変更（天井15周期短縮・600G）">朝イチリセット</button>
+      <button id="btnAuto" class="tool-btn">自動 [A]</button>
+      <button id="btnFast" class="tool-btn">高速 [F]</button>
+      <button id="btnGraph" class="tool-btn graph-btn">グラフ [G]</button>
+    </div>
+  </header>
+
+  <!-- Main 3-Column Grid -->
+  <div class="grid">
+    <!-- Left Column -->
+    <aside class="panel">
+      <div class="panel-title">
+        <span>遊技データ（ホッパーなし自動BET）</span>
+        <span id="lblCeilingMode" style="font-size:0.72rem;color:var(--moon-hi);">通常20周期</span>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="lbl">総回転数 / 通常G</div>
+          <div id="stSpins" class="val">0G (通常0G)</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">差枚数 / 実測機械割</div>
+          <div id="stDiffRtp" class="val">±0枚 (---%)</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">AT初当り (確率)</div>
+          <div id="stAt" class="val val-indigo">0回 (---)</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">EX妹紅突入 / 10個到達</div>
+          <div id="stEx" class="val val-flame">EX 0回 (10個:0)</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">完走ツラヌキ / 夜明け復帰</div>
+          <div id="stCutDawn" class="val val-moon">貫0 / 復帰0</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">有利区間差枚 / 通常ベース</div>
+          <div id="stAdvBase" class="val">0/+2400 | 33.2G</div>
+        </div>
+      </div>
+
+      <!-- 40G Cycle Card -->
+      <div class="subcard">
+        <div class="subcard-head">
+          <span>🌙 通常40G周期システム（共通基盤）</span>
+          <span id="cycCount" style="color:var(--moon-hi);">1 / 20周期</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--text-dim);">
+          <span id="cycPhase">ポイント加算区間 (0/32G)</span>
+          <span id="cycPts" style="color:#fff;font-weight:800;">0pt (Lv0)</span>
+        </div>
+        <div class="bar-track"><div id="cycPtsBar" class="bar-fill bar-indigo"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.71rem;color:var(--text-dim);">
+          <span id="cycCarry">次回持ち越し: 0pt</span>
+          <span id="cycHint" style="color:var(--moon);">目標Lv示唆: なし</span>
+        </div>
+      </div>
+
+      <!-- Stock & Bonus Rules Quick Card -->
+      <div class="subcard" style="font-size:0.72rem;color:var(--text-dim);gap:3px;">
+        <div style="color:var(--moon-hi);font-weight:800;">🌕 永夜抄 擬似ボーナス後乗せ（合算 1/37）</div>
+        <div>・<b>通常BIG</b>：100枚払出 (妹紅200枚) ／ 低継続(約3.8%)</div>
+        <div>・<b style="color:var(--cyan);">REG（レア）</b>：50枚払出 (妹紅100枚) ／ <b>次回継続確定！</b></div>
+        <div>・<b style="color:var(--moon);">プレミアBIG</b>：200枚払出 (妹紅400枚) ／ <b>次回継続確定！</b></div>
+        <div style="margin-top:3px;color:#fed7aa;">🔥 <b>6面制覇</b>＝妹紅EX(st0) ／ <b>+2400完走</b>＝妹紅EX(st1) ／ <b>10個ストック</b>＝妹紅EX(st3)</div>
+      </div>
+
+      <!-- Setting Spec Card -->
+      <div class="subcard" style="font-size:0.72rem;color:var(--text-dim);gap:3px;">
+        <div style="color:var(--indigo);font-weight:800;">📊 Ver.1.5 確定スペック（案A-1＋夜明け3G）</div>
+        <div id="lblSettingSpec">設定1：AT初当り 約1/240 / 機械割 約98.2%</div>
+        <div>通常ベース：約<b>33.2G/50枚</b>（設定差は初当りのみ完全共通）</div>
+        <div>純増：無限AT <b>0.75枚/G</b> ／ 一括放出 <b>3.2枚/G</b></div>
+      </div>
+    </aside>
+
+    <!-- Center Column -->
+    <main class="panel" style="padding:10px;">
+      <div id="monitor" class="monitor">
+        <div class="stage-banner">
+          <div>
+            <div id="monTitle" class="stage-title">🌙 迷いの竹林 〜通常時〜</div>
+            <div id="monSub" class="stage-sub">40G周期ポイント加算で無限AT『永夜抄』を目指せ！</div>
+          </div>
+          <div id="monRightBadge" style="font-size:0.82rem;font-weight:800;color:var(--moon);">クレジット: 50</div>
+        </div>
+
+        <!-- 3-Reel Strip -->
+        
+<!-- === SERIES COMMON 21-KOMA ROTATING REEL UNIT (ALPHA 1.0) === -->
+<div id="reel21Shell" class="reel21-shell">
+  <div class="reel21-head">
+    <div class="reel21-title">
+      <span>🎰 21コマ実機リール｜永夜抄 α1.0</span>
+      <span id="r21LedPill" class="reel21-led-pill">白7通常</span>
+    </div>
+    <div class="reel21-head-tools">
+      <span id="r21SlipInfo" style="color:#cbd5e1;font-weight:700;">停止待機中</span>
+      <button id="r21ModeBtn" class="reel21-mode-btn" title="60fps目押し回転モードとワンキー即時モードを切替">回転目押し: ON</button>
+    </div>
+  </div>
+  <div class="reel21-nav-bar">
+    <div id="r21Nav0" class="reel21-nav-cell">LEFT [Z]</div>
+    <div id="r21Nav1" class="reel21-nav-cell">CENTER [X]</div>
+    <div id="r21Nav2" class="reel21-nav-cell">RIGHT [C]</div>
+  </div>
+  <div class="reel21-canvas-wrap">
+    <canvas id="reel21Canvas" width="540" height="192"></canvas>
+  </div>
+  <div id="r21DanmakuBanner" class="reel21-danmaku-banner"></div>
+  <div class="reel21-stops">
+    <button id="r21Stop0" class="reel21-stop-btn" type="button">STOP 左 [Z]<span class="sub" id="r21StopSub0">待機</span></button>
+    <button id="r21Stop1" class="reel21-stop-btn" type="button">STOP 中 [X]<span class="sub" id="r21StopSub1">待機</span></button>
+    <button id="r21Stop2" class="reel21-stop-btn" type="button">STOP 右 [C]<span class="sub" id="r21StopSub2">待機</span></button>
+  </div>
+  <div class="reel21-foot">
+    <span>操作：[Space] 回転→順次停止 ／ [Z][X][C] 任意順目押し（右第1停止も可）</span>
+    <span id="r21ArrayInfo">4コマスベリ制御・全21コマ</span>
+  </div>
+</div>
+
+        <div class="reel-strip" style="display:none;">
+          <div id="reel0" class="reel-cell">🌙<div class="reel-sub">LEFT</div></div>
+          <div id="reel1" class="reel-cell">⛩️<div class="reel-sub">CENTER</div></div>
+          <div id="reel2" class="reel-cell">🔥<div class="reel-sub">RIGHT</div></div>
+        </div>
+
+        <!-- Flag Banner -->
+        <div class="flag-banner">
+          <div id="flagName" class="flag-name">待機中（BET / レバーオンで開始）</div>
+          <div id="flagEffect" class="flag-effect">ワンキー自動BET対応</div>
+        </div>
+
+        <!-- Dynamic Mode Box -->
+        <div id="modeBox" class="mode-box"></div>
+
+        <!-- Narrative -->
+        <div id="narrative" class="narrative">
+          『東方回胴録 〜永夜抄〜』アルファ版1.0（決定稿Ver.1.6・逆回転巻戻し搭載）へようこそ！[Space] または下のボタンで遊技開始。
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="action-row">
+        <button id="btnLever" class="lever-btn">🎰 BET / レバーオン [Space]</button>
+        <button id="btnQuickRelease" class="quick-btn" style="display:none;">⚡ ボーナス一括放出スキップ [C]</button>
+      </div>
+    </main>
+
+    <!-- Right Column -->
+    <aside class="panel">
+      <div class="panel-title">
+        <span>高速シミュレーション＆デバッグ</span>
+        <span style="font-size:0.7rem;color:var(--text-dim);">現在設定反映</span>
+      </div>
+
+      <div class="batch-grid">
+        <button id="btnBatch100" class="batch-btn">+100G</button>
+        <button id="btnBatch1000" class="batch-btn">+1,000G</button>
+        <button id="btnBatch10000" class="batch-btn">10,000G</button>
+      </div>
+
+      <div class="debug-grid">
+        <button id="dbgAt" class="dbg-btn indigo">🌙 即AT(1面リグル)</button>
+        <button id="dbgLowFall" class="dbg-btn moon">✨ 即低転落プレミアム</button>
+        <button id="dbgTenStock" class="dbg-btn flame">🔥 即10個ストック(妹紅st3)</button>
+        <button id="dbgMokou" class="dbg-btn flame">🔥 即+2400貫通(妹紅st1)</button>
+        <button id="dbgStockBig" class="dbg-btn moon">★ ストック＋1(通常BIG)</button>
+        <button id="dbgStockReg" class="dbg-btn indigo">❄️ ストック＋1(継続REG)</button>
+        <button id="dbgDawn" class="dbg-btn danger">🌅 即『夜明け3G』テスト</button>
+        <button id="dbgFreeze" class="dbg-btn flame">🔥 ロングフリーズ(妹紅st2)</button>
+        <button id="dbgReset" class="dbg-btn danger" style="grid-column:span 2;">🗑 データリセット</button>
+      </div>
+
+      <div class="panel-title" style="margin-top:2px;">
+        <span>📜 遊技ログ（最新120件）</span>
+        <span id="lblLastDiff" style="font-size:0.72rem;color:var(--text-dim);"></span>
+      </div>
+      <div id="logBox" class="log-box"></div>
+    </aside>
+  </div>
+
+  <!-- Spec Footer -->
+  <footer class="spec-note">
+    <span>操作：[Space] 1G進行 ／ [A] 自動 ／ [F] 高速 ／ [G] スランプグラフ ／ [C] 一括放出スキップ ／ [1〜6] 設定変更</span>
+    <span>『東方回胴録 〜永夜抄〜』アルファ版0.1（Ver.1.5：2軸非公開無限AT・1/37後乗せ・10個妹紅st3・100%貫通st1・夜明け3G引き戻し）</span>
+  </footer>
+</div>
+
+<!-- Slump Graph Modal -->
+<div id="graphModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div style="font-weight:900;font-size:1rem;">📈 リアルタイム スランプグラフ（永夜抄アルファ版0.1）</div>
+      <button id="btnCloseGraph" class="tool-btn">閉じる [G / Esc]</button>
+    </div>
+    <div id="graphSummary" style="font-size:0.8rem;color:var(--moon-hi);display:flex;flex-wrap:wrap;gap:14px;"></div>
+    <div class="graph-canvas-wrap">
+      <canvas id="slumpCanvas"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. VER.1.6 (ALPHA 0.2) LOCKED CONSTANTS
+  // =========================================================================
+  const PROB = {
+    Replay: 1 / 7.30,
+    Suika: 1 / 85.33,
+    TwoStageCherry: 1 / 50.0,     // シリーズ伝統：6/9弱(1/75), 2/9中(1/225), 1/9 3択強(1/450)
+    CommonStrongCherry: 1 / 800.0,
+    ChanceMe: 1 / 128.0,
+    WeakAnomaly: 1 / 256.0,
+    StrongAnomaly: 1 / 1024.0,    // シリーズ伝統：強異変目 1/1,024
+    // Normal Base ~33.2G / 50枚
+    NormalBell3: 0.244,
+    NormalBellMiss1: 0.220,
+    // Infinite AT Base Part ~+0.75枚/G (上位中も純増変化なし)
+    ATBell11: 0.203,
+    ATBell3: 0.295,
+    ATOneMedal: 0.095,
+    // 通常時ロングフリーズ（極低確率・機械割影響約+0.25%）
+    LongFreeze: 1 / 131072,
+  };
+
+  // 全設定完全共通のAT中パラメータ（案A-1＋夜明け3G）
+  const AT_CFG = {
+    bonusProb: 1 / 37,
+    regShare: 0.13,          // REG（レア・継続確定）
+    premShare: 0.035,        // プレミアBIG（超レア・出玉2倍＆継続確定）
+    bigContRate: 0.038,      // 通常BIG 1個あたり継続率（低確率）
+    zeroStockCont: 0.10,     // 0個駆け抜け時の低確率継続
+    lowPremTableProb: 0.004, // 低転落プレミアム（強レア＆異変目のみ＝0.4%・開発マージン）
+    // 払い出しベース（100/50/200枚払出 ≒ 純増78/39/156枚、上位倍増＝純増156/78/312枚）
+    bigNet: 78,
+    regNet: 39,
+    premNet: 156,
+    releasePureInc: 3.2,     // 一括放出純増3.2枚/G（400G短期検定NG 0%クリア）
+    tenStockExStocks: 3,     // 10個ストック達成時：妹紅EX継続ストック3個
+    tsuranukiExStocks: 1,    // +2400完走100%ツラヌキ時：妹紅EX継続ストック1個
+    // 案Cハイブリッド（毎G完全均等・前兆ゼロ自力巻き戻し抽選）
+    kakenukeRewindPerG: 1 - Math.pow(1 - 0.25, 1 / 40),  // 駆け抜け後1周期目：毎G 0.716% (40G計 25.0%・スルー時は2周期チャンス)
+    normalEndRewindPerG: 1 - Math.pow(1 - 0.06, 1 / 40), // 通常終了後1周期目：毎G 0.155% (40G計 6.0%・マージン0〜8%)
+    // 役別ボーナスストック当選率（全役合算 厳密 1/37.00）
+    roleBonusRate: {
+      StrongAnomaly: 1.00,
+      WeakAnomaly: 0.50,
+      ThreeStrongCherry: 0.40,
+      CommonStrongCherry: 0.40,
+      ChanceMe: 0.20,
+      MidCherry: 0.20,
+      WeakCherry: 0.10,
+      Suika: 0.10,
+      Other: 0.01860128,
+    },
+  };
+
+  const SETTING_SPEC_TEXT = [
+    '設定1：AT初当り 約1/262 / 10k割 97.5% (検定PASS 50%+・400G 0%)',
+    '設定2：AT初当り 約1/254 / 10k割 98.5% (巻戻し約3.3回/日)',
+    '設定3：AT初当り 約1/228 / 10k割 101.9% (巻戻し約3.3回/日)',
+    '設定4：AT初当り 約1/204 / 10k割 105.2% (巻戻し約3.5回/日)',
+    '設定5：AT初当り 約1/182 / 10k割 108.5% (巻戻し約3.8回/日)',
+    '設定6：AT初当り 約1/167 / 10k割 110.9% (検定PASS 20%・400G 0%)',
+  ];
+
+  // 設定差は通常時の目標レベル振り分けのみに完全集約（Lv1..10, 各列合計1000）
+  const NORMAL_WEIGHTS = [
+    [  5,   5,   7,  11,  14,  17],
+    [  7,   8,  11,  16,  20,  25],
+    [ 11,  12,  17,  24,  29,  35],
+    [ 17,  19,  25,  33,  40,  47],
+    [ 28,  29,  37,  48,  56,  62],
+    [ 40,  41,  50,  62,  70,  75],
+    [241, 240, 232, 221, 213, 207],
+    [229, 228, 221, 210, 203, 196],
+    [218, 217, 210, 200, 192, 185],
+    [204, 201, 190, 175, 163, 151],
+  ];
+
+  // 原作『東方永夜抄』ステージボス一覧（見かけはステージ順、中身は毎回2軸抽選で完全独立！）
+  const STAGES = [
+    null,
+    { stage: 1, pick: () => ({ name: 'リグル・ナイトバグ', title: '1面：闇に蠢く光の蟲' }) },
+    { stage: 2, pick: () => ({ name: 'ミスティア・ローレライ', title: '2面：夜雀の妖怪' }) },
+    { stage: 3, pick: () => ({ name: '上白沢 慧音', title: '3面：知識と歴史の半獣' }) },
+    { stage: 4, pick: () => Math.random() < 0.5
+        ? ({ name: '博麗 霊夢', title: '4面A：永遠の巫女' })
+        : ({ name: '霧雨 魔理沙', title: '4面B：普通の魔法使い' }) },
+    { stage: 5, pick: () => ({ name: '鈴仙・優曇華院・イナバ', title: '5面：狂気の月の兎' }) },
+    { stage: 6, pick: () => Math.random() < 0.5
+        ? ({ name: '八意 永琳', title: '6面A：月の頭脳' })
+        : ({ name: '蓬莱山 輝夜', title: '6面B：永遠と須臾の罪人' }) },
+    { stage: 7, pick: () => ({ name: '藤原 妹紅（EX）', title: 'EX：蓬莱の人の形（不老不死）' }) },
+  ];
+
+  const FALL_TABLE_META = {
+    high_bell: { name: '高転落（押し順ベル・約40%）', short: '高転落(ベル)' },
+    mid_miss:  { name: '中間テーブル（ハズレ・約23%）', short: '中間(ハズレ)' },
+    mid_rep:   { name: '中間テーブル（リプレイ・約14%）', short: '中間(リプ)' },
+    low:       { name: '★低転落プレミアム（強レア＆異変のみ！）', short: '★低転落(強レア/異変)' },
+  };
+
+  const FLAG_META = {
+    Miss:               { label: '0枚ハズレ',           reels: ['・', '・', '・'],         color: '#94a3b8' },
+    OneMedal:           { label: '1枚役',               reels: ['1枚', '月', '1枚'],       color: '#67e8f9' },
+    Replay:             { label: 'リプレイ',            reels: ['REP', 'REP', 'REP'],      color: '#38bdf8' },
+    Bell3:              { label: '3枚ベル',             reels: ['🔔', '🔔', '🔔'],         color: '#facc15' },
+    Bell11:             { label: '11枚ベル',            reels: ['🔔11', '🔔11', '🔔11'],   color: '#fde047' },
+    Suika:              { label: 'スイカ',              reels: ['🍉', '🍉', '🍉'],         color: '#4ade80' },
+    WeakCherry:         { label: '弱チェリー',          reels: ['🍒', '・', '・'],         color: '#fb7185' },
+    MidCherry:          { label: '中チェリー(2段階)',    reels: ['🍒', '🍒', '×'],          color: '#f472b6' },
+    ThreeStrongCherry:  { label: '3択強チェリー(2段階)', reels: ['🍒', '🍒', '🍒!'],       color: '#f43f5e' },
+    CommonStrongCherry: { label: '強チェリー',          reels: ['🍒強', '🍒', '🍒'],       color: '#fb7185' },
+    ChanceMe:           { label: 'チャンス目',          reels: ['⚡', '月', '⚡'],         color: '#c084fc' },
+    WeakAnomaly:        { label: '弱異変目',            reels: ['👁', '異変', '👁'],        color: '#a855f7' },
+    StrongAnomaly:      { label: '強異変目',            reels: ['🌕異変', '🌕異変', '🌕異変'], color: '#fbbf24' },
+    StockBIG:           { label: '★ 通常BIGストック！', reels: ['赤７', '赤７', '赤７'],   color: '#fbbf24' },
+    StockREG:           { label: '❄️ 継続確定REGストック！', reels: ['赤７', '赤７', 'BAR'], color: '#38bdf8' },
+    StockPREM:          { label: '🌕 プレミアBIGストック！', reels: ['🌕７', '🌕７', '🌕７'], color: '#fef08a' },
+    Phoenix:            { label: '🔥 不死鳥復活・妹紅EX！', reels: ['🔥妹', '🔥紅', '🔥EX'], color: '#f97316' },
+    DawnOK:             { label: '🌙 夜を呼び戻した！AT復帰！', reels: ['🌙刻', '🌙戻', '🌙り'], color: '#818cf8' },
+    Rewind40G:          { label: '⏪ 40G実プレイ巻き戻し！！', reels: ['⏪永', '⏪夜', '⏪返'], color: '#c084fc' },
+    FakeRevive:         { label: '🔥 フェイク敗北→復活継続！', reels: ['🔥復', '🔥活', '🔥!!'], color: '#fb923c' },
+  };
+
+  function isRare(f) {
+    return f === 'Suika' || f === 'WeakCherry' || f === 'MidCherry' || f === 'ThreeStrongCherry'
+      || f === 'CommonStrongCherry' || f === 'ChanceMe' || f === 'WeakAnomaly' || f === 'StrongAnomaly';
+  }
+  function isStrongRareOrAnomaly(f) {
+    return f === 'ThreeStrongCherry' || f === 'CommonStrongCherry' || f === 'WeakAnomaly' || f === 'StrongAnomaly';
+  }
+  function getPayout(f) {
+    if (f === 'Bell11') return 11;
+    if (f === 'OneMedal') return 1;
+    if (f === 'Miss') return 0;
+    return 3;
+  }
+  function getNormalPts(f) {
+    switch (f) {
+      case 'Replay': return 10;
+      case 'Bell3': case 'Bell11': return 20;
+      case 'Suika': case 'WeakCherry': return 50;
+      case 'ChanceMe': case 'MidCherry': return 100;
+      case 'ThreeStrongCherry': return 200;
+      case 'CommonStrongCherry': return 200;
+      case 'WeakAnomaly': return 300;
+      case 'StrongAnomaly': return 1000;
+      default: return 0;
+    }
+  }
+  function rollFlag(mode) {
+    const r = Math.random();
+    let c = 0;
+    c += PROB.StrongAnomaly; if (r < c) return 'StrongAnomaly';
+    c += PROB.WeakAnomaly; if (r < c) return 'WeakAnomaly';
+    c += PROB.CommonStrongCherry; if (r < c) return 'CommonStrongCherry';
+    c += PROB.ChanceMe; if (r < c) return 'ChanceMe';
+    c += PROB.Suika; if (r < c) return 'Suika';
+    c += PROB.TwoStageCherry;
+    if (r < c) {
+      const sr = Math.random();
+      if (sr < 1 / 9) return 'ThreeStrongCherry';
+      if (sr < 3 / 9) return 'MidCherry';
+      return 'WeakCherry';
+    }
+    c += PROB.Replay; if (r < c) return 'Replay';
+    if (mode === 'Normal') {
+      c += PROB.NormalBell3; if (r < c) return 'Bell3';
+      c += PROB.NormalBellMiss1; if (r < c) return 'OneMedal';
+      return 'Miss';
+    }
+    c += PROB.ATBell11; if (r < c) return 'Bell11';
+    c += PROB.ATBell3; if (r < c) return 'Bell3';
+    c += PROB.ATOneMedal; if (r < c) return 'OneMedal';
+    return 'Miss';
+  }
+
+  function pickTargetLevel(sIdx) {
+    let r = Math.random() * 1000;
+    for (let lv = 1; lv <= 10; lv++) {
+      r -= NORMAL_WEIGHTS[lv - 1][sIdx];
+      if (r < 0) return lv;
+    }
+    return 10;
+  }
+
+  // 2軸内部抽選：軸①耐久力（25〜140G・タフ120Gクラス20%）
+  function rollDurability() {
+    const r = Math.random();
+    if (r < 0.30) return 25 + Math.floor(Math.random() * 15);
+    if (r < 0.62) return 45 + Math.floor(Math.random() * 20);
+    if (r < 0.80) return 75 + Math.floor(Math.random() * 20);
+    return 105 + Math.floor(Math.random() * 35);
+  }
+  // 2軸内部抽選：軸②転落テーブル
+  function rollFallTable() {
+    const r = Math.random();
+    if (r < AT_CFG.lowPremTableProb) return 'low';
+    if (r < AT_CFG.lowPremTableProb + 0.14) return 'mid_rep';
+    if (r < AT_CFG.lowPremTableProb + 0.30) return 'mid_miss';
+    return 'high_bell';
+  }
+  function isFallFlag(table, f) {
+    if (table === 'low') return isStrongRareOrAnomaly(f);
+    if (table === 'mid_rep') return f === 'Replay';
+    if (table === 'mid_miss') return f === 'Miss';
+    if (f === 'Bell11') return true;
+    if (f === 'Bell3' && Math.random() < 0.65) return true;
+    return false;
+  }
+
+  // =========================================================================
+  // 2. GAME ENGINE STATE
+  // =========================================================================
+  const state = {
+    setting: 1,
+    peekInternal: false, // 調整・バグ取り用 内部透過モード（デフォルトOFF＝実戦通り完全非公開！）
+    isMorningReset: false,
+
+    // Stats
+    totalSpins: 0,
+    normalSpins: 0,
+    normalNetLost: 0,
+    atSpins: 0,
+    totalIn: 0,
+    totalOut: 0,
+    credit: 50,
+    atHits: 0,
+    exEntries: 0,
+    tenStockHits: 0,
+    cuts2400: 0,
+    dawnTries: 0,
+    dawnRecoveries: 0,
+    rewindHits: 0,
+    rewindStreak: 0,
+    regUpgrades: 0,
+    fakeRevives: 0,
+    advDiff: 0,
+
+    // Mode: 'Normal' | 'InfiniteAT' | 'BonusRelease' | 'Dawn3G' | 'RewindReg'
+    rewindMode: 'none', // 'none' | 'kakenuke' | 'normal_end'
+    rewindTargetStage: 1,
+    rewindTargetEX: false,
+    cycle2ChancePending: false,
+    isChanceCycle: false,
+    nextFakeDefeatG: 35,
+    recentHistory40: [],
+    mode: 'Normal',
+
+    // Normal 40G Cycle
+    ceilingCycles: 20,
+    cycleCount: 1,
+    cycleG: 0,
+    cyclePts: 0,
+    carryPts: 0,
+    targetLv: 7,
+    targetHint: 'なし',
+
+    // Infinite AT State (2-axis hidden)
+    stage: 1,
+    bossName: 'リグル・ナイトバグ',
+    bossTitle: '1面：闇に蠢く光の蟲',
+    setsPlayed: 0,
+    isEX: false,
+    exStock: 0,          // 妹紅EX継続ストック（10個達成=3個 / +2400貫通=1個）
+    enteredEXThisRun: false,
+
+    gInSet: 0,
+    internalDur: 50,     // 軸①: 内部耐久G（非公開）
+    internalDefeated: false,
+    fallTable: 'high_bell', // 軸②: 転落小役テーブル（非公開）
+
+    stockBig: 0,
+    stockReg: 0,
+    stockPrem: 0,
+    triggeredTenEX: false,
+
+    // Seamless Bonus Release State
+    relTargetNet: 0,
+    relDoneNet: 0,
+    relRemG: 0,
+    relPerG: 3.2,
+    relExtraCont: false,
+    relSnapBig: 0,
+    relSnapReg: 0,
+    relSnapPrem: 0,
+
+    // Dawn 3G State (午前4:57 -> 4:58 -> 4:59 -> 5:00)
+    dawnG: 0,            // 0..3
+    dawnCause: '夜明け',
+
+    // UI Presentation
+    lastFlag: 'Miss',
+    lastFlagText: '待機中（BET / レバーオンで開始）',
+    lastEffectText: 'ワンキー自動BET対応',
+    lastNarrative: '『東方回胴録 〜永夜抄〜』アルファ版0.1（決定稿Ver.1.5）へようこそ！[Space] または下のボタンで遊技開始。',
+    logs: [],
+    slumpPoints: [{ g: 0, d: 0 }],
+    slumpMax: 0,
+    slumpMin: 0,
+  };
+
+  function addLog(msg, cls = 'log-normal', silent = false) {
+    if (silent) return;
+    state.logs.unshift({ g: state.totalSpins, msg, cls });
+    if (state.logs.length > 120) state.logs.length = 120;
+  }
+
+  function recordSlump(force = false) {
+    const diff = Math.round(state.totalOut - state.totalIn);
+    if (diff > state.slumpMax) state.slumpMax = diff;
+    if (diff < state.slumpMin) state.slumpMin = diff;
+    const last = state.slumpPoints[state.slumpPoints.length - 1];
+    if (force || state.totalSpins - last.g >= 10 || Math.abs(diff - last.d) >= 40) {
+      state.slumpPoints.push({ g: state.totalSpins, d: diff });
+      if (state.slumpPoints.length > 2400) {
+        const next = [];
+        for (let i = 0; i < state.slumpPoints.length; i += 2) next.push(state.slumpPoints[i]);
+        if (next[next.length - 1].g !== state.totalSpins) next.push({ g: state.totalSpins, d: diff });
+        state.slumpPoints = next;
+      }
+    }
+  }
+
+  function triggerMoonFlash(silent) {
+    if (silent) return;
+    const el = document.getElementById('moonFlash');
+    if (!el) return;
+    el.classList.add('active');
+    setTimeout(() => el.classList.remove('active'), 550);
+  }
+
+  function spendBetAndPay(inMedals, outMedals) {
+    state.totalIn += inMedals;
+    state.totalOut += outMedals;
+    state.credit = Math.min(50, Math.max(0, state.credit - inMedals + outMedals));
+    if (state.credit < 3) state.credit = 50;
+    state.advDiff += (outMedals - inMedals);
+    if ((state.mode === 'Normal' || state.mode === 'Dawn3G') && state.advDiff < 0) state.advDiff = 0;
+  }
+
+  // =========================================================================
+  // 3. STATE TRANSITIONS
+  // =========================================================================
+  function triggerRewindHeaven(silent = false) {
+    state.atHits++;
+    state.rewindHits++;
+    state.rewindStreak++;
+    const trigG = state.cycleG;
+    state.rewindMode = 'none';
+    state.cycle2ChancePending = false;
+    state.isChanceCycle = false;
+
+    let nextSt = state.rewindTargetEX ? 7 : (state.rewindTargetStage + 1);
+    let reachedExMsg = '';
+    if (!state.rewindTargetEX && state.rewindTargetStage >= 6) {
+      state.isEX = true;
+      nextSt = 7;
+      state.exEntries++;
+      state.enteredEXThisRun = true;
+      reachedExMsg = '🔥【奇跡の巻き戻し妹紅EX到達!!】';
+    } else {
+      state.isEX = state.rewindTargetEX;
+      state.enteredEXThisRun = state.rewindTargetEX;
+    }
+    state.exStock = 0;
+    state.stage = nextSt;
+
+    // 前回最終GでREGを引いていた扱い（REG即消化 +39枚 -> 次ステージ進行！）
+    const targetNet = AT_CFG.regNet;
+    const relG = Math.max(1, Math.round(targetNet / AT_CFG.releasePureInc));
+    state.mode = 'RewindReg';
+    state.relTargetNet = targetNet;
+    state.relDoneNet = 0;
+    state.relRemG = relG;
+    state.relPerG = targetNet / relG;
+    triggerMoonFlash(silent);
+    const histSnap = state.recentHistory40.slice(-4).reverse().join(' ⏪ ');
+    state.lastFlag = 'Rewind40G';
+    state.lastFlagText = `⏪【${trigG}G目・自力巻き戻し発動!!】${reachedExMsg}（連続${state.rewindStreak}回目）`;
+    state.lastEffectText = '前回最終GのREG復帰扱い（+39枚即消化 → 次ステージ進行!!）';
+    state.lastNarrative = `ギュルルルッ!! [${histSnap || '現在 ⏪ 昼 ⏪ 午前5:00 ⏪ 夜空'}] ――夜は、まだ終わっていない！`;
+    addLog(`⏪🌙【${trigG}G目・自力巻き戻し発動!!】${reachedExMsg} 午前4:59へ強制逆再生→REG(+39枚)即消化＆${STAGES[nextSt].pick().name}へ進行！(連${state.rewindStreak})`, 'log-ex', silent);
+  }
+
+  function enterAT(silent = false, reason = '') {
+    state.atHits++;
+    state.rewindStreak = 0;
+    state.rewindMode = 'none';
+    state.cycle2ChancePending = false;
+    state.isChanceCycle = false;
+    state.setsPlayed = 0;
+    state.isEX = false;
+    state.exStock = 0;
+    state.enteredEXThisRun = false;
+    state.stage = 1;
+    addLog(`🌙【無限AT『永夜抄』突入！】${reason ? reason + ' → ' : ''}終わらない夜が幕を開ける…`, 'log-at', silent);
+    startInfiniteSet(1, null, silent);
+  }
+
+  function startInfiniteSet(st, carryBonusType = null, silent = false) {
+    state.mode = 'InfiniteAT';
+    state.setsPlayed++;
+    state.stage = state.isEX ? 7 : st;
+    const picked = STAGES[state.stage].pick();
+    state.bossName = picked.name;
+    state.bossTitle = picked.title;
+
+    state.gInSet = 0;
+    state.internalDur = rollDurability();
+    state.internalDefeated = false;
+    state.fallTable = rollFallTable();
+    state.stockBig = 0;
+    state.stockReg = 0;
+    state.stockPrem = 0;
+    state.triggeredTenEX = false;
+    state.nextFakeDefeatG = 32 + Math.floor(Math.random() * 14);
+
+    if (carryBonusType === 'prem') state.stockPrem++;
+    else if (carryBonusType === 'reg') state.stockReg++;
+    else if (carryBonusType === 'big') state.stockBig++;
+
+    if (state.peekInternal && !silent) {
+      addLog(`🔍[内部] SET${state.setsPlayed} ${state.bossName}：耐久${state.internalDur}G × ${FALL_TABLE_META[state.fallTable].short}`, 'log-rare', silent);
+    }
+  }
+
+  function getRoleBonusProb(f) {
+    return AT_CFG.roleBonusRate[f] !== undefined ? AT_CFG.roleBonusRate[f] : AT_CFG.roleBonusRate.Other;
+  }
+
+  function addBonusStock(type, silent = false) {
+    if (type === 'prem') {
+      state.stockPrem++;
+      state.lastFlag = 'StockPREM';
+      state.lastFlagText = `🌕 プレミアBIG ストック！（${state.isEX ? '400枚払出' : '200枚払出'}・次回継続確定！）`;
+      addLog(`🌕【プレミアBIGストック！】(${state.isEX ? '妹紅EX:400枚' : '200枚'}＋継続確定！合計${totalStocks()}個)`, 'log-bonus', silent);
+    } else if (type === 'reg') {
+      state.stockReg++;
+      state.lastFlag = 'StockREG';
+      if (Math.random() < 0.40) {
+        state.regUpgrades++;
+        triggerMoonFlash(silent);
+        state.lastFlagText = `❄️✨【BIG→REG 喜びの書き換え昇格!!】（${state.isEX ? '100枚払出' : '50枚払出'}・次回継続確定!!）`;
+        addLog(`❄️✨【BIG→REG 喜びの書き換え昇格!!】一旦BIG告知→画面砕け『継続確定REG』へ昇格！（合計${totalStocks()}個）`, 'log-ex', silent);
+      } else {
+        state.lastFlagText = `❄️ REG ストック！（${state.isEX ? '100枚払出' : '50枚払出'}・次回継続確定！）`;
+        addLog(`❄️【継続確定REGストック！】(${state.isEX ? '妹紅EX:100枚' : '50枚'}＋継続確定！合計${totalStocks()}個)`, 'log-bonus', silent);
+      }
+    } else {
+      state.stockBig++;
+      state.lastFlag = 'StockBIG';
+      state.lastFlagText = `★ 通常BIG ストック！（${state.isEX ? '200枚払出' : '100枚払出'}）`;
+      addLog(`★ 通常BIGストック（合計${totalStocks()}個）`, 'log-bonus', silent);
+    }
+
+    // 1セット内10個ストック達成 → 上位AT『藤原妹紅EX』即昇格（継続ストック3個付与！）
+    if (!state.isEX && totalStocks() >= 10) {
+      state.isEX = true;
+      state.exStock += AT_CFG.tenStockExStocks;
+      state.triggeredTenEX = true;
+      state.tenStockHits++;
+      if (!state.enteredEXThisRun) { state.enteredEXThisRun = true; state.exEntries++; }
+      const picked = STAGES[7].pick();
+      state.stage = 7;
+      state.bossName = picked.name;
+      state.bossTitle = picked.title;
+      triggerMoonFlash(silent);
+      addLog(`🔥🌕【10個ストック達成！！上位AT vs 藤原妹紅 昇格！！】継続ストック＋3個＆全ボーナス獲得枚数2倍！！`, 'log-ex', silent);
+    }
+  }
+
+  function totalStocks() {
+    return state.stockBig + state.stockReg + state.stockPrem;
+  }
+
+  function triggerTsuranuki2400(silent = false) {
+    state.cuts2400++;
+    state.advDiff = 0;
+    state.isEX = true;
+    state.exStock = AT_CFG.tsuranukiExStocks; // 案A-1：100%必ず妹紅EX突入（継続ストック1個付与！）
+    if (!state.enteredEXThisRun) { state.enteredEXThisRun = true; state.exEntries++; }
+    triggerMoonFlash(silent);
+    state.lastFlag = 'Phoenix';
+    state.lastFlagText = '🔥 有利区間差枚＋2,400枚完走 → 100%ツラヌキ発動！！';
+    state.lastEffectText = '上位AT『藤原妹紅EX』（継続ストック1個＋全ボーナス2倍）へ即再突入！';
+    state.lastNarrative = '不老不死の蓬莱人・藤原妹紅が蘇る！差枚リセット＆100%上位ATツラヌキ！';
+    addLog('🔥🌕【差枚＋2,400枚完走 → 100%ツラヌキ！】上位AT『藤原妹紅EX』(継続ストック1個・ボナ2倍)へ再突入！', 'log-ex', silent);
+    startInfiniteSet(7, null, silent);
+  }
+
+  function triggerLongFreeze(silent = false) {
+    // 永夜抄ロングフリーズ(1/131,072)：上位AT vs 藤原妹紅 ＋ 継続ストック2個のみ（初戦2軸は通常抽選）
+    state.atHits++;
+    state.setsPlayed = 0;
+    state.isEX = true;
+    state.exStock = 2;
+    state.enteredEXThisRun = true;
+    state.exEntries++;
+    triggerMoonFlash(silent);
+    state.lastFlag = 'Phoenix';
+    state.lastFlagText = '🔥🌕【ロングフリーズ発生！！(1/131,072)】';
+    state.lastEffectText = '上位AT『藤原妹紅EX』直行 ＋ 継続ストック2個獲得！';
+    state.lastNarrative = '真紅の満月が永遠の夜を告げる…！上位AT『藤原妹紅EX』(継続ストック2個)スタート！';
+    addLog('🔥🌕【ロングフリーズ発動！(1/131,072)】上位AT vs 藤原妹紅直行 ＋ 継続ストック2個獲得！', 'log-ex', silent);
+    startInfiniteSet(7, null, silent);
+  }
+
+  function enterJudgeAndRelease(silent = false) {
+    const tot = totalStocks();
+    if (tot > 0) {
+      // ジャッジ勝利 → 溜まった全ボーナスをシームレス一括放出（純増3.2枚/G）！
+      const mult = state.isEX ? 2 : 1;
+      const targetNet = (state.stockBig * AT_CFG.bigNet + state.stockReg * AT_CFG.regNet + state.stockPrem * AT_CFG.premNet) * mult;
+      const relG = Math.max(1, Math.round(targetNet / AT_CFG.releasePureInc));
+
+      state.rewindStreak = 0;
+      state.mode = 'BonusRelease';
+      state.relTargetNet = targetNet;
+      state.relDoneNet = 0;
+      state.relRemG = relG;
+      state.relPerG = targetNet / relG;
+      state.relExtraCont = false;
+      state.relSnapBig = state.stockBig;
+      state.relSnapReg = state.stockReg;
+      state.relSnapPrem = state.stockPrem;
+
+      const payDisplay = (state.stockBig * 100 + state.stockReg * 50 + state.stockPrem * 200) * mult;
+      state.lastFlag = state.stockPrem > 0 ? 'StockPREM' : (state.stockReg > 0 ? 'StockREG' : 'StockBIG');
+      state.lastFlagText = `⚔️ ジャッジ勝利！ストック${tot}個（約${payDisplay}枚払出）一括放出開始！`;
+      state.lastEffectText = `純増3.2枚/G シームレス消化（約${relG}G）`;
+      state.lastNarrative = `${state.bossName}撃破！通常BIG×${state.stockBig} / 継続REG×${state.stockReg} / プレミア×${state.stockPrem} を一気に放出！`;
+      addLog(`⚔️【ジャッジ勝利！一括放出開始】ストック${tot}個(BIG:${state.stockBig}/REG:${state.stockReg}/PREM:${state.stockPrem}) → 約${Math.round(targetNet)}枚純増`, 'log-bonus', silent);
+    } else {
+      // 0個駆け抜けピンチルート
+      if (state.exStock > 0) {
+        state.exStock--;
+        state.lastFlag = 'Phoenix';
+        state.lastFlagText = '🔥 駆け抜け回避！妹紅・不死鳥復活！！';
+        state.lastEffectText = `継続ストック消費（残:${state.exStock}個）→ 次セット継続！`;
+        state.lastNarrative = 'ストック0でも不老不死の妹紅が復活！次の無限ATへ継続！';
+        addLog(`🔥【妹紅・不死鳥復活！】駆け抜け回避（残EXストック:${state.exStock}）`, 'log-ex', silent);
+        startInfiniteSet(7, null, silent);
+        return;
+      }
+      if (Math.random() < AT_CFG.zeroStockCont) {
+        state.lastFlag = 'DawnOK';
+        state.lastFlagText = '🌙 駆け抜けピンチ回避！（10%低確率継続突破！）';
+        state.lastEffectText = '敗北を回避し次セットへ継続！';
+        state.lastNarrative = '間一髪で敗北を回避！まだ夜は終わらない！';
+        addLog('🌙 駆け抜け0個から10%継続突破！次セットへ継続', 'log-at', silent);
+        startInfiniteSet(state.stage >= 6 ? 1 : state.stage + 1, null, silent);
+        return;
+      }
+      enterDawn3G('ストック0駆け抜け敗北', silent);
+    }
+  }
+
+  function finishBonusRelease(silent = false) {
+    if (state.advDiff >= 2400) {
+      triggerTsuranuki2400(silent);
+      return;
+    }
+
+    let cont = (state.relSnapReg > 0 || state.relSnapPrem > 0 || state.relExtraCont || state.triggeredTenEX);
+    let contWhy = state.triggeredTenEX ? '10個ストックEX昇格'
+      : (state.relSnapPrem > 0 ? 'プレミアBIG継続確定'
+      : (state.relSnapReg > 0 ? 'REG継続確定' : '放出中レア役継続当選'));
+
+    if (!cont && state.relSnapBig > 0) {
+      const p = 1 - Math.pow(1 - AT_CFG.bigContRate, state.relSnapBig);
+      if (Math.random() < p) { cont = true; contWhy = `通常BIG(${state.relSnapBig}個)継続当選`; }
+    }
+    if (!cont && state.exStock > 0) {
+      state.exStock--;
+      cont = true;
+      contWhy = `🔥 妹紅・不死鳥復活（残EXストック:${state.exStock}）`;
+    }
+
+    if (cont) {
+      let nextSt = state.isEX ? 7 : (state.stage + 1);
+      if (!state.isEX && state.stage === 6) {
+        // 1周制覇（6面・永琳／輝夜撃破）→ 上位AT『藤原妹紅EX』(継続ストック0・ボナ2倍のガチ自力勝負！)
+        state.isEX = true;
+        if (!state.enteredEXThisRun) { state.enteredEXThisRun = true; state.exEntries++; }
+        nextSt = 7;
+        triggerMoonFlash(silent);
+        addLog(`🔥🌕【1周制覇（6面撃破）！！上位AT vs 藤原妹紅 登場！】継続ストック0・ボーナス2倍のガチ勝負！`, 'log-ex', silent);
+      } else {
+        addLog(`⏳【刻が巻き戻る！AT継続確定！】(${contWhy})`, state.isEX ? 'log-ex' : 'log-at', silent);
+      }
+      startInfiniteSet(nextSt, null, silent);
+    } else {
+      enterDawn3G('継続抽選漏れ', silent);
+    }
+  }
+
+  function enterDawn3G(cause, silent = false) {
+    state.mode = 'Dawn3G';
+    state.dawnG = 0;
+    state.dawnCause = cause;
+    state.dawnTries++;
+    state.lastFlag = 'Miss';
+    state.lastFlagText = '🌅『夜明け転落3G』突入…（午前4:57）';
+    state.lastEffectText = 'この3G間にボーナス(1/37)を引けばAT劇的復帰！！';
+    state.lastNarrative = '空が白み始めた…！残り3G（午前4:57→4:58→4:59）でボーナスを引けば夜を呼び戻せる！';
+    addLog(`🌅【夜明け転落3G突入】(${cause}) 3G間に1/37ボーナスを引けばAT復帰！`, 'log-dawn', silent);
+  }
+
+  function exitATToNormal(silent = false) {
+    const sIdx = state.setting - 1;
+    const wasKakenuke = (state.dawnCause === 'ストック0駆け抜け敗北');
+    const prevStage = state.stage;
+    const prevEX = state.isEX;
+    addLog(`☀️【午前5:00 夜明け・AT終了】（${wasKakenuke ? 'ストック0駆け抜け' : '計' + state.setsPlayed + 'セット消化'}）→ 通常時1周期目へ`, 'log-normal', silent);
+    state.mode = 'Normal';
+    state.isEX = false;
+    state.exStock = 0;
+    state.cycleCount = 1;
+    state.cycleG = 0;
+    state.cyclePts = state.carryPts;
+    state.carryPts = 0;
+    state.targetLv = pickTargetLevel(sIdx);
+    state.targetHint = 'なし';
+    state.ceilingCycles = 20;
+    state.isMorningReset = false;
+    state.rewindMode = wasKakenuke ? 'kakenuke' : 'normal_end';
+    state.rewindTargetStage = prevStage;
+    state.rewindTargetEX = prevEX;
+    state.cycle2ChancePending = wasKakenuke;
+    state.isChanceCycle = false;
+    if (!wasKakenuke) state.rewindStreak = 0;
+  }
+
+  // =========================================================================
+  // 4. SINGLE-GAME STEP ENGINE
+  // =========================================================================
+  function stepOneGame(silent = false) {
+    const sIdx = state.setting - 1;
+    state.totalSpins++;
+
+    // 1. 夜明け転落3G（午前4:57 -> 4:58 -> 4:59 -> 5:00）
+    if (state.mode === 'Dawn3G') {
+      state.dawnG++;
+      const f = rollFlag('Normal');
+      const pay = getPayout(f);
+      spendBetAndPay(3, pay);
+
+      if (Math.random() < getRoleBonusProb(f)) {
+        // 奇跡の夜明け復帰！！
+        state.dawnRecoveries++;
+        const br = Math.random();
+        const bType = br < AT_CFG.premShare ? 'prem' : (br < AT_CFG.premShare + AT_CFG.regShare ? 'reg' : 'big');
+        const bLabel = bType === 'prem' ? 'プレミアBIG' : (bType === 'reg' ? '継続確定REG' : '通常BIG');
+        triggerMoonFlash(silent);
+        state.lastFlag = 'DawnOK';
+        state.lastFlagText = `🌙【夜明け復帰成功！！】(${state.dawnG}/3G目・${bLabel}獲得！)`;
+        state.lastEffectText = '夜を呼び戻した！獲得ボーナス1個を持って次セットへ復帰！';
+        state.lastNarrative = `午前4:${56 + state.dawnG}で奇跡のボーナス当選！刻を巻き戻しATへ劇的復帰！`;
+        addLog(`🌙✨【夜明け3G引き戻し成功！！】(${state.dawnG}G目・${bLabel}保持してAT復帰！)`, 'log-ex', silent);
+        const nextSt = state.isEX ? 7 : (state.stage >= 6 ? 1 : state.stage + 1);
+        startInfiniteSet(nextSt, bType, silent);
+        recordSlump(true);
+        return;
+      }
+
+      const timeStr = state.dawnG === 1 ? '午前4:58' : (state.dawnG === 2 ? '午前4:59' : '午前5:00（夜明け）');
+      state.lastFlag = f;
+      state.lastFlagText = `🌅 夜明け演出 ${state.dawnG}/3G（${timeStr}）｜${FLAG_META[f].label}`;
+      state.lastEffectText = state.dawnG < 3 ? `残${3 - state.dawnG}Gで1/37ボーナスを引けば復帰！` : '朝日が昇ってしまった…通常時へ';
+      state.lastNarrative = state.dawnG < 3
+        ? `まだ夜明け前（${timeStr}）！次レバーでボーナスを引けばAT復帰！`
+        : '午前5:00到達…夜が明けてしまった。通常時1周期目へ戻ります。';
+
+      if (state.dawnG >= 3) exitATToNormal(silent);
+      recordSlump(true);
+      return;
+    }
+
+    // 1.5 40G巻き戻し復帰REG即消化（+39枚補填 → 次ステージへ進行）
+    if (state.mode === 'RewindReg') {
+      state.atSpins++;
+      const stepOut = 3 + state.relPerG;
+      spendBetAndPay(3, stepOut);
+      state.relDoneNet += state.relPerG;
+      state.relRemG--;
+      state.lastFlag = 'Rewind40G';
+      state.lastFlagText = `⏪ 巻き戻し復帰REG消化中（+${Math.round(state.relDoneNet)}/${Math.round(state.relTargetNet)}枚・残${state.relRemG}G）`;
+      state.lastEffectText = `前回最終GのREG復帰！消化後は ${STAGES[state.stage].pick().name} へ進行！`;
+      state.lastNarrative = '道中の消費メダルをREG(+39枚)で補填中！さあ、終わらない夜の続きへ！';
+      if (state.advDiff >= 2400) { triggerTsuranuki2400(silent); recordSlump(true); return; }
+      if (state.relRemG <= 0) { startInfiniteSet(state.stage, null, silent); }
+      recordSlump();
+      return;
+    }
+
+    // 2. シームレスボーナス一括放出（純増3.2枚/G）
+    if (state.mode === 'BonusRelease') {
+      state.atSpins++;
+      const stepOut = 3 + state.relPerG;
+      spendBetAndPay(3, stepOut);
+      state.relDoneNet += state.relPerG;
+      state.relRemG--;
+
+      const f = rollFlag('AT');
+      let rareMsg = '';
+      if (isRare(f)) {
+        const hitProb = isStrongRareOrAnomaly(f) ? 0.12 : 0.015;
+        if (Math.random() < hitProb) {
+          state.relExtraCont = true;
+          rareMsg = `✨ 放出中${FLAG_META[f].label} → 次回継続書き換え当選！！`;
+          addLog(`✨【放出中レア役書き換え！】${FLAG_META[f].label}で継続確定獲得！`, 'log-bonus', silent);
+        }
+      }
+
+      state.lastFlag = isRare(f) ? f : 'Bell11';
+      state.lastFlagText = `★ 一括放出中（+${Math.round(state.relDoneNet)} / ${Math.round(state.relTargetNet)}枚・残${state.relRemG}G）`;
+      const isSeamless7 = (state.relRemG === 1 && (state.relSnapBig + state.relSnapReg + state.relSnapPrem) > 1);
+      state.lastEffectText = rareMsg || (isSeamless7 ? '★ 最終ベル→シームレス『7を狙え！』次ボナ連続放出！' : `純増3.2枚/G 爽快消化中（${state.isEX ? '妹紅EX：枚数2倍！' : '通常AT放出'}）`);
+      state.lastNarrative = rareMsg || `溜めたストックを一括放出中！（BIG:${state.relSnapBig} / 継続REG:${state.relSnapReg} / プレミア:${state.relSnapPrem}）`;
+
+      if (state.advDiff >= 2400 || state.relRemG <= 0) {
+        finishBonusRelease(silent);
+      }
+      recordSlump();
+      return;
+    }
+
+    // 3. 通常時（40G周期・1,000pt加算 ＋ 極低確率ロングフリーズ 1/131,072）
+    if (state.mode === 'Normal') {
+      state.normalSpins++;
+      if (Math.random() < PROB.LongFreeze) {
+        spendBetAndPay(3, 3);
+        triggerLongFreeze(silent);
+        recordSlump(true);
+        return;
+      }
+      const f = rollFlag('Normal');
+      const pay = getPayout(f);
+      spendBetAndPay(3, pay);
+      state.normalNetLost += (3 - pay);
+
+      state.cycleG++;
+      const basePts = getNormalPts(f);
+      const pts = (state.isChanceCycle && state.cycleG <= 32) ? basePts * 2 : basePts;
+      if (!silent) {
+        state.recentHistory40.push(`${state.cycleCount}周${state.cycleG}G:${FLAG_META[f].label}`);
+        if (state.recentHistory40.length > 40) state.recentHistory40.shift();
+      }
+      let ptMsg = '';
+      if (state.cycleG <= 32) {
+        state.cyclePts += pts;
+        if (pts > 0) ptMsg = `周期ポイント ＋${pts}pt（計 ${state.cyclePts}pt）`;
+        if (state.cycleG === 32 && state.cyclePts < 50) {
+          state.cyclePts = 50;
+          ptMsg = '32G救済発動！50ptへ底上げ！';
+          addLog('🌙 32G到達時50pt未満救済 → 50pt加算', 'log-normal', silent);
+        }
+      } else if (isRare(f)) {
+        state.cyclePts += pts;
+        ptMsg = `ジャッジ中レア役！＋${pts}pt加算（計 ${state.cyclePts}pt）`;
+      }
+
+      if (f === 'Suika') {
+        const hintStr = state.targetLv <= 3 ? '高期待度（Lv3以下濃厚！）'
+          : state.targetLv <= 6 ? 'チャンス（Lv6以下示唆）' : '通常（Lv7以上）';
+        state.targetHint = hintStr;
+        addLog(`🍉 スイカ成立（+50pt）→ 目標レベル示唆：${hintStr}`, 'log-rare', silent);
+      } else if (isRare(f)) {
+        addLog(`✨ ${FLAG_META[f].label}成立！（+${pts}pt）`, 'log-rare', silent);
+      }
+
+      state.lastFlag = f;
+      state.lastFlagText = `${FLAG_META[f].label}（払出 ${pay}枚）`;
+      state.lastEffectText = ptMsg || (state.cycleG > 32 ? `連続演出ジャッジ中（${state.cycleG - 32}/8G）` : 'ハズレ');
+      state.lastNarrative = state.cycleG <= 32
+        ? `第${state.cycleCount}周期 ポイント加算区間（${state.cycleG}/32G）｜保有 ${state.cyclePts}pt (Lv${Math.floor(state.cyclePts / 100)})`
+        : `第${state.cycleCount}周期 連続演出ジャッジ中（${state.cycleG - 32}/8G）｜保有 ${state.cyclePts}pt で当落ジャッジ！`;
+
+      if (f === 'StrongAnomaly') {
+        state.carryPts = Math.min(1000, state.carryPts + Math.max(0, state.cyclePts - state.targetLv * 100));
+        if (state.cycleCount === 1 && state.rewindMode !== 'none') {
+          triggerRewindHeaven(silent);
+        } else {
+          enterAT(silent, `${FLAG_META[f].label} AT直撃`);
+        }
+        recordSlump(true);
+        return;
+      }
+
+      if (state.cycleCount === 1 && state.rewindMode !== 'none') {
+        const rp = state.rewindMode === 'kakenuke' ? AT_CFG.kakenukeRewindPerG : AT_CFG.normalEndRewindPerG;
+        if (Math.random() < rp) {
+          triggerRewindHeaven(silent);
+          recordSlump(true);
+          return;
+        }
+      }
+      if (state.cycleG >= 40) {
+        const isCeil = state.cycleCount >= state.ceilingCycles;
+        if (state.cyclePts >= state.targetLv * 100 || isCeil) {
+          state.carryPts = Math.min(1000, state.carryPts + Math.max(0, state.cyclePts - state.targetLv * 100));
+          const reason = isCeil ? `天井${state.ceilingCycles}周期到達` : `第${state.cycleCount}周期 Lv${state.targetLv}到達(${state.cyclePts}pt)`;
+          enterAT(silent, reason);
+        } else {
+          addLog(`🌙 第${state.cycleCount}周期スルー（${state.cyclePts}pt / 目標Lv${state.targetLv}）→ 次周期へ`, 'log-normal', silent);
+          state.cycleCount++;
+          state.cycleG = 0;
+          state.cyclePts = state.carryPts;
+          state.carryPts = 0;
+          state.targetLv = pickTargetLevel(sIdx);
+          state.targetHint = 'なし';
+          state.rewindMode = 'none';
+          state.rewindStreak = 0;
+          state.isChanceCycle = (state.cycleCount === 2 && state.cycle2ChancePending);
+          if (state.cycleCount >= 2) state.cycle2ChancePending = false;
+          if (state.isChanceCycle) addLog('🌟【駆け抜け救済・2周期目チャンスステージ突入!!】32G間ポイント2倍!!', 'log-rare', silent);
+        }
+      }
+      recordSlump();
+      return;
+    }
+
+    // 4. 無限AT（ベースパート・純増0.75枚/G・情報完全非公開バトル）
+    if (state.mode === 'InfiniteAT') {
+      state.atSpins++;
+      state.gInSet++;
+      const f = rollFlag('AT');
+      const pay = getPayout(f);
+      spendBetAndPay(3, pay);
+
+      state.lastFlag = f;
+      state.lastFlagText = `${FLAG_META[f].label}（払出 ${pay}枚）`;
+      state.lastEffectText = `無限AT消化中（経過 ${state.gInSet}G / ストック計 ${totalStocks()}個）`;
+
+      // 擬似ボーナス高確率ストック抽選（役別メリハリ・全役合算 厳密1/37.00）
+      if (Math.random() < getRoleBonusProb(f)) {
+        const br = Math.random();
+        const bType = br < AT_CFG.premShare ? 'prem' : (br < AT_CFG.premShare + AT_CFG.regShare ? 'reg' : 'big');
+        addBonusStock(bType, silent);
+      }
+
+      if (state.gInSet >= state.internalDur) state.internalDefeated = true;
+      // 『終わらないスロット』キラー演出：長期戦フェイク敗北→即復活継続（保証残存orストック保有時）
+      if (state.gInSet === state.nextFakeDefeatG && (!state.internalDefeated || totalStocks() > 0)) {
+        state.fakeRevives++;
+        state.nextFakeDefeatG += 24 + Math.floor(Math.random() * 14);
+        state.lastFlag = 'FakeRevive';
+        state.lastFlagText = `🔥【フェイク敗北 → 復活継続!!】(${state.gInSet}G目の危機を突破！)`;
+        state.lastEffectText = '「どうせまた復活するんでしょ？」→ 戦闘継続！！';
+        addLog(`🔥【長期戦フェイク敗北→復活継続！】(${state.gInSet}G目・まだ夜は終わらない！)`, 'log-at', silent);
+      }
+
+      state.lastNarrative = totalStocks() >= 10
+        ? `🔥 上位AT『藤原妹紅EX』滞在！ストック${totalStocks()}個（ボーナス獲得枚数2倍・EXストック${state.exStock}個）！`
+        : `${state.bossName}と交戦中（経過${state.gInSet}G）｜ストック計${totalStocks()}個（あと${Math.max(0, 10 - totalStocks())}個で妹紅EX！）`;
+
+      // 有利区間差枚＋2,400枚完走チェック
+      if (state.advDiff >= 2400) {
+        triggerTsuranuki2400(silent);
+        recordSlump(true);
+        return;
+      }
+
+      // 内部撃破済 ＋ 転落目成立 → ジャッジパート突入！
+      if (state.internalDefeated && isFallFlag(state.fallTable, f)) {
+        enterJudgeAndRelease(silent);
+        recordSlump(true);
+        return;
+      }
+
+      recordSlump();
+    }
+  }
+
+  // =========================================================================
+  // 5. RESET / BATCH / QUICK RELEASE
+  // =========================================================================
+  function fullReset(morningReset = false) {
+    stopAuto();
+    const sIdx = state.setting - 1;
+    state.isMorningReset = morningReset;
+    state.ceilingCycles = morningReset ? 15 : 20;
+
+    state.totalSpins = 0;
+    state.normalSpins = 0;
+    state.normalNetLost = 0;
+    state.atSpins = 0;
+    state.totalIn = 0;
+    state.totalOut = 0;
+    state.credit = 50;
+    state.atHits = 0;
+    state.exEntries = 0;
+    state.tenStockHits = 0;
+    state.cuts2400 = 0;
+    state.dawnTries = 0;
+    state.dawnRecoveries = 0;
+    state.rewindHits = 0;
+    state.rewindStreak = 0;
+    state.regUpgrades = 0;
+    state.fakeRevives = 0;
+    state.rewindMode = 'none';
+    state.cycle2ChancePending = false;
+    state.isChanceCycle = false;
+    state.recentHistory40 = [];
+    state.advDiff = 0;
+
+    state.mode = 'Normal';
+    state.cycleCount = 1;
+    state.cycleG = 0;
+    state.cyclePts = 0;
+    state.carryPts = 0;
+    state.targetLv = pickTargetLevel(sIdx);
+    state.targetHint = 'なし';
+
+    state.stage = 1;
+    state.isEX = false;
+    state.exStock = 0;
+    state.setsPlayed = 0;
+    state.stockBig = 0; state.stockReg = 0; state.stockPrem = 0;
+
+    state.lastFlag = 'Miss';
+    state.lastFlagText = morningReset ? '🌅 朝イチ設定変更完了！（天井15周期短縮）' : 'データリセット完了';
+    state.lastEffectText = 'ワンキー自動BET対応';
+    state.lastNarrative = morningReset ? '朝イチリセット：天井15周期（600G）短縮で開始！' : '通常状態（天井20周期）から開始します。';
+    state.logs = [];
+    state.slumpPoints = [{ g: 0, d: 0 }];
+    state.slumpMax = 0;
+    state.slumpMin = 0;
+    addLog(morningReset ? '🌅 朝イチ設定変更（天井15周期短縮）' : '🗑 遊技データリセット完了', 'log-rare');
+    render();
+  }
+
+  function runBatch(n) {
+    stopAuto();
+    for (let i = 0; i < n; i++) stepOneGame(true);
+    recordSlump(true);
+    const diff = Math.round(state.totalOut - state.totalIn);
+    const rtp = state.totalIn > 0 ? (state.totalOut / state.totalIn * 100).toFixed(2) : '---';
+    addLog(`⚡ ${n.toLocaleString()}G 高速消化完了 → 総${state.totalSpins.toLocaleString()}G / 差枚 ${diff >= 0 ? '+' : ''}${diff}枚 (${rtp}%)`, 'log-rare');
+    render();
+  }
+
+  function quickRelease() {
+    if (state.mode !== 'BonusRelease') return;
+    let safety = 0;
+    while (state.mode === 'BonusRelease' && safety < 1500) {
+      safety++;
+      stepOneGame(false);
+    }
+    render();
+  }
+
+  // =========================================================================
+  // 6. AUTOPLAY & UI RENDERING
+  // =========================================================================
+  let autoTimer = null;
+  let fastMode = false;
+
+  function stopAuto() {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    const btn = document.getElementById('btnAuto');
+    if (btn) btn.classList.remove('active');
+  }
+  function toggleAuto() {
+    if (autoTimer) {
+      stopAuto();
+    } else {
+      const btn = document.getElementById('btnAuto');
+      if (btn) btn.classList.add('active');
+      autoTimer = setInterval(() => { stepOneGame(false); render(); }, fastMode ? 40 : 200);
+    }
+  }
+
+  function render() {
+    const pill = document.getElementById('statePill');
+    const mon = document.getElementById('monitor');
+    mon.className = 'monitor';
+    pill.className = 'state-pill';
+
+    if (state.mode === 'RewindReg') {
+      pill.textContent = '⏪ 40G巻き戻し復帰REG';
+      pill.classList.add('state-rewind');
+      mon.classList.add('rewind-bg');
+    } else if (state.mode === 'Dawn3G') {
+      pill.textContent = `🌅 夜明け転落 ${state.dawnG}/3G`;
+      pill.classList.add('state-dawn');
+      mon.classList.add('dawn-bg');
+    } else if (state.mode === 'BonusRelease') {
+      pill.textContent = state.isEX ? '🔥 妹紅EX 一括放出中(2倍)' : '★ ボーナス一括放出中';
+      pill.classList.add('state-release');
+      mon.classList.add('release-bg');
+    } else if (state.mode === 'InfiniteAT') {
+      if (state.isEX) {
+        pill.textContent = `🔥 上位AT vs 藤原妹紅(st${state.exStock})`;
+        pill.classList.add('state-ex');
+        mon.classList.add('ex-bg');
+      } else {
+        pill.textContent = `🌙 無限AT ${state.stage}面`;
+        pill.classList.add('state-at');
+        mon.classList.add('at-bg');
+      }
+    } else {
+      pill.textContent = '通常時';
+      pill.classList.add('state-normal');
+    }
+
+    // Left Stats
+    const diff = Math.round(state.totalOut - state.totalIn);
+    const rtp = state.totalIn > 0 ? (state.totalOut / state.totalIn * 100).toFixed(2) + '%' : '---%';
+    const atProb = state.atHits > 0 ? `1/${(state.normalSpins / state.atHits).toFixed(1)}` : '---';
+    const baseEst = state.normalNetLost > 0 ? (state.normalSpins / (state.normalNetLost / 50)).toFixed(1) + 'G' : '33.2G';
+
+    document.getElementById('lblCeilingMode').textContent = state.ceilingCycles === 15 ? '🌅 朝イチ15周期' : '通常20周期';
+    document.getElementById('stSpins').textContent = `${state.totalSpins.toLocaleString()}G (通常${state.normalSpins.toLocaleString()}G)`;
+    const diffEl = document.getElementById('stDiffRtp');
+    diffEl.textContent = `${diff >= 0 ? '+' : ''}${diff.toLocaleString()}枚 (${rtp})`;
+    diffEl.className = 'val ' + (diff >= 0 ? 'val-pos' : 'val-neg');
+    document.getElementById('stAt').textContent = `${state.atHits}回 (${atProb})`;
+    document.getElementById('stEx').textContent = `EX ${state.exEntries}回 (10個:${state.tenStockHits})`;
+    document.getElementById('stCutDawn').textContent = `貫${state.cuts2400} / 復${state.dawnRecoveries} / 巻${state.rewindHits}`;
+    document.getElementById('stAdvBase').textContent = `${Math.round(state.advDiff)}/+2400 | ${baseEst}`;
+    document.getElementById('lblSettingSpec').textContent = SETTING_SPEC_TEXT[state.setting - 1];
+
+    // Cycle Card
+    document.getElementById('cycCount').textContent = `${state.cycleCount} / ${state.ceilingCycles}周期`;
+    document.getElementById('cycPhase').textContent = state.cycleG <= 32
+      ? `ポイント加算区間 (${state.cycleG}/32G)` : `連続演出ジャッジ (${state.cycleG - 32}/8G)`;
+    document.getElementById('cycPts').textContent = `${state.cyclePts}pt (Lv${Math.min(10, Math.floor(state.cyclePts / 100))})`;
+    document.getElementById('cycPtsBar').style.width = `${Math.min(100, state.cyclePts / 10)}%`;
+    document.getElementById('cycCarry').textContent = `次回持ち越し: ${state.carryPts}pt`;
+    document.getElementById('cycHint').textContent = `目標Lv示唆: ${state.targetHint}`;
+
+    // Reels & Banner
+    const meta = FLAG_META[state.lastFlag] || FLAG_META.Miss;
+    const labels = ['LEFT', 'CENTER', 'RIGHT'];
+    for (let i = 0; i < 3; i++) {
+      const rc = document.getElementById(`reel${i}`);
+      rc.innerHTML = `${meta.reels[i]}<div class="reel-sub">${labels[i]}</div>`;
+      rc.style.color = meta.color;
+      rc.style.borderColor = meta.color + '66';
+    }
+    document.getElementById('flagName').textContent = state.lastFlagText;
+    document.getElementById('flagName').style.color = meta.color;
+    document.getElementById('flagEffect').textContent = state.lastEffectText;
+    document.getElementById('monRightBadge').textContent = `クレジット: ${state.credit}`;
+    document.getElementById('narrative').textContent = state.lastNarrative;
+
+    document.getElementById('btnQuickRelease').style.display = state.mode === 'BonusRelease' ? 'inline-block' : 'none';
+
+    // Dynamic Mode Box
+    const modeBox = document.getElementById('modeBox');
+    if (state.mode === 'Normal') {
+      document.getElementById('monTitle').textContent = '🌙 迷いの竹林 〜通常時〜';
+      document.getElementById('monSub').textContent = 'ベース約33.2G/50枚・40G周期ポイント加算で無限AT『永夜抄』へ！';
+      modeBox.innerHTML = `
+        <div class="at-metrics">
+          <div class="at-chip"><div class="lbl">現在周期</div><div class="val val-indigo">${state.cycleCount} / ${state.ceilingCycles}</div></div>
+          <div class="at-chip"><div class="lbl">周期消化G</div><div class="val">${state.cycleG} / 40G</div></div>
+          <div class="at-chip"><div class="lbl">保有ポイント</div><div class="val val-moon">${state.cyclePts}pt</div></div>
+          <div class="at-chip"><div class="lbl">持ち越し枠</div><div class="val val-cyan">${state.carryPts}pt</div></div>
+        </div>
+        <div style="font-size:0.77rem;color:var(--text-dim);line-height:1.58;">
+          <div>・小役ポイント：リプ+10 / ベル+20 / スイカ・弱チェ+50 / チャ目・中チェ失敗+100 / 強チェ+200 / 弱異変+300 / 強異変・中チェ成功+1000(AT直撃)</div>
+          <div>・設定差は通常時の目標レベル振り分け（AT初当り 1/240〜1/149）のみに完全集約！</div>
+        </div>
+      `;
+    } else if (state.mode === 'Dawn3G') {
+      const clock = state.dawnG === 0 ? '午前 4:57' : (state.dawnG === 1 ? '午前 4:58' : '午前 4:59');
+      const pct = Math.min(100, (state.dawnG / 3) * 100);
+      document.getElementById('monTitle').textContent = '🌅 夜明け転落3G（引き戻しチャンス！）';
+      document.getElementById('monSub').textContent = '午前5:00に到達する前に擬似ボーナス（1/37）を引けばAT劇的復帰！';
+      modeBox.innerHTML = `
+        <div class="dawn-banner">
+          <div style="font-size:1.35rem;letter-spacing:0.08em;">⏰ ${clock} （残り ${3 - state.dawnG}G）</div>
+          <div style="font-size:0.84rem;margin-top:4px;color:var(--moon-hi);">3G間にボーナス(1/37)を引けば『刻を戻す』AT復帰！（引き戻し率 約7.8%）</div>
+        </div>
+        <div class="bar-track" style="height:14px;"><div class="bar-fill bar-dawn" style="width:${pct}%"></div></div>
+        <div style="font-size:0.76rem;color:var(--text-dim);text-align:center;">契機：${state.dawnCause} ／ これまでの夜明け復帰：${state.dawnRecoveries} / ${state.dawnTries}回</div>
+      `;
+    } else if (state.mode === 'BonusRelease') {
+      const pct = Math.min(100, (state.relDoneNet / Math.max(1, state.relTargetNet)) * 100);
+      const mult = state.isEX ? 2 : 1;
+      document.getElementById('monTitle').textContent = state.isEX
+        ? '🔥 上位AT『藤原妹紅EX』ボーナス一括放出（枚数2倍！）'
+        : '★ 擬似ボーナス シームレス一括放出（純増3.2枚/G）';
+      document.getElementById('monSub').textContent = '溜まった全ストックを一気に放出！REGまたはプレミアBIGがあれば次回継続確定！';
+      modeBox.innerHTML = `
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:800;">
+          <span>一括放出進捗（純増3.2枚/G）</span>
+          <span style="color:var(--moon-hi);">+${Math.round(state.relDoneNet)} / +${Math.round(state.relTargetNet)}枚（残${state.relRemG}G）</span>
+        </div>
+        <div class="bar-track" style="height:14px;"><div class="bar-fill bar-moon" style="width:${pct}%"></div></div>
+        <div class="stock-tray">
+          <div class="stock-pill"><div class="lbl">通常BIG (${100 * mult}枚払出)</div><div class="num val-moon">${state.relSnapBig}個</div></div>
+          <div class="stock-pill ${state.relSnapReg > 0 ? 'has-reg' : ''}"><div class="lbl">継続確定REG (${50 * mult}枚払出)</div><div class="num val-cyan">${state.relSnapReg}個</div></div>
+          <div class="stock-pill ${state.relSnapPrem > 0 ? 'has-prem' : ''}"><div class="lbl">プレミアBIG (${200 * mult}枚払出)</div><div class="num val-flame">${state.relSnapPrem}個</div></div>
+        </div>
+        <div class="at-metrics">
+          <div class="at-chip"><div class="lbl">継続見込み</div><div class="val ${(state.relSnapReg > 0 || state.relSnapPrem > 0 || state.relExtraCont || state.triggeredTenEX || state.exStock > 0) ? 'val-pos' : 'val-moon'}">${(state.relSnapReg > 0 || state.relSnapPrem > 0 || state.relExtraCont || state.triggeredTenEX) ? '継続確定!' : (state.exStock > 0 ? `妹紅復活(st${state.exStock})` : '抽選ジャッジ')}</div></div>
+          <div class="at-chip"><div class="lbl">妹紅EXストック</div><div class="val val-flame">${state.exStock}個</div></div>
+          <div class="at-chip"><div class="lbl">放出中書き換え</div><div class="val val-cyan">${state.relExtraCont ? '当選済!' : '極低抽選'}</div></div>
+          <div class="at-chip"><div class="lbl">有利区間差枚</div><div class="val">${Math.round(state.advDiff)}/+2400</div></div>
+        </div>
+      `;
+    } else {
+      // Infinite AT
+      const tot = totalStocks();
+      const mult = state.isEX ? 2 : 1;
+      document.getElementById('monTitle').textContent = state.isEX
+        ? `🔥 上位AT『EX 永夜抄 vs 藤原妹紅』SET ${state.setsPlayed}（ボナ2倍！）`
+        : `🌙 無限AT『永夜抄』SET ${state.setsPlayed}（純増0.75枚/G）`;
+      document.getElementById('monSub').textContent = `${state.bossTitle}｜残りG・HP完全非公開！10個ストックで上位・妹紅EX昇格！`;
+
+      const infoBar = state.peekInternal
+        ? `<div class="peek-banner">
+             <span>🔍[内部透過ON] 軸①耐久:${state.internalDur}G（${state.internalDefeated ? '⚠️内部撃破済！転落目待ち' : `残${state.internalDur - state.gInSet}G`}）</span>
+             <span>軸②:${FALL_TABLE_META[state.fallTable].name}</span>
+           </div>`
+        : `<div class="secret-banner">
+             <span>🌑 情報完全非公開モード（残G・HP・内部撃破・転落テーブル非表示）</span>
+             <span>タフな夜ほど大量ストックの大チャンス！</span>
+           </div>`;
+
+      modeBox.innerHTML = `
+        <div class="boss-header">
+          <div class="boss-name">${state.bossName}</div>
+          <span class="boss-tag ${state.isEX ? 'ex' : ''}">${state.isEX ? `🔥 不死鳥EX（継続ストック残 ${state.exStock}個）` : `経過 ${state.gInSet}G（上限非公開）`}</span>
+        </div>
+        ${infoBar}
+        <div style="display:flex;justify-content:space-between;font-size:0.76rem;font-weight:800;">
+          <span>ボーナス後乗せストック進捗（10個で妹紅EX＋継続st3！）</span>
+          <span style="color:var(--moon-hi);">${tot} / 10個</span>
+        </div>
+        <div class="bar-track" style="height:12px;"><div class="bar-fill ${state.isEX ? 'bar-flame' : 'bar-moon'}" style="width:${Math.min(100, tot * 10)}%"></div></div>
+        <div class="stock-tray">
+          <div class="stock-pill"><div class="lbl">通常BIG (${100 * mult}枚)</div><div class="num val-moon">${state.stockBig}個</div></div>
+          <div class="stock-pill ${state.stockReg > 0 ? 'has-reg' : ''}"><div class="lbl">継続確定REG (${50 * mult}枚)</div><div class="num val-cyan">${state.stockReg}個</div></div>
+          <div class="stock-pill ${state.stockPrem > 0 ? 'has-prem' : ''}"><div class="lbl">プレミアBIG (${200 * mult}枚)</div><div class="num val-flame">${state.stockPrem}個</div></div>
+        </div>
+        <div class="at-metrics">
+          <div class="at-chip"><div class="lbl">経過ゲーム</div><div class="val val-indigo">${state.gInSet}G</div></div>
+          <div class="at-chip"><div class="lbl">継続ランプ</div><div class="val ${(state.stockReg > 0 || state.stockPrem > 0 || state.triggeredTenEX) ? 'val-pos' : ''}">${(state.stockReg > 0 || state.stockPrem > 0 || state.triggeredTenEX) ? '継続確定!' : (state.exStock > 0 ? `妹紅st${state.exStock}` : '未確定')}</div></div>
+          <div class="at-chip"><div class="lbl">合計ストック</div><div class="val val-moon">${tot}個</div></div>
+          <div class="at-chip"><div class="lbl">ベース純増</div><div class="val">0.75枚/G</div></div>
+        </div>
+      `;
+    }
+
+    const logBox = document.getElementById('logBox');
+    logBox.innerHTML = state.logs.map(l => `<div class="log-item ${l.cls}">[${l.g}G] ${l.msg}</div>`).join('');
+    document.getElementById('lblLastDiff').textContent = `最高+${state.slumpMax} / 最低${state.slumpMin}`;
+
+    if (document.getElementById('graphModal').classList.contains('open')) drawSlumpGraph();
+  }
+
+  // =========================================================================
+  // 7. SLUMP GRAPH
+  // =========================================================================
+  function drawSlumpGraph() {
+    const canvas = document.getElementById('slumpCanvas');
+    const wrap = canvas.parentElement;
+    const dpr = window.devicePixelRatio || 1;
+    const W = Math.max(300, wrap.clientWidth);
+    const H = Math.max(220, wrap.clientHeight);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    ctx.fillStyle = '#060712';
+    ctx.fillRect(0, 0, W, H);
+
+    const pts = state.slumpPoints;
+    const maxG = Math.max(100, state.totalSpins);
+    const minD = Math.min(-500, state.slumpMin - 150);
+    const maxD = Math.max(500, state.slumpMax + 150);
+    const padL = 56, padR = 16, padT = 18, padB = 26;
+    const gW = W - padL - padR, gH = H - padT - padB;
+    const toX = g => padL + (g / maxG) * gW;
+    const toY = d => padT + (1 - (d - minD) / (maxD - minD)) * gH;
+
+    ctx.strokeStyle = 'rgba(148,163,184,0.14)';
+    ctx.lineWidth = 1;
+    ctx.font = '11px sans-serif';
+    ctx.fillStyle = '#94a3b8';
+    const step = (maxD - minD) > 4000 ? 1000 : ((maxD - minD) > 2000 ? 500 : 250);
+    for (let v = Math.ceil(minD / step) * step; v <= maxD; v += step) {
+      const y = toY(v);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.fillText(`${v > 0 ? '+' : ''}${v}`, 6, y + 4);
+    }
+
+    const y0 = toY(0);
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(W - padR, y0); ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (pts.length > 1) {
+      const curD = pts[pts.length - 1].d;
+      ctx.strokeStyle = curD >= 0 ? '#fbbf24' : '#818cf8';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(toX(pts[0].g), toY(pts[0].d));
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(toX(pts[i].g), toY(pts[i].d));
+      ctx.stroke();
+    }
+
+    const diff = Math.round(state.totalOut - state.totalIn);
+    const rtp = state.totalIn > 0 ? (state.totalOut / state.totalIn * 100).toFixed(2) : '---';
+    document.getElementById('graphSummary').innerHTML = `
+      <span>設定<b>${state.setting}</b></span>
+      <span>総回転：<b>${state.totalSpins.toLocaleString()}G</b></span>
+      <span>差枚：<b>${diff >= 0 ? '+' : ''}${diff.toLocaleString()}枚 (${rtp}%)</b></span>
+      <span>AT<b>${state.atHits}</b> / EX妹紅<b>${state.exEntries}</b>(10個<b>${state.tenStockHits}</b>) / 貫通<b>${state.cuts2400}</b> / 夜明け復帰<b>${state.dawnRecoveries}</b></span>
+    `;
+  }
+
+  function toggleGraph() {
+    const m = document.getElementById('graphModal');
+    m.classList.toggle('open');
+    if (m.classList.contains('open')) drawSlumpGraph();
+  }
+
+  // =========================================================================
+  // 8. EVENT BINDINGS
+  // =========================================================================
+  document.querySelectorAll('.set-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.setting = Number(btn.dataset.set);
+      document.querySelectorAll('.set-btn').forEach(b => b.classList.toggle('active', b === btn));
+      addLog(`⚙️ 設定を【設定${state.setting}】に変更しました`, 'log-rare');
+      render();
+    });
+  });
+
+  document.getElementById('btnPeek').addEventListener('click', () => {
+    state.peekInternal = !state.peekInternal;
+    const btn = document.getElementById('btnPeek');
+    btn.textContent = state.peekInternal ? '🔍 内部透過: ON' : '🔍 内部透過: OFF';
+    btn.classList.toggle('peek-active', state.peekInternal);
+    render();
+  });
+
+  document.getElementById('btnMorningReset').addEventListener('click', () => fullReset(true));
+  document.getElementById('btnAuto').addEventListener('click', () => { if (window.__REEL21__) window.__REEL21__.forceFinish(); toggleAuto(); });
+  document.getElementById('btnFast').addEventListener('click', () => {
+    fastMode = !fastMode;
+    document.getElementById('btnFast').classList.toggle('active', fastMode);
+    if (autoTimer) { stopAuto(); toggleAuto(); }
+  });
+  document.getElementById('btnGraph').addEventListener('click', toggleGraph);
+  document.getElementById('btnCloseGraph').addEventListener('click', toggleGraph);
+  document.getElementById('graphModal').addEventListener('click', e => { if (e.target.id === 'graphModal') toggleGraph(); });
+
+  function isEiyashouExLed() {
+    return !!(state.isEX || state.stage === 7 || state.mode === 'RewindReg');
+  }
+  function syncEiyashouReelImmediate() {
+    if (!window.__REEL21__) return;
+    window.__REEL21__.snapImmediate(state.lastFlag || 'Miss', isEiyashouExLed());
+  }
+  function handleEiyashouUserSpin(ev) {
+    if (ev && ev.currentTarget && ev.currentTarget.blur) ev.currentTarget.blur();
+    const r21 = window.__REEL21__;
+    if (!r21) { stepOneGame(false); render(); return; }
+    if (r21.isSpinning()) { r21.stopNext(); return; }
+    if (!r21.isInteractive() || autoTimer) {
+      stepOneGame(false);
+      render();
+      syncEiyashouReelImmediate();
+      return;
+    }
+    const prevRewind = state.rewindHits;
+    stepOneGame(false);
+    const didRewind = state.rewindHits > prevRewind;
+    const f = state.lastFlag || 'Miss';
+    const isBellNav = (f === 'Bell11');
+    const navLabels = isBellNav ? ['① 左', '② 中', '③ 右'] : ['LEFT [Z]', 'CENTER [X]', 'RIGHT [C]'];
+    const navActive = isBellNav ? [true, true, true] : [false, false, false];
+    r21.startSpin({
+      targetFlag: f,
+      exLed: isEiyashouExLed(),
+      navLabels,
+      navActive,
+      onAllStopped: () => {
+        render();
+        r21.setExLed(isEiyashouExLed());
+        if (didRewind) r21.triggerRewindAnim();
+      }
+    });
+  }
+  document.getElementById('btnLever').addEventListener('click', handleEiyashouUserSpin);
+  document.getElementById('btnQuickRelease').addEventListener('click', quickRelease);
+
+  document.getElementById('btnBatch100').addEventListener('click', () => { if (window.__REEL21__) window.__REEL21__.forceFinish(); runBatch(100); syncEiyashouReelImmediate(); });
+  document.getElementById('btnBatch1000').addEventListener('click', () => { if (window.__REEL21__) window.__REEL21__.forceFinish(); runBatch(1000); syncEiyashouReelImmediate(); });
+  document.getElementById('btnBatch10000').addEventListener('click', () => { if (window.__REEL21__) window.__REEL21__.forceFinish(); runBatch(10000); syncEiyashouReelImmediate(); });
+
+  // Debug Buttons
+  document.getElementById('dbgAt').addEventListener('click', () => { stopAuto(); enterAT(false, 'デバッグ即AT'); render(); });
+  document.getElementById('dbgLowFall').addEventListener('click', () => {
+    stopAuto();
+    if (state.mode !== 'InfiniteAT') enterAT(false, 'デバッグ低転落');
+    state.fallTable = 'low';
+    state.internalDur = 120;
+    addLog('✨【デバッグ】耐久120G × 低転落プレミアム（強レア＆異変のみ転落）を強制セット！', 'log-bonus');
+    render();
+  });
+  document.getElementById('dbgTenStock').addEventListener('click', () => {
+    stopAuto();
+    if (state.mode !== 'InfiniteAT') enterAT(false, 'デバッグ10個');
+    while (totalStocks() < 10) addBonusStock('big', true);
+    addLog('🔥【デバッグ】ストック10個到達 → 上位AT『藤原妹紅EX』(継続ストック3個)発動！', 'log-ex');
+    render();
+  });
+  document.getElementById('dbgMokou').addEventListener('click', () => {
+    stopAuto();
+    state.advDiff = 2400;
+    triggerTsuranuki2400(false);
+    render();
+  });
+  document.getElementById('dbgStockBig').addEventListener('click', () => {
+    stopAuto();
+    if (state.mode !== 'InfiniteAT') enterAT(false, 'デバッグAT');
+    addBonusStock('big', false);
+    render();
+  });
+  document.getElementById('dbgStockReg').addEventListener('click', () => {
+    stopAuto();
+    if (state.mode !== 'InfiniteAT') enterAT(false, 'デバッグAT');
+    addBonusStock('reg', false);
+    render();
+  });
+  document.getElementById('dbgDawn').addEventListener('click', () => {
+    stopAuto();
+    enterDawn3G('デバッグ夜明けテスト', false);
+    render();
+  });
+  document.getElementById('dbgFreeze').addEventListener('click', () => {
+    stopAuto();
+    triggerLongFreeze(false);
+    render();
+  });
+  document.getElementById('dbgReset').addEventListener('click', () => fullReset(false));
+
+  window.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.code === 'Space') { e.preventDefault(); handleEiyashouUserSpin(); }
+    else if (e.key === 'a' || e.key === 'A') toggleAuto();
+    else if (e.key === 'f' || e.key === 'F') document.getElementById('btnFast').click();
+    else if (e.key === 'g' || e.key === 'G') toggleGraph();
+    else if (e.key === 'Escape') document.getElementById('graphModal').classList.remove('open');
+    else if (e.key === 'c' || e.key === 'C') { if (window.__REEL21__ && window.__REEL21__.isSpinning()) return; quickRelease(); syncEiyashouReelImmediate(); }
+    else if (e.key >= '1' && e.key <= '6') {
+      const b = document.querySelector(`.set-btn[data-set="${e.key}"]`);
+      if (b) b.click();
+    }
+  });
+
+  window.__EIYASHOU__ = { state, stepOneGame, fullReset, runBatch, enterAT, addBonusStock, triggerTsuranuki2400, enterDawn3G, triggerLongFreeze, finishBonusRelease, triggerRewindHeaven };
+
+  state.targetLv = pickTargetLevel(0);
+  render();
+})();
+</script>
+<script>
+
+// =========================================================================
+// SERIES COMMON 21-KOMA ROTATING REEL & 4-KOMA SLIP CONTROLLER (ALPHA 1.0)
+// =========================================================================
+(function initReel21Core() {
+  const THEME = {"w7Sub":"輝夜","barSub":"永琳","exMain":"炎７","exSub":"妹紅EX","exColor":"#fb923c","exBg":"#7c2d12","exGlow":"rgba(249,115,22,0.75)","exPillBg":"rgba(249,115,22,0.34)","exLedLabel":"🔥 白7透過LED：炎7(藤原妹紅)業火発光!!","spMain":"🌕","spSub":"紅満月","spBg":"#451a03","spColor":"#fbbf24"};
+  const N = 21;
+  // 確定・シリーズ共通21コマ配列（全9,261通り全数検証済）
+  // ・ベル×5 / リプレイ×5（最大間隔5コマ → 最大4コマスベリで全5ライン100%引き込み）
+  // ・チェリー×4（#2赤7下 / #8白7下 / #12・#13BAR上 / #18 → ハズレ時100%蹴り＆チェリー成立時100%角停止！）
+  const STRIPS = [
+    ['R7','CH','RP','BL','WM','RP','W7','CH','BL','RP','WM','CH','BR','BL','RP','WM','BL','CH','RP','SP','BL'],
+    ['R7','CH','RP','BL','WM','RP','BL','CH','W7','RP','WM','BL','CH','BR','RP','BL','WM','CH','RP','SP','BL'],
+    ['R7','CH','BL','RP','WM','BL','W7','CH','RP','BL','WM','CH','BR','RP','BL','WM','RP','CH','BL','SP','RP'],
+  ];
+
+  // 図柄パレット（白7はLEDすり替えでEXボスへ変貌！）
+  function getSymStyle(sym, exLedOn) {
+    if (sym === 'R7') return { bg: '#7f1d1d', border: '#f87171', fg: '#fef2f2', main: '赤７', sub: '霊夢', accent: '#ef4444' };
+    if (sym === 'W7') {
+      if (exLedOn) {
+        return { bg: THEME.exBg, border: THEME.exColor, fg: '#ffffff', main: THEME.exMain, sub: THEME.exSub, accent: THEME.exColor, glow: true };
+      }
+      return { bg: '#e2e8f0', border: '#ffffff', fg: '#0f172a', main: '白７', sub: THEME.w7Sub, accent: '#f8fafc' };
+    }
+    if (sym === 'BR') return { bg: '#18181b', border: '#fbbf24', fg: '#fde68a', main: 'BAR', sub: THEME.barSub, accent: '#f59e0b' };
+    if (sym === 'SP') return { bg: THEME.spBg, border: THEME.spColor, fg: '#ffffff', main: THEME.spMain, sub: THEME.spSub, accent: THEME.spColor };
+    if (sym === 'BL') return { bg: '#422006', border: '#facc15', fg: '#fef08a', main: '🔔', sub: 'BELL', accent: '#eab308' };
+    if (sym === 'RP') return { bg: '#0c4a6e', border: '#38bdf8', fg: '#e0f2fe', main: '☯', sub: 'REP', accent: '#0ea5e9' };
+    if (sym === 'WM') return { bg: '#14532d', border: '#4ade80', fg: '#dcfce7', main: '🍉', sub: 'スイカ', accent: '#22c55e' };
+    if (sym === 'CH') return { bg: '#4c0519', border: '#fb7185', fg: '#ffe4e6', main: '🍒', sub: 'チェリー', accent: '#f43f5e' };
+    return { bg: '#1e293b', border: '#475569', fg: '#cbd5e1', main: sym, sub: '', accent: '#64748b' };
+  }
+
+  const canvas = document.getElementById('reel21Canvas');
+  const ctx = canvas ? canvas.getContext('2d') : null;
+  const shell = document.getElementById('reel21Shell');
+  const ledPill = document.getElementById('r21LedPill');
+  const slipInfo = document.getElementById('r21SlipInfo');
+  const modeBtn = document.getElementById('r21ModeBtn');
+  const danmakuBanner = document.getElementById('r21DanmakuBanner');
+
+  if (shell) {
+    shell.style.setProperty('--r21-ex-color', THEME.exColor);
+    shell.style.setProperty('--r21-ex-glow', THEME.exGlow);
+    shell.style.setProperty('--r21-ex-bg', THEME.exPillBg);
+  }
+
+  const mod = (n) => ((n % N) + N) % N;
+  const symAt = (r, idx) => STRIPS[r][mod(idx)];
+
+  // リール状態：pos は中段に来ている浮動コマ位置（0..21）、回転は上→下（posが減少）
+  const R = {
+    interactive: true, // true=60fps回転＆目押し / false=即時
+    phase: 'idle',     // 'idle' | 'spinning' | 'rewinding'
+    pos: [0, 0, 0],    // 中段コマ位置 (float)
+    stopped: [true, true, true],
+    slips: [0, 0, 0],
+    stopOrder: [],
+    exLed: false,
+    winLine: -1,       // 0=上, 1=中, 2=下, 3=右下, 4=右上, -1=なし
+    flashTimer: 0,
+    rewindTimer: 0,
+    targetFlag: 'Miss',
+    pendingCommit: null,
+    danmakuCutin: null, // 妖々夢手動目押し用 { pattern, resolved, ok, viaRight }
+    navLabels: ['LEFT [Z]', 'CENTER [X]', 'RIGHT [C]'],
+    navActive: [false, false, false],
+    lastTime: 0,
+  };
+
+  const LINES_5 = [[-1, -1, -1], [0, 0, 0], [1, 1, 1], [-1, 0, 1], [1, 0, -1]];
+  const HIGH_SYMS = { R7: true, W7: true, BR: true, SP: true };
+
+  function eval5Lines(c0, c1, c2) {
+    let anyMatch = false, any3High = false;
+    for (let i = 0; i < LINES_5.length; i++) {
+      const o = LINES_5[i];
+      const a = symAt(0, c0 + o[0]), b = symAt(1, c1 + o[1]), c = symAt(2, c2 + o[2]);
+      if (a === b && b === c) anyMatch = true;
+      if (HIGH_SYMS[a] && HIGH_SYMS[b] && HIGH_SYMS[c]) any3High = true;
+    }
+    return { anyMatch, any3High };
+  }
+
+  // 最大4コマスベリ制御（5有効ライン全対応＋ハズレ時チェリー＆小役＆異変目完全蹴り）
+  function solveStopIndex(reelIdx, pressedIdx, flag, stoppedCenters) {
+    const candidates = [];
+    for (let slip = 0; slip <= 4; slip++) {
+      const c = mod(pressedIdx - slip);
+      const top = symAt(reelIdx, c - 1), mid = symAt(reelIdx, c), bot = symAt(reelIdx, c + 1);
+      const hasCH = (top === 'CH' || mid === 'CH' || bot === 'CH');
+      const hasSP = (top === 'SP' || mid === 'SP' || bot === 'SP');
+      const highCount = (HIGH_SYMS[top] ? 1 : 0) + (HIGH_SYMS[mid] ? 1 : 0) + (HIGH_SYMS[bot] ? 1 : 0);
+      candidates.push({ c, slip, top, mid, bot, hasCH, hasSP, highCount });
+    }
+
+    const pickBest = (scorer) => {
+      let best = candidates[0], bestScore = -1e12;
+      for (const cand of candidates) {
+        const sc = scorer(cand);
+        if (sc > bestScore) { bestScore = sc; best = cand; }
+      }
+      return best;
+    };
+
+    // 妖々夢・手動『弾幕をよけろ！』左第1停止時はガチビタ（スベリ0コマで止めて実力を問う！）
+    if (R.danmakuCutin && reelIdx === 0 && R.stopOrder.length === 0) {
+      return candidates[0];
+    }
+
+    // 5ライン引き込み共通スコアラー（ベル・リプ・スイカ・7揃い・BAR揃い）
+    const scoreLineMatch = (targetSym, avoidCH) => pickBest(k => {
+      let sc = 0;
+      if (avoidCH && k.hasCH) sc -= 800;
+      const sc0 = reelIdx === 0 ? k.c : stoppedCenters[0];
+      const sc1 = reelIdx === 1 ? k.c : stoppedCenters[1];
+      const sc2 = reelIdx === 2 ? k.c : stoppedCenters[2];
+      let bestLineScore = 0;
+      for (let i = 0; i < LINES_5.length; i++) {
+        const o = LINES_5[i];
+        const s0 = sc0 !== null ? symAt(0, sc0 + o[0]) : null;
+        const s1 = sc1 !== null ? symAt(1, sc1 + o[1]) : null;
+        const s2 = sc2 !== null ? symAt(2, sc2 + o[2]) : null;
+        const syms = [s0, s1, s2];
+        if (syms[reelIdx] !== targetSym) continue;
+        if ((s0 !== null && s0 !== targetSym) || (s1 !== null && s1 !== targetSym) || (s2 !== null && s2 !== targetSym)) continue;
+        const filled = (s0 === targetSym ? 1 : 0) + (s1 === targetSym ? 1 : 0) + (s2 === targetSym ? 1 : 0);
+        const ls = filled * 1000 + (i === 1 ? 5 : 0);
+        if (ls > bestLineScore) bestLineScore = ls;
+      }
+      sc += bestLineScore;
+      if (bestLineScore === 0 && (k.top === targetSym || k.mid === targetSym || k.bot === targetSym)) sc += 30;
+      return sc - k.slip * 0.5;
+    });
+
+    // ボーナス／7揃い系
+    if (flag === 'BIG' || flag === 'StockBIG' || flag === 'StockPREM' || flag === 'Red7') return scoreLineMatch('R7', false);
+    if (flag === 'White7' || flag === 'Yellow7' || flag === 'Phoenix' || flag === 'DawnOK' || flag === 'Rewind40G') return scoreLineMatch('W7', false);
+    if (flag === 'REG' || flag === 'StockREG') return scoreLineMatch('BR', false);
+
+    // 強異変目 / 弱異変目（赤7/白7/BAR/SPがド派手に絡む強出目）
+    if (flag === 'StrongAnomaly') {
+      return pickBest(k => (HIGH_SYMS[k.mid] ? 220 : (k.highCount > 0 ? 100 : 0)) + (k.mid === 'SP' ? 50 : 0) - (k.hasCH ? 150 : 0) - k.slip * 0.5);
+    }
+    if (flag === 'WeakAnomaly') {
+      return pickBest(k => (k.highCount > 0 ? 130 : 0) + (k.hasSP ? 70 : 0) - (k.hasCH ? 150 : 0) - k.slip * 0.5);
+    }
+
+    // ベル / リプレイ / スイカ（5ライン100%引き込み＆チェリー蹴り）
+    if (flag === 'Bell3' || flag === 'Bell11' || flag === 'Bell15') return scoreLineMatch('BL', true);
+    if (flag === 'Replay') return scoreLineMatch('RP', true);
+    if (flag === 'Suika') return scoreLineMatch('WM', true);
+
+    // 2段階3択チェリー & 共通強チェリー（左は100%角チェリー停止！）
+    if (flag === 'WeakCherry' || flag === 'MidCherry' || flag === 'ThreeStrongCherry' || flag === 'ThreeChoiceStrongCherry' || flag === 'CommonStrongCherry') {
+      if (reelIdx === 0) {
+        return pickBest(k => ((k.top === 'CH' || k.bot === 'CH') ? 220 : (k.mid === 'CH' ? 120 : -500)) - k.slip * 0.5);
+      }
+      if (flag === 'WeakCherry') {
+        return pickBest(k => (!k.hasCH ? 200 : -500) - k.highCount * 20 - k.slip * 0.5);
+      }
+      if (flag === 'MidCherry') {
+        if (reelIdx === 1) return pickBest(k => (k.mid === 'CH' ? 220 : (k.hasCH ? 160 : -500)) - k.slip * 0.5);
+        return pickBest(k => (!k.hasCH ? 200 : -500) - k.highCount * 20 - k.slip * 0.5);
+      }
+      if (flag === 'ThreeStrongCherry' || flag === 'ThreeChoiceStrongCherry') {
+        return pickBest(k => (k.mid === 'CH' ? 220 : (k.hasCH ? 180 : -500)) - k.slip * 0.5);
+      }
+      if (flag === 'CommonStrongCherry') {
+        if (reelIdx === 2) return pickBest(k => (k.highCount > 0 ? 220 : 0) + (!k.hasCH ? 40 : -50) - k.slip * 0.5);
+        return pickBest(k => (!k.hasCH ? 150 : -100) - k.slip * 0.5);
+      }
+    }
+
+    // チャンス目（チェリー蹴り＋小役揃い蹴り＋特殊図柄/スイカ系チャンス停止形）
+    if (flag === 'ChanceMe') {
+      return pickBest(k => {
+        let sc = (!k.hasCH ? 200 : -500) + (k.hasSP ? 90 : 0) + (k.mid === 'WM' ? 35 : 0);
+        const sc0 = reelIdx === 0 ? k.c : stoppedCenters[0];
+        const sc1 = reelIdx === 1 ? k.c : stoppedCenters[1];
+        const sc2 = reelIdx === 2 ? k.c : stoppedCenters[2];
+        if (sc0 !== null && sc1 !== null && sc2 !== null && eval5Lines(sc0, sc1, sc2).anyMatch) sc -= 5000;
+        return sc - k.slip * 0.5;
+      });
+    }
+
+    // ハズレ・1枚役：
+    // ① 左枠内チェリー 100% 絶対蹴り！ ② 全5有効ラインの小役揃い・7/BAR/SP一直線を 100% 絶対蹴り！
+    // ③ 第2停止時に1手先読みを行い、第3停止がどの位置で押されても完璧なハズレ目を保証！
+    return pickBest(k => {
+      let sc = 0;
+      if (k.hasCH) sc -= (reelIdx === 0 ? 500000 : 30000);
+      if (k.hasSP) sc -= 120;
+      sc -= k.highCount * 30;
+      const sc0 = reelIdx === 0 ? k.c : stoppedCenters[0];
+      const sc1 = reelIdx === 1 ? k.c : stoppedCenters[1];
+      const sc2 = reelIdx === 2 ? k.c : stoppedCenters[2];
+      if (sc0 !== null && sc1 !== null && sc2 !== null) {
+        const ev = eval5Lines(sc0, sc1, sc2);
+        if (ev.anyMatch) sc -= 200000;
+        if (ev.any3High) sc -= 50000;
+      } else {
+        const stoppedCount = (sc0 !== null ? 1 : 0) + (sc1 !== null ? 1 : 0) + (sc2 !== null ? 1 : 0);
+        const remReel = sc0 === null ? 0 : (sc1 === null ? 1 : (sc2 === null ? 2 : -1));
+        if (stoppedCount === 2 && remReel >= 0) {
+          let hardFails = 0, chFails = 0;
+          for (let p = 0; p < N; p++) {
+            let canCleanNoCh = false, canCleanAny = false;
+            for (let s = 0; s <= 4; s++) {
+              const rc = mod(p - s);
+              const ev = eval5Lines(remReel === 0 ? rc : sc0, remReel === 1 ? rc : sc1, remReel === 2 ? rc : sc2);
+              if (!ev.anyMatch && !ev.any3High) {
+                const rHasCh = (symAt(remReel, rc - 1) === 'CH' || symAt(remReel, rc) === 'CH' || symAt(remReel, rc + 1) === 'CH');
+                if (!(remReel === 0 && rHasCh)) canCleanAny = true;
+                if (!rHasCh) canCleanNoCh = true;
+              }
+            }
+            if (!canCleanAny) hardFails++;
+            if (!canCleanNoCh) chFails++;
+          }
+          sc -= hardFails * 80000 + chFails * 2000;
+        }
+      }
+      return sc - k.slip * 0.5;
+    });
+  }
+
+  function detectWinLine(flag) {
+    if (flag === 'Miss' || flag === 'OneMedal' || flag === 'BellMiss1Medal') return -1;
+    const c0 = Math.round(R.pos[0]), c1 = Math.round(R.pos[1]), c2 = Math.round(R.pos[2]);
+    if (flag.includes('Cherry')) {
+      if (symAt(0, c0 - 1) === 'CH') return 0;
+      if (symAt(0, c0 + 1) === 'CH') return 2;
+      return 1;
+    }
+    for (let i = 0; i < LINES_5.length; i++) {
+      const o = LINES_5[i];
+      const a = symAt(0, c0 + o[0]), b = symAt(1, c1 + o[1]), c = symAt(2, c2 + o[2]);
+      if (a === b && b === c) return i;
+    }
+    if (flag.includes('Anomaly') || flag === 'ChanceMe' || flag === 'Rewind40G') return 1;
+    return -1;
+  }
+
+  function draw() {
+    if (!ctx || !canvas) return;
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const reelW = W / 3;
+    const cellH = H / 3; // 64px per koma
+
+    // リール背景
+    ctx.fillStyle = '#070912';
+    ctx.fillRect(0, 0, W, H);
+
+    for (let r = 0; r < 3; r++) {
+      const rx = r * reelW;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(rx + 4, 2, reelW - 8, H - 4);
+      ctx.clip();
+
+      // リール帯ベース（薄いクリーム／暗帯）
+      ctx.fillStyle = R.exLed ? '#14111f' : '#111524';
+      ctx.fillRect(rx + 4, 2, reelW - 8, H - 4);
+
+      const basePos = R.pos[r];
+      const centerInt = Math.floor(basePos);
+      const frac = basePos - centerInt; // 0..1
+
+      for (let off = -2; off <= 2; off++) {
+        const idx = mod(centerInt + off);
+        const sym = STRIPS[r][idx];
+        const st = getSymStyle(sym, R.exLed);
+        // off=0 のとき中段(y = cellH)、frac が増えるほど上へずれるので y = (off + 1 - frac) * cellH
+        const cy = (off + 1 - frac) * cellH;
+        const padX = 12, padY = 5;
+        const bx = rx + padX, by = cy + padY, bw = reelW - padX * 2, bh = cellH - padY * 2;
+
+        // 回転ブラー風の半透明演出
+        const spinning = !R.stopped[r];
+        ctx.globalAlpha = spinning ? 0.86 : 1.0;
+
+        // カード描画
+        ctx.fillStyle = st.bg;
+        ctx.strokeStyle = st.border;
+        ctx.lineWidth = st.glow ? 3 : 1.8;
+        if (st.glow) {
+          ctx.shadowColor = st.accent;
+          ctx.shadowBlur = 14;
+        } else {
+          ctx.shadowBlur = 0;
+        }
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 7);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // コマ番号（小さく右上）
+        ctx.fillStyle = st.fg;
+        ctx.globalAlpha = spinning ? 0.35 : 0.55;
+        ctx.font = 'bold 9px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(String(idx + 1), bx + bw - 5, by + 11);
+
+        // 図柄メイン＆サブ文字
+        ctx.globalAlpha = spinning ? 0.9 : 1.0;
+        ctx.fillStyle = st.fg;
+        ctx.textAlign = 'center';
+        ctx.font = (sym === 'R7' || sym === 'W7' || sym === 'BR') ? '900 22px sans-serif' : '900 20px sans-serif';
+        ctx.fillText(st.main, rx + reelW / 2, by + bh * 0.56);
+        if (st.sub) {
+          ctx.font = '800 10px sans-serif';
+          ctx.fillText(st.sub, rx + reelW / 2, by + bh - 6);
+        }
+      }
+
+      // 妖々夢：手動『弾幕をよけろ！』左リール弾幕オーバーレイ
+      if (R.danmakuCutin && r === 0 && !R.danmakuCutin.resolved) {
+        const frames = R.danmakuCutin.pattern.frames;
+        const dangerRows = frames === 1 ? [0, 2] : (frames === 2 ? [2] : []);
+        for (const row of dangerRows) {
+          ctx.fillStyle = 'rgba(225, 29, 72, 0.34)';
+          ctx.fillRect(rx + 4, row * cellH, reelW - 8, cellH);
+          ctx.fillStyle = '#fecdd3';
+          ctx.font = '900 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🔴 弾幕 NG 🔴', rx + reelW / 2, row * cellH + cellH / 2 + 4);
+        }
+        const okRows = frames === 1 ? [1] : (frames === 2 ? [0, 1] : [0, 1, 2]);
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2.5;
+        for (const row of okRows) {
+          ctx.strokeRect(rx + 7, row * cellH + 3, reelW - 14, cellH - 6);
+        }
+      }
+
+      ctx.restore();
+
+      // リール区切り線
+      if (r < 2) {
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(rx + reelW - 1, 0, 2, H);
+      }
+    }
+
+    // 有効ラインガイド（薄く中段）
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, H / 2);
+    ctx.lineTo(W, H / 2);
+    ctx.stroke();
+
+    // 入賞ラインフラッシュ
+    if (R.winLine >= 0 && R.flashTimer > 0) {
+      const yTop = cellH * 0.5, yMid = cellH * 1.5, yBot = cellH * 2.5;
+      const pts = [
+        [[12, yTop], [W - 12, yTop]],
+        [[12, yMid], [W - 12, yMid]],
+        [[12, yBot], [W - 12, yBot]],
+        [[12, yTop], [W - 12, yBot]],
+        [[12, yBot], [W - 12, yTop]],
+      ][R.winLine];
+      ctx.save();
+      ctx.strokeStyle = R.exLed ? THEME.exColor : '#fde047';
+      ctx.lineWidth = 4;
+      ctx.shadowColor = R.exLed ? THEME.exColor : '#f59e0b';
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      ctx.lineTo(pts[1][0], pts[1][1]);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 上下シャドウ（円筒リール立体感）
+    const gradT = ctx.createLinearGradient(0, 0, 0, 24);
+    gradT.addColorStop(0, 'rgba(0,0,0,0.75)'); gradT.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gradT; ctx.fillRect(0, 0, W, 24);
+    const gradB = ctx.createLinearGradient(0, H - 24, 0, H);
+    gradB.addColorStop(0, 'rgba(0,0,0,0)'); gradB.addColorStop(1, 'rgba(0,0,0,0.75)');
+    ctx.fillStyle = gradB; ctx.fillRect(0, H - 24, W, 24);
+  }
+
+  function updateUI() {
+    if (shell) shell.classList.toggle('led-ex-active', R.exLed);
+    if (ledPill) {
+      ledPill.className = 'reel21-led-pill' + (R.exLed ? ' ex-on' : '');
+      ledPill.textContent = R.exLed ? THEME.exLedLabel : ('白7：' + THEME.w7Sub);
+    }
+    if (modeBtn) {
+      modeBtn.textContent = R.interactive ? '回転目押し: ON' : '回転目押し: 即時';
+      modeBtn.classList.toggle('instant', !R.interactive);
+    }
+    for (let i = 0; i < 3; i++) {
+      const btn = document.getElementById('r21Stop' + i);
+      const sub = document.getElementById('r21StopSub' + i);
+      const nav = document.getElementById('r21Nav' + i);
+      if (btn) {
+        btn.classList.toggle('spinning', R.phase === 'spinning' && !R.stopped[i]);
+        btn.classList.toggle('stopped', R.phase === 'spinning' && R.stopped[i]);
+      }
+      if (sub) {
+        if (R.phase === 'rewinding') sub.textContent = '⏪逆回転!!';
+        else if (R.phase === 'spinning' && !R.stopped[i]) sub.textContent = '回転中!';
+        else if (R.stopped[i]) sub.textContent = '滑' + R.slips[i] + 'コマ';
+        else sub.textContent = '待機';
+      }
+      if (nav) {
+        nav.textContent = R.navLabels[i];
+        nav.className = 'reel21-nav-cell' + (R.navActive[i] ? (R.danmakuCutin ? ' nav-danmaku' : ' nav-on') : '');
+      }
+    }
+    if (danmakuBanner) {
+      if (R.danmakuCutin && !R.danmakuCutin.resolved) {
+        const p = R.danmakuCutin.pattern;
+        const rPct = p.frames === 1 ? 50 : (p.frames === 2 ? 75 : 90);
+        danmakuBanner.textContent = '⚔️『弾幕をよけろ！』' + p.name + '｜[Z]左から白7目押し(100%) or [C]右から救済逃げ(' + rPct + '%)！';
+        danmakuBanner.classList.add('show');
+      } else {
+        danmakuBanner.classList.remove('show');
+      }
+    }
+  }
+
+  function loop(ts) {
+    if (!R.lastTime) R.lastTime = ts;
+    const dt = Math.min(0.05, (ts - R.lastTime) / 1000);
+    R.lastTime = ts;
+
+    let needDraw = false;
+    if (R.phase === 'rewinding') {
+      // 永夜抄 40G巻き戻し：超高速逆回転！
+      for (let i = 0; i < 3; i++) R.pos[i] = mod(R.pos[i] + 55 * dt);
+      R.rewindTimer -= dt;
+      needDraw = true;
+      if (R.rewindTimer <= 0) {
+        R.phase = 'idle';
+        for (let i = 0; i < 3; i++) { R.pos[i] = Math.round(R.pos[i]) % N; R.stopped[i] = true; }
+        R.winLine = 1; R.flashTimer = 0.9;
+        updateUI();
+      }
+    } else if (R.phase === 'spinning') {
+      const speed = 26.5; // 実機準拠 約76rpm (21コマ/0.79秒)
+      for (let i = 0; i < 3; i++) {
+        if (!R.stopped[i]) {
+          R.pos[i] = mod(R.pos[i] - speed * dt);
+          needDraw = true;
+        }
+      }
+    }
+    if (R.flashTimer > 0) {
+      R.flashTimer = Math.max(0, R.flashTimer - dt);
+      needDraw = true;
+    }
+    if (needDraw) draw();
+    if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(loop);
+  }
+
+  // 公開API：各機種エンジンから接続
+  const api = {
+    isInteractive: () => R.interactive,
+    isSpinning: () => R.phase === 'spinning',
+    setExLed: (on) => { R.exLed = !!on; updateUI(); draw(); },
+    setNav: (labels, actives) => {
+      R.navLabels = labels || ['LEFT [Z]', 'CENTER [X]', 'RIGHT [C]'];
+      R.navActive = actives || [false, false, false];
+      updateUI();
+    },
+    triggerRewindAnim: () => {
+      if (!R.interactive) return;
+      R.phase = 'rewinding';
+      R.rewindTimer = 0.75;
+      R.stopped = [false, false, false];
+      if (slipInfo) slipInfo.textContent = '⏪ 40G巻き戻し高速逆回転中!!';
+      updateUI();
+    },
+    // 即時反映（オート／高速／バッチ／即時モード用）
+    snapImmediate: (flag, exLedOn) => {
+      R.exLed = !!exLedOn;
+      R.phase = 'idle';
+      R.danmakuCutin = null;
+      R.targetFlag = flag || 'Miss';
+      const sc = [null, null, null];
+      for (let i = 0; i < 3; i++) {
+        const randStart = Math.floor(Math.random() * N);
+        const solved = solveStopIndex(i, randStart, R.targetFlag, sc);
+        R.pos[i] = solved.c;
+        R.slips[i] = solved.slip;
+        R.stopped[i] = true;
+        sc[i] = solved.c;
+      }
+      R.winLine = detectWinLine(R.targetFlag);
+      R.flashTimer = R.winLine >= 0 ? 0.5 : 0;
+      if (slipInfo) slipInfo.textContent = '停止：' + R.targetFlag + ' (滑 ' + R.slips.join('/') + ')';
+      updateUI();
+      draw();
+    },
+    // 手動60fps回転開始（停止完了時に onAllStopped(meta) コールバックを呼ぶ）
+    startSpin: ({ targetFlag, exLed, navLabels, navActive, danmakuPattern, onAllStopped }) => {
+      R.targetFlag = targetFlag || 'Miss';
+      R.exLed = !!exLed;
+      R.phase = 'spinning';
+      R.stopped = [false, false, false];
+      R.slips = [0, 0, 0];
+      R.stopOrder = [];
+      R.winLine = -1;
+      R.flashTimer = 0;
+      R.pendingCommit = onAllStopped || null;
+      R.danmakuCutin = danmakuPattern ? { pattern: danmakuPattern, resolved: false, ok: false, viaRight: false } : null;
+      R.navLabels = navLabels || (danmakuPattern ? ['⚔️左ビタ100% [Z]', 'CENTER [X]', '🛡右逃げ救済 [C]'] : ['LEFT [Z]', 'CENTER [X]', 'RIGHT [C]']);
+      R.navActive = navActive || (danmakuPattern ? [true, false, true] : [false, false, false]);
+      if (slipInfo) slipInfo.textContent = '回転中… [Z/X/C] または [Space] で停止！';
+      updateUI();
+      draw();
+    },
+    stopReel: (reelIdx) => {
+      if (R.phase !== 'spinning' || R.stopped[reelIdx]) return false;
+      const pressedIdx = mod(Math.round(R.pos[reelIdx]));
+      const sc = [R.stopped[0] ? Math.round(R.pos[0]) : null, R.stopped[1] ? Math.round(R.pos[1]) : null, R.stopped[2] ? Math.round(R.pos[2]) : null];
+
+      // 妖々夢『弾幕をよけろ！』リアル手動目押し判定（第1停止で確定！）
+      if (R.danmakuCutin && !R.danmakuCutin.resolved && R.stopOrder.length === 0) {
+        const frames = R.danmakuCutin.pattern.frames;
+        if (reelIdx === 2) {
+          // 右第1停止＝救済ルート（1コマ50% / 2コマ75% / 3コマ90%）
+          const p = frames === 1 ? 0.50 : (frames === 2 ? 0.75 : 0.90);
+          R.danmakuCutin.ok = Math.random() < p;
+          R.danmakuCutin.viaRight = true;
+          R.danmakuCutin.resolved = true;
+        } else if (reelIdx === 0) {
+          // 左第1停止＝ガチ目押し判定（左7番＝index 6 の白7が有効枠内に止まったか！）
+          const topIdx = mod(pressedIdx - 1), midIdx = pressedIdx, botIdx = mod(pressedIdx + 1);
+          const isW7 = (idx) => STRIPS[0][idx] === 'W7';
+          let ok = false;
+          if (frames === 1) ok = isW7(midIdx);
+          else if (frames === 2) ok = isW7(topIdx) || isW7(midIdx);
+          else ok = isW7(topIdx) || isW7(midIdx) || isW7(botIdx);
+          R.danmakuCutin.ok = ok;
+          R.danmakuCutin.viaRight = false;
+          R.danmakuCutin.resolved = true;
+        } else {
+          // 中押しはフリー相当
+          R.danmakuCutin.ok = Math.random() < (frames / 21);
+          R.danmakuCutin.viaRight = false;
+          R.danmakuCutin.resolved = true;
+        }
+      }
+
+      const solved = solveStopIndex(reelIdx, pressedIdx, R.targetFlag, sc);
+      R.pos[reelIdx] = solved.c;
+      R.slips[reelIdx] = solved.slip;
+      R.stopped[reelIdx] = true;
+      R.stopOrder.push(reelIdx);
+      updateUI();
+      draw();
+
+      if (R.stopped[0] && R.stopped[1] && R.stopped[2]) {
+        R.phase = 'idle';
+        R.winLine = detectWinLine(R.targetFlag);
+        R.flashTimer = R.winLine >= 0 ? 0.9 : 0;
+        if (slipInfo) slipInfo.textContent = '停止確定｜スベリ 左' + R.slips[0] + ' / 中' + R.slips[1] + ' / 右' + R.slips[2] + 'コマ';
+        const cb = R.pendingCommit;
+        const dm = R.danmakuCutin;
+        const order = R.stopOrder.slice();
+        R.pendingCommit = null;
+        R.danmakuCutin = null;
+        updateUI();
+        draw();
+        if (cb) cb({ order, slips: R.slips.slice(), danmaku: dm });
+      }
+      return true;
+    },
+    stopNext: () => {
+      for (let i = 0; i < 3; i++) {
+        if (!R.stopped[i]) return api.stopReel(i);
+      }
+      return false;
+    },
+    forceFinish: () => {
+      if (R.phase !== 'spinning') return;
+      for (let i = 0; i < 3; i++) { if (!R.stopped[i]) api.stopReel(i); }
+    },
+  };
+
+  if (modeBtn) {
+    modeBtn.addEventListener('click', (e) => {
+      if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+      if (R.phase === 'spinning') api.forceFinish();
+      R.interactive = !R.interactive;
+      updateUI();
+    });
+  }
+  for (let i = 0; i < 3; i++) {
+    const b = document.getElementById('r21Stop' + i);
+    if (b) b.addEventListener('click', (e) => {
+      if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+      api.stopReel(i);
+    });
+  }
+  if (canvas) {
+    canvas.addEventListener('click', (e) => {
+      if (R.phase !== 'spinning') return;
+      const rect = canvas.getBoundingClientRect();
+      const idx = Math.min(2, Math.max(0, Math.floor(((e.clientX - rect.left) / rect.width) * 3)));
+      api.stopReel(idx);
+    });
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    const k = e.key.toLowerCase();
+    if (R.phase === 'spinning') {
+      if (k === 'z') { e.preventDefault(); api.stopReel(0); }
+      else if (k === 'x') { e.preventDefault(); api.stopReel(1); }
+      else if (k === 'c') { e.preventDefault(); api.stopReel(2); }
+    }
+  });
+
+  window.__REEL21__ = api;
+  updateUI();
+  draw();
+  if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>機種パンフレット｜東方回胴録 〜紅魔郷〜 ルナティック【Ver.1.0 / アルファ版1.0】</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #09090b;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 12px 36px;
+    color: #f4f4f5;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .toolbar {
+    width: 210mm;
+    max-width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    color: #fca5a5;
+    font-size: 13px;
+  }
+  .print-btn {
+    background: linear-gradient(135deg, #dc2626, #7f1d1d);
+    color: #fff;
+    border: 1px solid #f87171;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(220,38,38,0.55);
+  }
+  .print-btn:hover { filter: brightness(1.12); }
+  .sheet {
+    width: 210mm;
+    min-height: 297mm;
+    background:
+      radial-gradient(circle at 86% 14%, rgba(239,68,68,0.28) 0%, transparent 42%),
+      radial-gradient(circle at 12% 72%, rgba(255,255,255,0.07) 0%, transparent 45%),
+      linear-gradient(180deg, #09090b 0%, #14080d 55%, #070709 100%);
+    box-shadow: 0 22px 60px rgba(0,0,0,0.85);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #7f1d1d;
+  }
+  /* Hero */
+  .hero {
+    background:
+      repeating-linear-gradient(-45deg, rgba(255,255,255,0.025) 0 10px, transparent 10px 20px),
+      radial-gradient(circle at 78% 35%, rgba(239,68,68,0.55) 0%, transparent 50%),
+      linear-gradient(135deg, #050507 0%, #450a0a 55%, #0a0a0d 100%);
+    padding: 15px 20px 14px;
+    border-bottom: 4px solid #ef4444;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+  }
+  .pill-lun { background: linear-gradient(90deg, #ef4444, #f97316); color: #fff; box-shadow: 0 0 12px rgba(239,68,68,0.6); }
+  .pill-mono { background: #fff; color: #09090b; }
+  .hero-title-wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .series { font-size: 10.5px; letter-spacing: 0.25em; color: #f87171; font-weight: 900; }
+  h1 {
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    line-height: 1.15;
+    color: #fff;
+    text-shadow: 0 0 18px rgba(239,68,68,0.7);
+  }
+  h1 span { color: #ff2e55; }
+  .catch {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #fecaca;
+    font-weight: 800;
+  }
+  .hero-badge-box {
+    background: #09090b;
+    border: 2px solid #ef4444;
+    border-radius: 10px;
+    padding: 7px 12px;
+    text-align: center;
+    min-width: 178px;
+    box-shadow: 0 0 22px rgba(239,68,68,0.45);
+  }
+  .hero-badge-box .lbl { font-size: 9.5px; color: #f87171; font-weight: 900; }
+  .hero-badge-box .val { font-size: 21px; font-weight: 900; color: #fff; line-height: 1.15; }
+  .hero-badge-box .val span { color: #fde047; }
+  .hero-badge-box .sub { font-size: 9px; color: #fca5a5; }
+
+  .content {
+    padding: 18px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 11px;
+    flex: 1;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .kpi {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(239,68,68,0.45);
+    border-radius: 9px;
+    padding: 7px 8px;
+    text-align: center;
+  }
+  .kpi .k-lbl { font-size: 9.2px; font-weight: 800; color: #fca5a5; }
+  .kpi .k-val { font-size: 16.5px; font-weight: 900; color: #fff; margin: 1px 0; }
+  .kpi .k-val.red { color: #ff4d6d; }
+  .kpi .k-val.gold { color: #fde047; }
+  .kpi .k-sub { font-size: 8.7px; color: #a1a1aa; }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.2px;
+    font-weight: 900;
+    color: #fff;
+    border-left: 4px solid #ef4444;
+    padding-left: 8px;
+    margin-bottom: 5px;
+  }
+  .sec-head small { font-size: 9.5px; color: #fca5a5; font-weight: 700; }
+
+  /* Flow */
+  .flow-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(239,68,68,0.4);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .flow-steps {
+    display: grid;
+    grid-template-columns: 1fr 14px 1.12fr 14px 1.18fr 14px 1.12fr;
+    align-items: center;
+    gap: 3px;
+  }
+  .f-node {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid #52525b;
+    border-radius: 8px;
+    padding: 6px 6px;
+    text-align: center;
+  }
+  .f-node.gate { background: rgba(239,68,68,0.12); border-color: #f87171; }
+  .f-node.ex { background: linear-gradient(135deg, rgba(220,38,38,0.34), rgba(168,85,247,0.22)); border: 1.5px solid #ff4d6d; }
+  .f-node.mono { background: #18181b; border: 1.5px dashed #fff; }
+  .f-node .fn-t { font-size: 10.2px; font-weight: 900; color: #fff; }
+  .f-node.ex .fn-t { color: #fde047; }
+  .f-node .fn-d { font-size: 8.7px; color: #e4e4e7; line-height: 1.33; margin-top: 2px; }
+  .arrow { text-align: center; font-weight: 900; color: #ef4444; font-size: 13px; }
+  .arrow.loop { color: #fff; font-size: 11px; }
+
+  /* 4 Feature Cards */
+  .feat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .feat {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-top: 3px solid #ef4444;
+    border-radius: 9px;
+    padding: 7px 10px;
+  }
+  .feat.mono-card {
+    background: linear-gradient(135deg, #18181b, #09090b);
+    border: 1px solid rgba(255,255,255,0.45);
+    border-top: 3px solid #fff;
+  }
+  .feat.gold { border-top-color: #f59e0b; }
+  .feat .ft-t { font-size: 11px; font-weight: 900; color: #fff; margin-bottom: 3px; }
+  .feat .ft-t span { font-size: 8.8px; padding: 1px 6px; border-radius: 999px; background: rgba(239,68,68,0.28); color: #fecaca; margin-left: 4px; }
+  .feat.mono-card .ft-t span { background: #fff; color: #09090b; }
+  .feat .ft-d { font-size: 9.3px; color: #e4e4e7; line-height: 1.42; }
+  .feat .ft-d b { color: #fde047; }
+  .feat.mono-card .ft-d b { color: #ff4d6d; }
+
+  /* Spec Table */
+  .panel {
+    background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5px; }
+  th, td { padding: 3.6px 4px; border-bottom: 1px solid rgba(255,255,255,0.1); text-align: center; }
+  th { background: #7f1d1d; color: #fef08a; font-weight: 800; font-size: 9px; }
+  tr:nth-child(even) td { background: rgba(255,255,255,0.025); }
+  tr.s6 td { background: rgba(239,68,68,0.22); color: #fef08a; font-weight: 800; }
+
+  /* Hall Merits */
+  .merit-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .merit-card {
+    background: rgba(239,68,68,0.10);
+    border: 1px solid rgba(248,113,113,0.42);
+    border-radius: 8px;
+    padding: 7px 9px;
+  }
+  .merit-card .m-t { font-size: 10.2px; font-weight: 900; color: #fca5a5; margin-bottom: 2px; }
+  .merit-card .m-d { font-size: 9.1px; color: #f4f4f5; line-height: 1.38; }
+  .merit-card .m-d b { color: #fde047; }
+
+  .footer {
+    background: #180507;
+    border-top: 1px solid #7f1d1d;
+    color: #fca5a5;
+    padding: 7px 18px;
+    font-size: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  @media print {
+    body { background: #09090b; padding: 0; }
+    .toolbar { display: none; }
+    .sheet { box-shadow: none; border: none; width: 210mm; height: 297mm; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar" style="gap:10px;">
+    <a href="../index.html" style="padding:6px 12px;border-radius:999px;background:rgba(251,191,36,0.16);color:#fef08a;border:1px solid #f59e0b;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap;">← 試打ポータルへ</a>
+    <span>📄 A4縦・1枚完結パンフレット｜東方回胴録 〜紅魔郷〜 ルナティック【Ver.1.0 / アルファ版1.0】</span>
+    <button class="print-btn" onclick="window.print()">🖨 A4印刷 / PDF保存</button>
+  </div>
+
+  <article class="sheet">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="pill pill-lun">STEAM同梱 3バージョン構成 ③【LUNATIC / 超荒波・最高難易度】</span>
+        <span class="pill pill-mono">純増7.63枚 × 70.4%モノクロ再戦 × 検定通過圏</span>
+      </div>
+      <div class="hero-title-wrap">
+        <div>
+          <div class="series">TOUHOU KAIDOUROKU — SCARLET DEVIL MANSION : LUNATIC</div>
+          <h1>東方回胴録 〜紅魔郷〜 <span>ルナティック</span></h1>
+          <div class="catch">「狭き門の先に、純増7.63枚の狂気。」— 毎Gガチ3択10G ST × 前兆ゼロのモノクロ無限回廊。</div>
+        </div>
+        <div class="hero-badge-box">
+          <div class="lbl">最上位『ルナティックEX』純増</div>
+          <div class="val"><span>7.63</span>枚/G <span style="font-size:12px;color:#fca5a5;">(3.8倍!!)</span></div>
+          <div class="sub">通常AT 2.00枚 → EX 7.63枚</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- KPI Strip -->
+      <section class="kpi-row">
+        <div class="kpi">
+          <div class="k-lbl">EX ST継続率 (10G)</div>
+          <div class="k-val red">97.82%</div>
+          <div class="k-sub">毎Gガチ3択・平均140G(+1,060枚)</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">転落後40G モノクロ引き戻し</div>
+          <div class="k-val gold">70.43%</div>
+          <div class="k-sub">毎G3.0%で突如白黒反転・即再戦!!</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">10,000G 万枚突破率</div>
+          <div class="k-val red">S1 5.5% / S6 14.4%</div>
+          <div class="k-sub">コンプリート19,000MY搭載</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">保通協 模擬検定PASS</div>
+          <div class="k-val gold">S1 28.8% / S6 10%</div>
+          <div class="k-sub">純増7.63枚で通常版と同等の通過力!</div>
+        </div>
+      </section>
+
+      <!-- Game Flow -->
+      <section class="flow-box">
+        <div class="sec-head">ゲームフロー <small>狭き門「3ルート限定」を突破した瞬間、初代VVV級の狂気ループが開幕！</small></div>
+        <div class="flow-steps">
+          <div class="f-node">
+            <div class="fn-t">通常AT (純増2.0枚)</div>
+            <div class="fn-d">チャンス周期12.0%<br>1〜2面は易化＆SCB強化<br>3〜6面から鬼畜絞り!</div>
+          </div>
+          <div class="arrow">▶</div>
+          <div class="f-node gate">
+            <div class="fn-t">狭き門（3ルート限定）</div>
+            <div class="fn-d">①ツラヌキチャレンジ(50%)<br>②姉妹喧嘩 <b>1打4:6(18.6%)</b><br>③伝統の<b>1/65,536フリーズ</b></div>
+          </div>
+          <div class="arrow">▶</div>
+          <div class="f-node ex">
+            <div class="fn-t">ルナティックEX (7.63枚)</div>
+            <div class="fn-d"><b>10G ST・毎Gガチ3択!!</b><br>正解15枚でST即リセット<br>不正解11枚(+8枚)＆-1G</div>
+          </div>
+          <div class="arrow loop">⇄</div>
+          <div class="f-node mono">
+            <div class="fn-t">40G モノクロ再戦</div>
+            <div class="fn-d">終了＆+2,400完走後40G<br>毎G3%<b>(合算70.43%)</b>で<br>突然白黒反転→EX復帰!!</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 Lunatic Features -->
+      <section>
+        <div class="sec-head">ルナティック専用・極限の4大狂気仕様</div>
+        <div class="feat-grid">
+          <div class="feat">
+            <div class="ft-t">① 毎Gナビなし完全ガチ3択『10G ST』<span>純増7.63枚/G</span></div>
+            <div class="ft-d">
+              左・中・右を自力で選ぶ毎G3択！<b>正解(1/3)は15枚ベル揃い＆ST10G即リセット</b>、<b>不正解(2/3)でも11枚ベル(+8枚)でメダルは激増するのにST残G数だけが減る</b>極限の絶望感！レア役は強制リセット、リプレイはST-1G。残り3Gから手が震える本物の自力勝負！
+            </div>
+          </div>
+          <div class="feat mono-card">
+            <div class="ft-t">② 前兆ゼロ『40Gモノクロ反転引き戻し』<span>70.43%</span></div>
+            <div class="ft-d">
+              ST終了後・有利区間+2,400枚完走切断後の通常1周期目(40G)は、<b>毎G3.0%で予告ゼロのまま画面がモノクロ反転!!</b> フラン「まだ遊べるよ？」と共に<b>ルナティックEXへ即再戦復帰</b>。完走時のツラヌキも兼ねるエンドレス地獄（天国）！
+            </div>
+          </div>
+          <div class="feat gold">
+            <div class="ft-t">③ 1〜2面易化＆3〜6面絞り＋強異変『貫通500』<span>1打4:6</span></div>
+            <div class="ft-d">
+              ルーミア・チルノを倒しやすく＆SCB強化で豊富なG数を作り、3面美鈴から本物のルナティック難度へ！バトル中＆少女準備中の強異変目は一撃なし→<b>ガード無視の貫通500ダメージ</b>。6面撃破後の姉妹喧嘩は<b>1打40:60（10先勝率18.6%）</b>の狭き門！
+            </div>
+          </div>
+          <div class="feat">
+            <div class="ft-t">④ 伝統と格式の単独『1 / 65,536 フリーズ』<span>EX直行</span></div>
+            <div class="ft-d">
+              異変目2連フリーズ・6面乱入姉妹喧嘩を撤廃し、パチスロ王道の<b>単独 1/65,536 ロングフリーズ</b>を搭載！引いた瞬間に通常時でもAT中でも問答無用で<b>純増7.63枚『ルナティックEX』へ直行</b>する究極のプレミアムフラグ！
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Spec Table -->
+      <section class="panel">
+        <div class="sec-head">設定1〜6 確定スペック＆万枚・コンプリート率 <small>1日10,000G・各設定1,000万G（計6,000万G）検証確定値</small></div>
+        <table>
+          <thead>
+            <tr>
+              <th>設定</th><th>AT初当</th><th>EX初突入</th><th>10k機械割</th><th>勝率</th><th>平均MY</th><th>-3千枚</th><th>+5千枚</th><th>万枚MY率</th><th>コンプ率</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><b>設定1</b></td><td>1 / 238.9</td><td>1 / 12,315</td><td><b>97.08%</b></td><td>34.8%</td><td>3,849枚</td><td>34.6%</td><td>9.6%</td><td><b>5.5%</b></td><td>0.4%</td></tr>
+            <tr><td><b>設定2</b></td><td>1 / 231.9</td><td>1 / 11,261</td><td><b>98.64%</b></td><td>39.9%</td><td>4,046枚</td><td>31.4%</td><td>13.4%</td><td><b>6.4%</b></td><td>0.0%</td></tr>
+            <tr><td><b>設定3</b></td><td>1 / 211.8</td><td>1 / 9,662</td><td><b>101.80%</b></td><td>49.7%</td><td>4,404枚</td><td>21.1%</td><td>15.2%</td><td><b>6.7%</b></td><td>0.5%</td></tr>
+            <tr><td><b>設定4</b></td><td>1 / 192.6</td><td>1 / 8,726</td><td><b>105.12%</b></td><td>55.9%</td><td>4,808枚</td><td>14.4%</td><td>20.1%</td><td><b>10.5%</b></td><td>0.8%</td></tr>
+            <tr><td><b>設定5</b></td><td>1 / 170.4</td><td>1 / 7,429</td><td><b>108.95%</b></td><td>71.5%</td><td>5,290枚</td><td>6.3%</td><td>23.9%</td><td><b>11.3%</b></td><td>0.8%</td></tr>
+            <tr class="s6"><td><b>設定6</b></td><td>1 / 152.4</td><td>1 / 6,793</td><td><b>113.08%</b></td><td>80.5%</td><td>5,936枚</td><td>2.6%</td><td>34.9%</td><td><b>14.4%</b></td><td>0.8%</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Hall Merits -->
+      <section class="merit-grid">
+        <div class="merit-card">
+          <div class="m-t">① 荒波なのに店がしっかり儲かる！</div>
+          <div class="m-d">8,000G毎日全リセで<b>ベタピン+96.4万円（10/10台全台黒字!!）／メリハリ配分+40.6万円（8/10台黒字・5.6枚約+65万円）</b>。しかも10台島2か月で<b>万枚約26本</b>のお祭り実績！</div>
+        </div>
+        <div class="merit-card">
+          <div class="m-t">② 「取り切れず閉店」が店の最強防波堤</div>
+          <div class="m-d">通常AT純増2.0枚×SCB強化により閉店取りこぼしが自然な利益バッファとして機能。かつ40Gモノクロの存在でEX終了後も1周期しっかり稼働！</div>
+        </div>
+        <div class="merit-card">
+          <div class="m-t">③ 純増7.63枚で検定通過圏を両立</div>
+          <div class="m-d">通常AT低純増＋EX狭き門設計により、<b>保通協模擬検定 S1 28.8% / S6 10.0%（17.5k割114.09%）</b>を達成。通常版α0.5と同じ土俵で超荒波を実現！</div>
+        </div>
+      </section>
+    
+      <section style="background:linear-gradient(90deg,rgba(127,29,29,0.35),rgba(113,63,18,0.35));border:1px solid rgba(250,204,21,0.5);border-radius:8px;padding:7px 10px;font-size:9.5px;color:#fef3c7;line-height:1.45;">
+        <b>🎰 アルファ版1.0 共通21コマ実機リール＆白7透過LEDギミック搭載：</b>
+        赤7＝博麗霊夢 ／ <b>白7＝レミリア → 上位EX・姉妹喧嘩で背面LED黄透過『黄7・フランドール』へ変貌！</b> ／ BAR＝霧雨魔理沙 ／ 特殊(#20)＝紅霧異変。<br>
+        ベル×5・リプレイ×5（全5ライン100%引き込み）＆チェリー×4（#2/#8/#12/#18・ハズレ時100%蹴り／成立時100%角停止）。操作：<b>[Space]</b>回転・停止／<b>[Z][X][C]</b>任意順目押し。
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <span>『東方回胴録 〜紅魔郷〜 ルナティック』Ver.1.0（アルファ版1.0）機種パンフレット</span>
+      <span>※東方Project（上海アリス幻樂団）二次創作オリジナルスマスロ企画</span>
+    </footer>
+  </article>
+</body>
+</html>

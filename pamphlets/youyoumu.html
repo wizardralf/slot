@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>機種パンフレット｜東方回胴録 〜妖々夢〜【決定稿 Ver.3.2 / アルファ版1.0】</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #130b19;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 20px 12px 36px; color: #f8eef8;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .toolbar { width: 210mm; max-width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #fbcfe8; font-size: 13px; }
+  .print-btn { background: linear-gradient(135deg, #db2777, #7e22ce); color: #fff; border: 1px solid #f9a8d4; padding: 8px 16px; border-radius: 8px; font-weight: 800; cursor: pointer; }
+  .sheet {
+    width: 210mm; min-height: 297mm;
+    background: radial-gradient(circle at 88% 12%, rgba(244,114,182,0.22) 0%, transparent 40%),
+                radial-gradient(circle at 12% 88%, rgba(168,85,247,0.2) 0%, transparent 45%),
+                linear-gradient(180deg, #170d20 0%, #1e1129 55%, #12091a 100%);
+    box-shadow: 0 20px 55px rgba(0,0,0,0.7);
+    display: flex; flex-direction: column; border: 1px solid #6b2158; overflow: hidden;
+  }
+  .hero {
+    background: radial-gradient(circle at 80% 30%, rgba(192,132,252,0.34) 0%, transparent 42%),
+                linear-gradient(135deg, #2e0929 0%, #831843 52%, #3b0764 100%);
+    padding: 15px 20px 14px; border-bottom: 3.5px solid #f472b6;
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .pill { padding: 3px 10px; border-radius: 999px; font-size: 10px; font-weight: 900; letter-spacing: 0.06em; }
+  .pill-main { background: linear-gradient(90deg, #f9a8d4, #e879f9); color: #3b0764; }
+  .pill-sub { background: rgba(255,255,255,0.12); border: 1px solid rgba(249,168,212,0.45); color: #fce7f3; }
+  .hero-title-wrap { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  .series { font-size: 10.5px; letter-spacing: 0.22em; color: #f9a8d4; font-weight: 800; }
+  h1 { font-size: 26px; font-weight: 900; line-height: 1.15; color: #fff; }
+  h1 span { color: #f9a8d4; }
+  .catch { margin-top: 5px; font-size: 12px; color: #fde68a; font-weight: 800; }
+  .hero-badge-box { background: rgba(15,6,22,0.68); border: 1.5px solid #e879f9; border-radius: 10px; padding: 7px 12px; text-align: center; min-width: 178px; }
+  .hero-badge-box .lbl { font-size: 9.5px; color: #f9a8d4; font-weight: 800; }
+  .hero-badge-box .val { font-size: 18px; font-weight: 900; color: #fef08a; line-height: 1.15; }
+  .hero-badge-box .sub { font-size: 9.2px; color: #e9d5ff; }
+  .content { padding: 15px 20px 14px; display: flex; flex-direction: column; gap: 11px; flex: 1; }
+  .sec-head { font-size: 12.5px; font-weight: 900; color: #f9a8d4; border-left: 4px solid #e879f9; padding-left: 8px; margin-bottom: 6px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .box { background: rgba(12,8,22,0.72); border: 1px solid #4c1d58; border-radius: 9px; padding: 9px 11px; }
+  .box-t { font-size: 11.2px; font-weight: 900; color: #fde68a; margin-bottom: 3px; }
+  .box-d { font-size: 10px; color: #e2e8f0; line-height: 1.48; }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .fstep { background: rgba(24,12,38,0.85); border: 1px solid #5b216b; border-radius: 8px; padding: 8px; text-align: center; }
+  .fstep .n { font-size: 9.5px; font-weight: 900; color: #f472b6; }
+  .fstep .t { font-size: 11px; font-weight: 900; color: #fff; margin: 2px 0; }
+  .fstep .d { font-size: 9.3px; color: #cbd5e1; line-height: 1.38; }
+  table { width: 100%; border-collapse: collapse; font-size: 10.2px; background: rgba(10,7,18,0.78); border-radius: 8px; overflow: hidden; }
+  th, td { padding: 5px 6px; text-align: center; border-bottom: 1px solid #331942; }
+  th { background: rgba(131,24,67,0.55); color: #fce7f3; font-weight: 900; font-size: 9.8px; }
+  tr.s1 td { background: rgba(244,114,182,0.08); }
+  tr.s6 td { background: rgba(192,132,252,0.16); color: #fef08a; }
+  .reel-strip-box {
+    background: linear-gradient(90deg, rgba(88,28,135,0.32), rgba(131,24,67,0.32));
+    border: 1px solid rgba(232,121,249,0.5); border-radius: 8px; padding: 8px 11px;
+    font-size: 9.7px; color: #f3e8ff; line-height: 1.48;
+  }
+  .merit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .merit-card { background: rgba(16,10,28,0.8); border: 1px solid #4c1d58; border-radius: 8px; padding: 8px 9px; }
+  .m-t { font-size: 10.4px; font-weight: 900; color: #f9a8d4; margin-bottom: 3px; }
+  .m-d { font-size: 9.4px; color: #e2e8f0; line-height: 1.42; }
+  .footer {
+    padding: 8px 20px; background: #0c0612; border-top: 1px solid #4c1d58;
+    display: flex; justify-content: space-between; font-size: 9.2px; color: #a78bfa;
+  }
+  @media print { body { padding: 0; background: #130b19; } .toolbar { display: none; } .sheet { box-shadow: none; border: none; } }
+</style>
+</head>
+<body>
+  <div class="toolbar" style="gap:10px;">
+    <a href="../index.html" style="padding:6px 12px;border-radius:999px;background:rgba(251,191,36,0.16);color:#fef08a;border:1px solid #f59e0b;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap;">← 試打ポータルへ</a>
+    <span>『東方回胴録 〜妖々夢〜』公式A4機種パンフレット（決定稿 Ver.3.2 / アルファ版1.0）</span>
+    <button class="print-btn" onclick="window.print()">🖨 A4印刷 / PDF保存</button>
+  </div>
+  <article class="sheet">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="pill pill-main">シリーズ第2弾【リアルボナ搭載 A+AT ／ アルファ版1.0】</span>
+        <span class="pill pill-sub">2枚掛けリアルBIG・REG × モンハン式40G討伐 × 実目押し完全連動</span>
+      </div>
+      <div class="hero-title-wrap">
+        <div>
+          <div class="series">TOHO KAIDOROKU SERIES #02</div>
+          <h1>東方回胴録 〜<span>妖々夢</span>〜【α1.0】</h1>
+          <div class="catch">「斬れないものは、あんまりないスロット。」— 技術介入×リアルボナ×満開2.5枚AT！</div>
+        </div>
+        <div class="hero-badge-box">
+          <div class="lbl">設定1 実戦機械割（右打ち／完全）</div>
+          <div class="val">98.0% / 99.0%</div>
+          <div class="sub">検定PASS 36.7%・400G NG 0.0%</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <section>
+        <div class="sec-head">Ver.3.2（アルファ版1.0）を象徴する4大コアシステム</div>
+        <div class="grid-4">
+          <div class="box">
+            <div class="box-t">① リアル手動『弾幕をよけろ！』左ビタ100% vs 右救済</div>
+            <div class="box-d">カットイン発生時は<b>左第1停止[Z]で7番「白7」リアル目押し（成功100%）</b>か、<b>右第1停止[C]の救済ルート（1コマ50% / 2コマ75% / 3コマ90%＝平均64.8%）</b>をプレイヤー自身が選択可能！通常時は逆設定差（S1:1/30〜S6:1/70）で設定1でも甘く遊べる！</div>
+          </div>
+          <div class="box">
+            <div class="box-t">② 2枚掛けリアルBIG(150枚)＆パンク直撃REG(春雪)</div>
+            <div class="box-d">シリーズ伝統レア役（3択チェリー1/50・弱異変1/256・強異変1/1,024）と<b>約71%小役重複</b>＋確定後『少女準備中(3G)』搭載。REG中は1/6の弾幕回避を<b>5回成功でパンク＝AT即直撃（AT中ならステージ即突破＋ストック1）</b>！</div>
+          </div>
+          <div class="box">
+            <div class="box-t">③ モンハン式40G討伐バトル＆『一閃チャージ』2倍斬り</div>
+            <div class="box-d">AT純増1.1枚/G（満開ラッシュ2.5枚/G）。小役連打＆ブレイク拘束（G数減算ストップ＋1.5倍）に加え、AT中1/18のカットイン成功で<b>『一閃チャージ』点灯→次攻撃ダメージ2.0倍</b>！リアルボナ重複は先制大ダメージ！</div>
+          </div>
+          <div class="box">
+            <div class="box-t">④ 満開ラッシュ＆『境界スーパーBIG(400枚)』</div>
+            <div class="box-d">西行妖（春度）100pt満開またはEX到達で上位『満開ラッシュ』へ！白7(幽々子)が背面LED紫透過で<b>紫7（八雲紫）</b>へ変貌し、前編200枚で挑戦権を貯め後編200枚で50%ガチ2択ストック連打する『境界スーパーBIG』が炸裂！</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="sec-head">ゲームフロー＆天井・朝イチ仕様</div>
+        <div class="flow">
+          <div class="fstep"><div class="n">STEP 1｜通常時</div><div class="t">40G周期＋リアルボナ</div><div class="d">通常ベース35.0G/50枚。朝イチは30%『桜の下』＆天井15周期(AT)。通常25周期天井はAT＋ストック1〜3個！</div></div>
+          <div class="fstep"><div class="n">STEP 2｜少女準備中</div><div class="t">ボナ確定後3G昇格</div><div class="d">小役重複71%＋単独29%でリアルBIG(150枚)／REG(56枚)へ。BIG中1/2カットインで次周期ptor先制dmg加算！</div></div>
+          <div class="fstep"><div class="n">STEP 3｜白玉楼AT</div><div class="t">40G討伐バトル</div><div class="d">1面レティ〜6面幽々子を40Gで討伐。純増1.1枚/G＋リアルボナ連動でジワジワ伸ばしつつ満開を狙う！</div></div>
+          <div class="fstep"><div class="n">STEP 4｜上位EX</div><div class="t">満開2.5枚＆境界SB</div><div class="d">春度100pt到達・6面制覇・+2400完走で突入！紫7(八雲紫)LED発光＆境界スーパーBIG(400枚)ループ！</div></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="sec-head">設定別 確定スペック一覧（Ver.3.2 / α1.0 実機エンジン600日計測＋模擬検定済）</div>
+        <table>
+          <thead>
+            <tr><th>設定</th><th>AT初当り</th><th>ボナ合算</th><th>右打ち機械割(65%)</th><th>完全攻略割(100%)</th><th>通常カットイン</th><th>模擬検定 (17.5k)</th></tr>
+          </thead>
+          <tbody>
+            <tr class="s1"><td><b>設定1</b></td><td>1 / 318</td><td>1 / 252</td><td><b>97.97%</b></td><td><b>99.00%</b></td><td>1 / 30</td><td><b>PASS 36.7%</b> (400G 0%)</td></tr>
+            <tr><td><b>設定2</b></td><td>1 / 292</td><td>1 / 238</td><td><b>100.38%</b></td><td><b>101.42%</b></td><td>1 / 35</td><td>—</td></tr>
+            <tr><td><b>設定3</b></td><td>1 / 264</td><td>1 / 225</td><td><b>103.16%</b></td><td><b>104.21%</b></td><td>1 / 42</td><td>—</td></tr>
+            <tr><td><b>設定4</b></td><td>1 / 236</td><td>1 / 212</td><td><b>106.28%</b></td><td><b>107.31%</b></td><td>1 / 50</td><td>—</td></tr>
+            <tr><td><b>設定5</b></td><td>1 / 209</td><td>1 / 199</td><td><b>109.12%</b></td><td><b>110.16%</b></td><td>1 / 60</td><td>—</td></tr>
+            <tr class="s6"><td><b>設定6</b></td><td>1 / 184</td><td>1 / 187</td><td><b>111.98%</b></td><td><b>113.02%</b></td><td>1 / 70</td><td><b>PASS 13.3%</b> (400G 0%)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="reel-strip-box">
+        <b>🎰 アルファ版1.0 共通21コマ実機リール＆白7透過LEDギミック：</b>
+        赤7＝博麗霊夢 ／ <b>白7＝西行寺幽々子 → 満開・境界SBで背面LED紫透過『紫7・八雲紫』へ変貌！</b> ／ BAR＝魂魄妖夢 ／ 特殊図柄(#20)＝桜花。<br>
+        ベル×5・リプレイ×5（最大間隔5コマ・全5ライン100%引き込み）＆チェリー×4（#2/#8/#12/#18・ハズレ時100%蹴り／成立時100%角停止）。操作：<b>[Space]</b>回転・順次停止／<b>[Z][X][C]</b>任意順目押し。
+      </section>
+
+      <section class="merit-grid">
+        <div class="merit-card"><div class="m-t">① 全4パターンでホール黒字達成</div><div class="m-d">2ヶ月営業（8,000G×60日×10台・毎日朝イチ全リセ）で<b>ベタピン右+87.4万／完全+62.1万、メリハリ右+41.5万／完全+2.8万</b>と完全攻略プロ相手でも黒字維持！</div></div>
+        <div class="merit-card"><div class="m-t">② 技術介入と気楽さの完璧な両立</div><div class="m-d">ビタ押し勢は左[Z]白7狙いで100%の快感、目押しが苦手なプレイヤーは右[C]から押すだけで平均64.8%救済。誰でも楽しく打てる間口の広さ！</div></div>
+        <div class="merit-card"><div class="m-t">③ リアルボーナスならではの即当たり感</div><div class="m-d">通常時もAT中もレア役から約71%で本物のボーナスが重複。さらにREGのパンク狙いという5号機名機の醍醐味をスマスロで完全復活！</div></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>『東方回胴録 〜妖々夢〜』決定稿 Ver.3.2（アルファ版1.0）機種パンフレット</span>
+      <span>※東方Project（上海アリス幻樂団）二次創作オリジナルスマスロ企画</span>
+    </footer>
+  </article>
+</body>
+</html>

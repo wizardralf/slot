@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>機種パンフレット｜東方回胴録 〜紅魔郷〜【正規版 Ver.1.3 / アルファ版1.0】</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #140c14;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 12px 36px;
+    color: #f3edf7;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .toolbar {
+    width: 210mm;
+    max-width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    color: #e9d5ff;
+    font-size: 13px;
+  }
+  .print-btn {
+    background: linear-gradient(135deg, #e11d48, #9f1239);
+    color: #fff;
+    border: 1px solid #fda4af;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(225,29,72,0.45);
+  }
+  .print-btn:hover { filter: brightness(1.1); }
+  .sheet {
+    width: 210mm;
+    min-height: 297mm;
+    background:
+      radial-gradient(circle at 90% 10%, rgba(225,29,72,0.22) 0%, transparent 40%),
+      radial-gradient(circle at 10% 90%, rgba(168,85,247,0.16) 0%, transparent 45%),
+      linear-gradient(180deg, #160c18 0%, #1c1020 55%, #120914 100%);
+    box-shadow: 0 20px 55px rgba(0,0,0,0.7);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #581c3a;
+  }
+  /* Hero */
+  .hero {
+    background:
+      radial-gradient(circle at 82% 28%, rgba(245,197,66,0.34) 0%, transparent 42%),
+      radial-gradient(circle at 20% 50%, rgba(225,29,72,0.45) 0%, transparent 55%),
+      linear-gradient(135deg, #2d0919 0%, #7f1230 52%, #3b0a22 100%);
+    padding: 15px 20px 14px;
+    border-bottom: 3.5px solid #f5c542;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+  }
+  .pill-main { background: linear-gradient(90deg, #f5c542, #fde047); color: #3b0a1a; }
+  .pill-sub { background: rgba(255,255,255,0.12); border: 1px solid rgba(253,164,175,0.45); color: #ffe4e6; }
+  .hero-title-wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .series { font-size: 10.5px; letter-spacing: 0.24em; color: #fda4af; font-weight: 800; }
+  h1 {
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    line-height: 1.15;
+    color: #fff;
+    text-shadow: 0 3px 14px rgba(0,0,0,0.6);
+  }
+  h1 span { color: #f5c542; }
+  .catch {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #fef08a;
+    font-weight: 800;
+  }
+  .hero-badge-box {
+    background: rgba(15,6,18,0.65);
+    border: 1.5px solid #f5c542;
+    border-radius: 10px;
+    padding: 7px 12px;
+    text-align: center;
+    min-width: 170px;
+    box-shadow: 0 0 18px rgba(245,197,66,0.22);
+  }
+  .hero-badge-box .lbl { font-size: 9.5px; color: #fda4af; font-weight: 800; }
+  .hero-badge-box .val { font-size: 19px; font-weight: 900; color: #fef08a; line-height: 1.15; }
+  .hero-badge-box .sub { font-size: 9.2px; color: #e9d5ff; }
+
+  .content {
+    padding: 18px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 11px;
+    flex: 1;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .kpi {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(245,197,66,0.35);
+    border-radius: 9px;
+    padding: 7px 8px;
+    text-align: center;
+  }
+  .kpi .k-lbl { font-size: 9.3px; font-weight: 800; color: #fda4af; }
+  .kpi .k-val { font-size: 16px; font-weight: 900; color: #fef08a; margin: 1px 0; }
+  .kpi .k-sub { font-size: 8.8px; color: #cbd5e1; }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.2px;
+    font-weight: 900;
+    color: #fef08a;
+    border-left: 4px solid #e11d48;
+    padding-left: 8px;
+    margin-bottom: 5px;
+  }
+  .sec-head small { font-size: 9.5px; color: #cbd5e1; font-weight: 600; }
+
+  /* Flow */
+  .flow-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(225,29,72,0.45);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .flow-steps {
+    display: grid;
+    grid-template-columns: 1fr 14px 1.1fr 14px 1.1fr 14px 1.1fr;
+    align-items: center;
+    gap: 3px;
+  }
+  .f-node {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid #6b4e8f;
+    border-radius: 8px;
+    padding: 6px 6px;
+    text-align: center;
+  }
+  .f-node.prep { background: rgba(251,146,60,0.14); border-color: #fb923c; }
+  .f-node.duel { background: rgba(245,197,66,0.15); border-color: #f5c542; }
+  .f-node.ex { background: rgba(225,29,72,0.22); border-color: #fb7185; }
+  .f-node .fn-t { font-size: 10.2px; font-weight: 900; color: #fff; }
+  .f-node.duel .fn-t { color: #fef08a; }
+  .f-node.ex .fn-t { color: #fda4af; }
+  .f-node .fn-d { font-size: 8.8px; color: #e2e8f0; line-height: 1.33; margin-top: 2px; }
+  .arrow { text-align: center; font-weight: 900; color: #f5c542; font-size: 13px; }
+
+  /* 4 Feature Cards */
+  .feat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .feat {
+    background: rgba(255,255,255,0.045);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-top: 3px solid #e11d48;
+    border-radius: 9px;
+    padding: 7px 10px;
+  }
+  .feat.gold { border-top-color: #f5c542; }
+  .feat.violet { border-top-color: #c084fc; }
+  .feat.orange { border-top-color: #fb923c; }
+  .feat .ft-t { font-size: 11px; font-weight: 900; color: #fff; margin-bottom: 3px; }
+  .feat .ft-t span { font-size: 9px; padding: 1px 6px; border-radius: 999px; background: rgba(245,197,66,0.2); color: #fef08a; margin-left: 4px; }
+  .feat .ft-d { font-size: 9.4px; color: #e2e8f0; line-height: 1.42; }
+  .feat .ft-d b { color: #fef08a; }
+
+  /* Spec Table */
+  .panel {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 9.8px; }
+  th, td { padding: 3.8px 5px; border-bottom: 1px solid rgba(255,255,255,0.1); text-align: center; }
+  th { background: #7f1230; color: #fef08a; font-weight: 800; font-size: 9.3px; }
+  tr:nth-child(even) td { background: rgba(255,255,255,0.03); }
+  tr.s6 td { background: rgba(245,197,66,0.18); color: #fef08a; font-weight: 800; }
+
+  /* Hall & Verdict Strip */
+  .merit-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .merit-card {
+    background: rgba(225,29,72,0.11);
+    border: 1px solid rgba(251,113,133,0.4);
+    border-radius: 8px;
+    padding: 7px 9px;
+  }
+  .merit-card .m-t { font-size: 10.3px; font-weight: 900; color: #fda4af; margin-bottom: 2px; }
+  .merit-card .m-d { font-size: 9.2px; color: #f1f5f9; line-height: 1.38; }
+  .merit-card .m-d b { color: #fef08a; }
+
+  .footer {
+    background: #2d0919;
+    border-top: 1px solid #7f1230;
+    color: #fda4af;
+    padding: 7px 18px;
+    font-size: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  @media print {
+    body { background: #160c18; padding: 0; }
+    .toolbar { display: none; }
+    .sheet { box-shadow: none; border: none; width: 210mm; height: 297mm; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar" style="gap:10px;">
+    <a href="../index.html" style="padding:6px 12px;border-radius:999px;background:rgba(251,191,36,0.16);color:#fef08a;border:1px solid #f59e0b;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap;">← 試打ポータルへ</a>
+    <span>📄 A4縦・1枚完結パンフレット｜東方回胴録 〜紅魔郷〜【正規版 Ver.1.3 / アルファ版1.0】</span>
+    <button class="print-btn" onclick="window.print()">🖨 A4印刷 / PDF保存</button>
+  </div>
+
+  <article class="sheet">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="pill pill-main">STEAM同梱 3バージョン構成 ②【NORMAL / 王道決定稿 アルファ版1.0】</span>
+        <span class="pill pill-sub">スマスロ基準 AT機 ／ 稼働貢献予想 18〜26週(主力級)</span>
+      </div>
+      <div class="hero-title-wrap">
+        <div>
+          <div class="series">TOUHOU KAIDOUROKU — SCARLET DEVIL MANSION</div>
+          <h1>東方回胴録 〜紅魔郷〜 <span>正規版</span></h1>
+          <div class="catch">「異変を起こせ。」— 自力バトル × 0G連姉妹喧嘩 × 現状維持RT『新・禁忌』の王道スマスロ。</div>
+        </div>
+        <div class="hero-badge-box">
+          <div class="lbl">純増1.5倍ギアチェンジ</div>
+          <div class="val">2.40 → 3.60枚</div>
+          <div class="sub">通常AT初期30G / ベース約33.1G</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- KPI Strip -->
+      <section class="kpi-row">
+        <div class="kpi">
+          <div class="k-lbl">全周期チャンスステージ</div>
+          <div class="k-val">10.8%</div>
+          <div class="k-sub">32G間pt2倍！5の倍数重複で激アツ</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">AT初当たり（S1〜S6）</div>
+          <div class="k-val">1/272〜1/159</div>
+          <div class="k-sub">全設定で軽快＆遊びやすい初当たり</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">メリハリ営業 60日粗利</div>
+          <div class="k-val">+39.3万円</div>
+          <div class="k-sub">平均設定1.98全リセ等価黒字(5.6枚+62万)</div>
+        </div>
+        <div class="kpi">
+          <div class="k-lbl">保通協 模擬検定PASS</div>
+          <div class="k-val">S1 26.5% / S6 10%</div>
+          <div class="k-sub">400G短期NG 17〜19%へ激減突破</div>
+        </div>
+      </section>
+
+      <!-- Game Flow -->
+      <section class="flow-box">
+        <div class="sec-head">ゲームフロー <small>どこを打っても「次の1Gに意味がある」濃密な叩きどころ構成</small></div>
+        <div class="flow-steps">
+          <div class="f-node">
+            <div class="fn-t">通常時（40G周期）</div>
+            <div class="fn-d">10.8%チャンス周期(pt×2)<br>ボム削減＆-7Lv救済<br>天井25周期(朝イチ15周期)</div>
+          </div>
+          <div class="arrow">▶</div>
+          <div class="f-node prep">
+            <div class="fn-t">少女準備中… (4G)</div>
+            <div class="fn-d">AT減算停止・原作掛け合い<br>再戦時<b>設定示唆セリフ</b>解禁<br>強異変で<b>隠し即勝利!!</b></div>
+          </div>
+          <div class="arrow">▶</div>
+          <div class="f-node duel">
+            <div class="fn-t">6ボス戦 → 姉妹喧嘩</div>
+            <div class="fn-d">全6ボス固有ギミックバトル<br>撃破で0G連SCB上乗せ!<br>6面後<b>白7vs黄7(50%)</b></div>
+          </div>
+          <div class="arrow">▶</div>
+          <div class="f-node ex">
+            <div class="fn-t">EXフラン → 新・禁忌RT</div>
+            <div class="fn-d">純増3.60枚(1.5倍)へ加速!<br>撃破で<b>新・禁忌RT(4セット)</b><br>完走後ツラヌキ50%ループ</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 Core Features -->
+      <section>
+        <div class="sec-head">正規版 Ver.1.3（アルファ版1.0）を象徴する4大コアギミック</div>
+        <div class="feat-grid">
+          <div class="feat orange">
+            <div class="ft-t">① バトル前準備区間『少女準備中…』<span>4G・AT減算停止</span></div>
+            <div class="ft-d">
+              通常テーブル4G間で<b>原作掛け合い会話</b>が展開！同一キャラ2戦目以降の再戦時は<b>設定示唆セリフ（奇偶・高設定・2以上・456・6濃厚）</b>が解禁。レア役で不意打ち先制ダメージ、さらに<b>強異変目成立時はレア役隠しで唐突な即勝利（「用事を思い出した」「面倒になった」／金文字勝利確定!!）＆報酬優遇</b>！
+            </div>
+          </div>
+          <div class="feat gold">
+            <div class="ft-t">② 0G連『真・姉妹喧嘩バトル』<span>白7 vs 黄7・10先</span></div>
+            <div class="ft-d">
+              6面レミリア自力撃破SCB後に毎回突入！レバーごとに完全50%で<b>白7(レミリア)</b>か<b>背後LED発光の黄7(フラン)</b>が揃い100ダメ応酬。黄7勝利でEX突入、白7勝利で6面再戦（<b>双方の被弾ダメがそのまま残存！</b>）。プラス域はフラン勝利、深いマイナス域はレミリア勝利でSCBループの方が高期待値になる逆転心理が熱い！
+            </div>
+          </div>
+          <div class="feat">
+            <div class="ft-t">③ 最上位特化『新・禁忌（RT4セット）』<span>平均+130G</span></div>
+            <div class="ft-d">
+              突入1G目<b>1%プチュンで一撃+400G!!</b> 通常99%はメダル消費0枚の<b>現状維持RT×4セット（平均20G）</b>。初期カード<b>[+10/+30/+50G]</b>に対し、レア役で10か30がランダム1ランク昇格（<b>[10,50,50]の爆弾3択!!</b>）、3枚ベルナビ(1/5)でカード獲得！検定400G突破と中毒性を両立。
+            </div>
+          </div>
+          <div class="feat violet">
+            <div class="ft-t">④ 新フリーズ『紅魔館への招待』<span>異変目2連・約1/41,943</span></div>
+            <div class="ft-d">
+              通常時・AT1〜2面発生時は<b>3面・美鈴AT直行＋200G(AT中+150G)＆無敵美鈴バトル</b>へ招待！AT3面以降なら<b>+150G＆現在ボスの無敵バトル即突入</b>。無敵バトルは敗北なし＆AT減算停止のため、<b>長引くほどメダルが増え続ける実質上乗せタイム</b>に！
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Spec Table -->
+      <section class="panel">
+        <div class="sec-head">設定1〜6 確定スペック＆実戦値 <small>実機HTML直接計測（1日10,000G・S1/S2各1,500万G, S3〜S6各1,000万G）</small></div>
+        <table>
+          <thead>
+            <tr>
+              <th>設定</th><th>AT初当たり</th><th>10,000G機械割</th><th>勝率</th><th>平均MY</th><th>-3,000枚率</th><th>通常周期 Lv1〜4計</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><b>設定1</b></td><td>1 / 272.5</td><td><b>98.15%</b></td><td>42.7%</td><td>3,826枚</td><td>29.9%</td><td>80 / 1000</td></tr>
+            <tr><td><b>設定2</b></td><td>1 / 267.0</td><td><b>98.12〜98.9%</b></td><td>42.6%</td><td>3,749枚</td><td>28.6%</td><td>79 / 1000（5倍優遇）</td></tr>
+            <tr><td><b>設定3</b></td><td>1 / 234.3</td><td><b>102.64%</b></td><td>56.0%</td><td>4,247枚</td><td>15.8%</td><td>126 / 1000</td></tr>
+            <tr><td><b>設定4</b></td><td>1 / 212.0</td><td><b>105.25%</b></td><td>65.1%</td><td>4,487枚</td><td>10.8%</td><td>164 / 1000</td></tr>
+            <tr><td><b>設定5</b></td><td>1 / 183.6</td><td><b>109.31%</b></td><td>79.7%</td><td>4,985枚</td><td>2.7%</td><td>226 / 1000</td></tr>
+            <tr class="s6"><td><b>設定6</b></td><td>1 / 159.7</td><td><b>112.98%</b></td><td>89.2%</td><td>5,477枚</td><td>0.9%</td><td>285 / 1000</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Hall Merits -->
+      <section class="merit-grid">
+        <div class="merit-card">
+          <div class="m-t">① 高設定を使っても黒字の黄金バランス</div>
+          <div class="m-d">8,000G毎日全リセ営業で、<b>ベタピン+67.3万円／メリハリ配分(平均1.98)でも+39.3万円黒字</b>。店がイベント日に安心して4・5・6を使える＝稼働が長持ち！</div>
+        </div>
+        <div class="merit-card">
+          <div class="m-t">② 通常時マンネリ解消＆初当たり軽快</div>
+          <div class="m-d">全周期一律<b>10.8%チャンスステージ（32G pt2倍）</b>により、どの周期からも自力突破のワクワクあり。5の倍数重複時は激アツの超チャンス周期に！</div>
+        </div>
+        <div class="merit-card">
+          <div class="m-t">③ 完全駆け抜け二段構え救済</div>
+          <div class="m-d">バトル未突入0G時は<b>救済ルーミア戦→敗北しても反省会10G（異変目で引き戻し）</b>を標準装備。初当たり後のストレスを極限まで軽減。</div>
+        </div>
+      </section>
+    
+      <section style="background:linear-gradient(90deg,rgba(127,29,29,0.35),rgba(113,63,18,0.35));border:1px solid rgba(250,204,21,0.5);border-radius:8px;padding:7px 10px;font-size:9.5px;color:#fef3c7;line-height:1.45;">
+        <b>🎰 アルファ版1.0 共通21コマ実機リール＆白7透過LEDギミック搭載：</b>
+        赤7＝博麗霊夢 ／ <b>白7＝レミリア → 上位EX・姉妹喧嘩で背面LED黄透過『黄7・フランドール』へ変貌！</b> ／ BAR＝霧雨魔理沙 ／ 特殊(#20)＝紅霧異変。<br>
+        ベル×5・リプレイ×5（全5ライン100%引き込み）＆チェリー×4（#2/#8/#12/#18・ハズレ時100%蹴り／成立時100%角停止）。操作：<b>[Space]</b>回転・停止／<b>[Z][X][C]</b>任意順目押し。
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <span>『東方回胴録 〜紅魔郷〜』正規版 Ver.1.3（アルファ版1.0 決定稿）機種パンフレット</span>
+      <span>※東方Project（上海アリス幻樂団）二次創作オリジナルスマスロ企画</span>
+    </footer>
+  </article>
+</body>
+</html>

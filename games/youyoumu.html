@@ -1,0 +1,3466 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>東方回胴録 〜妖々夢〜【アルファ版1.0】21コマ回転リール＆実目押し対応版</title>
+<style>
+  :root {
+    --bg: #080914;
+    --bg-panel: #101326;
+    --bg-card: #171b34;
+    --bg-card-hi: #212749;
+    --border: #2e3761;
+    --text: #f3f4ff;
+    --text-dim: #9aa5cc;
+    --sakura: #f472b6;
+    --sakura-hi: #fbcfe8;
+    --sakura-dark: #9d174d;
+    --ice: #38bdf8;
+    --ice-hi: #bae6fd;
+    --gold: #f5c542;
+    --emerald: #34d399;
+    --violet: #c084fc;
+    --orange: #fb923c;
+    --crimson: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: radial-gradient(circle at top center, #1e1638 0%, #0d1024 45%, var(--bg) 82%);
+    color: var(--text);
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    line-height: 1.45;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    font-family: inherit;
+    color: inherit;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    border-radius: 8px;
+    transition: transform 0.06s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  button:hover { background: var(--bg-card-hi); border-color: #6373b8; }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .app {
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 10px 12px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sakura-flash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0;
+    background: radial-gradient(circle at center, rgba(244,114,182,0.55) 0%, rgba(192,132,252,0.35) 50%, rgba(56,189,248,0.18) 100%);
+    transition: opacity 0.25s ease;
+  }
+  .sakura-flash.active { opacity: 1; }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: linear-gradient(90deg, rgba(157,23,77,0.40), rgba(16,19,38,0.96) 48%, rgba(14,116,144,0.26));
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand h1 { font-size: 1.06rem; font-weight: 800; letter-spacing: 0.03em; color: #fff; }
+  .ver-badge {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(244,114,182,0.22);
+    border: 1px solid var(--sakura);
+    color: var(--sakura-hi);
+    font-weight: 700;
+  }
+  .state-pill {
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    letter-spacing: 0.04em;
+  }
+  .state-normal { color: #cbd5e1; background: rgba(148,163,184,0.12); }
+  .state-sakura { color: #fbcfe8; background: rgba(244,114,182,0.26); box-shadow: 0 0 10px rgba(244,114,182,0.35); }
+  .state-big { color: #fde047; background: rgba(234,179,8,0.22); box-shadow: 0 0 10px rgba(250,204,21,0.35); }
+  .state-sbig { color: #fef08a; background: linear-gradient(90deg, rgba(234,179,8,0.32), rgba(244,114,182,0.36)); box-shadow: 0 0 14px rgba(244,114,182,0.45); }
+  .state-reg { color: var(--ice-hi); background: rgba(56,189,248,0.22); }
+  .state-at { color: var(--gold); background: rgba(245,197,66,0.18); }
+  .state-break { color: var(--violet); background: rgba(192,132,252,0.24); box-shadow: 0 0 12px rgba(192,132,252,0.4); }
+  .state-mankai { color: #fda4af; background: linear-gradient(90deg, rgba(244,114,182,0.32), rgba(192,132,252,0.32)); box-shadow: 0 0 14px rgba(244,114,182,0.45); }
+  .state-challenge { color: #fde047; background: rgba(251,146,60,0.26); box-shadow: 0 0 12px rgba(251,146,60,0.4); }
+
+  .top-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .ctl-group {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: rgba(0,0,0,0.32); padding: 3px 5px;
+    border-radius: 8px; border: 1px solid var(--border);
+  }
+  .ctl-group span { font-size: 0.72rem; color: var(--text-dim); margin: 0 4px 0 2px; }
+  .set-btn { width: 26px; height: 26px; font-size: 0.78rem; font-weight: 700; border-radius: 6px; padding: 0; }
+  .set-btn.active { background: var(--sakura-dark); border-color: var(--sakura); color: #fff; }
+  .skill-btn { padding: 4px 8px; font-size: 0.74rem; font-weight: 700; border-radius: 6px; }
+  .skill-btn.active { background: rgba(56,189,248,0.28); border-color: var(--ice); color: #fff; }
+  .tool-btn { padding: 6px 10px; font-size: 0.78rem; font-weight: 700; }
+  .tool-btn.active { background: rgba(52,211,153,0.22); border-color: var(--emerald); color: #a7f3d0; }
+  .tool-btn.graph-btn { background: rgba(56,189,248,0.18); border-color: var(--ice); color: var(--ice-hi); }
+  .tool-btn.reset-morning-btn { background: rgba(244,114,182,0.16); border-color: var(--sakura); color: var(--sakura-hi); }
+
+  .grid { display: grid; grid-template-columns: 315px minmax(0, 1fr) 330px; gap: 10px; align-items: start; }
+  @media (max-width: 1120px) { .grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .panel-title {
+    font-size: 0.82rem; font-weight: 800; color: var(--ice-hi);
+    letter-spacing: 0.04em; border-bottom: 1px solid var(--border);
+    padding-bottom: 6px; display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .stat-box {
+    background: var(--bg-card); border: 1px solid rgba(99,115,184,0.25);
+    border-radius: 8px; padding: 7px 9px;
+  }
+  .stat-box .lbl { font-size: 0.68rem; color: var(--text-dim); }
+  .stat-box .val { font-size: 0.96rem; font-weight: 800; margin-top: 1px; }
+  .val-pos { color: var(--emerald); }
+  .val-neg { color: var(--crimson); }
+  .val-gold { color: var(--gold); }
+  .val-sakura { color: var(--sakura); }
+  .val-ice { color: var(--ice); }
+
+  .subcard {
+    background: var(--bg-card); border: 1px solid rgba(99,115,184,0.28);
+    border-radius: 10px; padding: 9px 10px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .subcard-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 800; }
+  .bar-track {
+    width: 100%; height: 11px; background: rgba(0,0,0,0.45);
+    border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08);
+  }
+  .bar-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.16s ease; }
+  .bar-ice { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+  .bar-gold { background: linear-gradient(90deg, #d97706, #fde047); }
+  .bar-sakura { background: linear-gradient(90deg, #db2777, #f472b6, #fbcfe8); }
+  .bar-rainbow { background: linear-gradient(90deg, #f472b6, #f5c542, #34d399, #38bdf8, #c084fc); }
+  .bar-hp { background: linear-gradient(90deg, #dc2626, #fb923c, #facc15); }
+  .bar-shield { background: linear-gradient(90deg, #0ea5e9, #a5f3fc); }
+
+  .haru-card { background: linear-gradient(135deg, rgba(157,23,77,0.18), rgba(23,27,52,0.96)); border-color: rgba(244,114,182,0.38); }
+  .haru-card.full { border-color: #f472b6; box-shadow: 0 0 14px rgba(244,114,182,0.45); }
+  .haru-lamp-badge { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; font-weight: 800; border: 1px solid rgba(255,255,255,0.2); }
+
+  /* Center Monitor */
+  .monitor {
+    background: linear-gradient(180deg, #131730 0%, #0d1022 100%);
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; display: flex; flex-direction: column; gap: 11px; min-height: 455px;
+  }
+  .monitor.sakura-stage-bg {
+    background: linear-gradient(180deg, #2d142c 0%, #17122a 60%, #0d1022 100%);
+    border-color: #f9a8d4; box-shadow: 0 0 18px rgba(244,114,182,0.22) inset;
+  }
+  .monitor.mankai-bg {
+    background: linear-gradient(180deg, #321030 0%, #1b0c2b 55%, #0e1022 100%);
+    border-color: var(--sakura); box-shadow: 0 0 22px rgba(244,114,182,0.26) inset;
+  }
+  .monitor.sbig-bg {
+    background: linear-gradient(180deg, #38230c 0%, #2a1230 55%, #120d22 100%);
+    border-color: var(--gold); box-shadow: 0 0 22px rgba(245,197,66,0.28) inset;
+  }
+  .monitor.break-bg {
+    background: linear-gradient(180deg, #21123a 0%, #110d26 100%);
+    border-color: var(--violet); box-shadow: 0 0 18px rgba(192,132,252,0.22) inset;
+  }
+  .monitor.big-bg { background: linear-gradient(180deg, #2c210b 0%, #161224 100%); border-color: var(--gold); }
+  .monitor.reg-bg { background: linear-gradient(180deg, #0c2638 0%, #101428 100%); border-color: var(--ice); }
+
+  .stage-banner {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    background: rgba(0,0,0,0.34); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px; padding: 9px 12px;
+  }
+  .stage-title { font-size: 1.04rem; font-weight: 900; }
+  .stage-sub { font-size: 0.78rem; color: var(--text-dim); }
+
+  .nav-strip {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, rgba(244,114,182,0.35), rgba(245,197,66,0.35), rgba(56,189,248,0.35));
+    border: 1px solid #fef08a;
+    color: #fff;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.7);
+  }
+  .nav-strip.show { display: flex; }
+
+  .reel-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 10px;
+  }
+  .reel-cell {
+    background: linear-gradient(180deg, #1a2040 0%, #101429 100%);
+    border: 1px solid rgba(148,163,184,0.22); border-radius: 8px; height: 64px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 1.15rem; letter-spacing: 0.04em;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+  }
+  .reel-cell .reel-sub { font-size: 0.65rem; font-weight: 700; opacity: 0.82; margin-top: 2px; }
+
+  .flag-banner {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    padding: 8px 12px; border-radius: 10px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+  }
+  .flag-name { font-size: 0.96rem; font-weight: 900; }
+  .flag-effect { font-size: 0.84rem; font-weight: 700; color: var(--gold); }
+
+  .mode-box {
+    background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1;
+  }
+  .boss-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+  .boss-name { font-size: 1.12rem; font-weight: 900; color: #fff; }
+  .boss-tag {
+    font-size: 0.74rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    background: rgba(56,189,248,0.18); border: 1px solid var(--ice); color: var(--ice-hi);
+  }
+  .boss-gimmick {
+    font-size: 0.78rem; color: var(--sakura-hi);
+    background: rgba(244,114,182,0.12); border: 1px solid rgba(244,114,182,0.28);
+    padding: 6px 9px; border-radius: 7px;
+  }
+  .danmaku-box {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.42);
+    border-radius: 8px; padding: 7px 10px; font-size: 0.8rem; font-weight: 800;
+  }
+  .at-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  @media (max-width: 600px) { .at-metrics { grid-template-columns: repeat(2, 1fr); } }
+  .at-chip {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px; padding: 6px 8px; text-align: center;
+  }
+  .at-chip .lbl { font-size: 0.66rem; color: var(--text-dim); }
+  .at-chip .val { font-size: 0.94rem; font-weight: 900; margin-top: 1px; }
+
+  .break-banner {
+    background: linear-gradient(90deg, rgba(192,132,252,0.28), rgba(244,114,182,0.22));
+    border: 1px solid var(--violet); border-radius: 8px; padding: 7px 10px;
+    font-size: 0.8rem; font-weight: 800; color: #f3e8ff;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  }
+  .winning-banner {
+    background: linear-gradient(90deg, rgba(245,197,66,0.28), rgba(244,114,182,0.24));
+    border: 1px solid var(--gold); border-radius: 8px; padding: 8px 10px;
+    font-size: 0.84rem; font-weight: 800; color: #fef08a;
+  }
+  .sakura-stage-banner {
+    background: linear-gradient(90deg, rgba(244,114,182,0.32), rgba(251,207,232,0.16));
+    border: 1px solid var(--sakura); border-radius: 8px; padding: 8px 10px;
+    font-size: 0.84rem; font-weight: 800; color: #fbcfe8;
+  }
+
+  .narrative {
+    font-size: 0.85rem; color: #e2e8f0;
+    background: rgba(255,255,255,0.03); border-left: 3px solid var(--sakura);
+    padding: 7px 10px; border-radius: 0 7px 7px 0; min-height: 40px;
+  }
+
+  .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .lever-btn {
+    flex: 1; min-width: 210px; padding: 15px 18px;
+    font-size: 1.06rem; font-weight: 900; letter-spacing: 0.04em;
+    background: linear-gradient(135deg, #be185d 0%, #db2777 45%, #0284c7 100%);
+    border: 1px solid #f9a8d4; color: #fff; border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(219,39,119,0.34);
+  }
+  .lever-btn:hover { background: linear-gradient(135deg, #db2777 0%, #ec4899 45%, #0ea5e9 100%); border-color: #fff; }
+  .quick-bonus-btn {
+    padding: 14px 14px; font-size: 0.84rem; font-weight: 800;
+    background: rgba(245,197,66,0.18); border-color: var(--gold); color: #fef08a; border-radius: 12px;
+  }
+
+  .batch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .batch-btn {
+    padding: 8px 6px; font-size: 0.78rem; font-weight: 800;
+    background: rgba(56,189,248,0.12); border-color: rgba(56,189,248,0.42); color: var(--ice-hi);
+  }
+  .debug-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+  .dbg-btn { padding: 6px 6px; font-size: 0.73rem; font-weight: 700; }
+  .dbg-btn.sakura { border-color: rgba(244,114,182,0.5); color: var(--sakura-hi); }
+  .dbg-btn.gold { border-color: rgba(245,197,66,0.5); color: #fef08a; }
+  .dbg-btn.ice { border-color: rgba(56,189,248,0.5); color: var(--ice-hi); }
+  .dbg-btn.danger { border-color: rgba(251,113,133,0.5); color: #fecdd3; }
+
+  .log-box {
+    height: 310px; overflow-y: auto; background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px;
+    font-size: 0.74rem; display: flex; flex-direction: column; gap: 4px;
+  }
+  .log-item { padding: 3px 5px; border-radius: 4px; border-left: 2px solid transparent; }
+  .log-normal { color: #cbd5e1; border-left-color: #475569; }
+  .log-rare { color: #93c5fd; border-left-color: var(--ice); background: rgba(56,189,248,0.06); }
+  .log-bonus { color: #fde047; border-left-color: var(--gold); background: rgba(245,197,66,0.09); font-weight: 700; }
+  .log-at { color: #fdba74; border-left-color: var(--orange); background: rgba(251,146,60,0.08); }
+  .log-break { color: #e9d5ff; border-left-color: var(--violet); background: rgba(192,132,252,0.12); font-weight: 700; }
+  .log-mankai { color: #fbcfe8; border-left-color: var(--sakura); background: rgba(244,114,182,0.16); font-weight: 800; }
+
+  .spec-note {
+    font-size: 0.72rem; color: var(--text-dim); background: var(--bg-panel);
+    border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px;
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
+  }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(4,6,14,0.82); z-index: 1000;
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: min(920px, 100%); background: var(--bg-panel); border: 1px solid var(--sakura);
+    border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; }
+  .graph-canvas-wrap {
+    width: 100%; height: 340px; background: #070912; border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+  }
+  #slumpCanvas { width: 100%; height: 100%; display: block; }
+
+/* === SERIES COMMON 21-KOMA ROTATING REEL UNIT (ALPHA 1.0) === */
+.reel21-shell {
+  background: linear-gradient(180deg, #0b0d18 0%, #151829 50%, #090b14 100%);
+  border: 2px solid rgba(251, 191, 36, 0.45);
+  border-radius: 12px;
+  padding: 8px 10px 9px;
+  margin-bottom: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), inset 0 0 18px rgba(0, 0, 0, 0.7);
+  position: relative;
+  user-select: none;
+}
+.reel21-shell.led-ex-active {
+  border-color: var(--r21-ex-color, #facc15);
+  box-shadow: 0 0 22px var(--r21-ex-glow, rgba(250, 204, 21, 0.55)), inset 0 0 20px var(--r21-ex-glow, rgba(250, 204, 21, 0.25));
+}
+.reel21-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 0.72rem;
+  flex-wrap: wrap;
+}
+.reel21-title {
+  font-weight: 800;
+  color: #fde68a;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.reel21-led-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  background: rgba(255,255,255,0.08);
+  color: #cbd5e1;
+  border: 1px solid rgba(255,255,255,0.16);
+}
+.reel21-led-pill.ex-on {
+  background: var(--r21-ex-bg, rgba(250,204,21,0.28));
+  color: var(--r21-ex-color, #fef08a);
+  border-color: var(--r21-ex-color, #facc15);
+  animation: r21Pulse 0.7s infinite alternate;
+}
+@keyframes r21Pulse { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+.reel21-head-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.reel21-mode-btn {
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #bae6fd;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.reel21-mode-btn.instant {
+  background: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.4);
+  color: #cbd5e1;
+}
+.reel21-nav-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 4px;
+  min-height: 20px;
+}
+.reel21-nav-cell {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 900;
+  border-radius: 4px;
+  padding: 1px 4px;
+  color: #64748b;
+  background: rgba(255,255,255,0.03);
+}
+.reel21-nav-cell.nav-on {
+  background: linear-gradient(90deg, rgba(250,204,21,0.28), rgba(249,115,22,0.3));
+  color: #fef08a;
+  border: 1px solid rgba(250,204,21,0.7);
+}
+.reel21-nav-cell.nav-danmaku {
+  background: rgba(244,63,94,0.3);
+  color: #fecdd3;
+  border: 1px solid #fb7185;
+}
+.reel21-canvas-wrap {
+  position: relative;
+  width: 100%;
+  background: #04050a;
+  border: 2px solid #334155;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: inset 0 12px 22px rgba(0,0,0,0.85), inset 0 -12px 22px rgba(0,0,0,0.85);
+}
+#reel21Canvas {
+  display: block;
+  width: 100%;
+  height: 192px;
+  cursor: pointer;
+}
+.reel21-danmaku-banner {
+  display: none;
+  margin-top: 5px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(225,29,72,0.28), rgba(168,85,247,0.28));
+  border: 1px solid #f43f5e;
+  color: #ffe4e6;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-align: center;
+}
+.reel21-danmaku-banner.show { display: block; }
+.reel21-stops {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 7px;
+}
+.reel21-stop-btn {
+  padding: 8px 6px;
+  border-radius: 8px;
+  border: 1.5px solid #475569;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  color: #94a3b8;
+  font-size: 0.78rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.05s, box-shadow 0.12s, background 0.12s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+.reel21-stop-btn .sub { font-size: 0.63rem; font-weight: 700; opacity: 0.85; margin-top: 2px; }
+.reel21-stop-btn.spinning {
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  border-color: #fca5a5;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
+}
+.reel21-stop-btn.spinning:hover { filter: brightness(1.12); }
+.reel21-stop-btn.spinning:active { transform: translateY(1px); }
+.reel21-stop-btn.stopped {
+  background: linear-gradient(180deg, #14532d 0%, #052e16 100%);
+  border-color: #4ade80;
+  color: #bbf7d0;
+}
+.reel21-foot {
+  margin-top: 5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.67rem;
+  color: #94a3b8;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+
+.portal-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.22);
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 0.72rem;
+  font-weight: 800;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+.portal-back-link:hover {
+  background: rgba(251,191,36,0.2);
+  border-color: #fbbf24;
+  color: #fef08a;
+}
+
+</style>
+</head>
+<body>
+<div id="sakuraFlash" class="sakura-flash"></div>
+
+<div class="app">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <a class="portal-back-link" href="../index.html">🏠 機種一覧へ</a>
+      <h1>🌸 東方回胴録 〜妖々夢〜</h1>
+      <span class="ver-badge">妖々夢 アルファ版1.0 / 決定稿 Ver.3.2（21コマ実目押し＆紫7LED搭載）</span>
+      <span id="statePill" class="state-pill state-normal">通常時</span>
+    </div>
+    <div class="top-controls">
+      <div class="ctl-group">
+        <span>設定</span>
+        <button class="set-btn active" data-set="1">1</button>
+        <button class="set-btn" data-set="2">2</button>
+        <button class="set-btn" data-set="3">3</button>
+        <button class="set-btn" data-set="4">4</button>
+        <button class="set-btn" data-set="5">5</button>
+        <button class="set-btn" data-set="6">6</button>
+      </div>
+      <div class="ctl-group">
+        <span>弾幕目押し</span>
+        <button class="skill-btn" data-skill="right" title="右打ち救済：1コマ50%/2コマ75%/3コマ90%(平均64.8%)">右打ち 65%</button>
+        <button class="skill-btn" data-skill="mid" title="中級：1コマのみ右打ち逃げ50%、2/3コマ左100%(75%)">ビタ逃げ 75%</button>
+        <button class="skill-btn active" data-skill="full" title="上級：全カットイン左ガチ目押し100%">完全 100%</button>
+        <button class="skill-btn" data-skill="free" title="左フリー打ち(約7.9%)">左フリー</button>
+      </div>
+      <button id="btnMorningReset" class="tool-btn reset-morning-btn" title="朝イチ設定変更（桜の下30%突入・15周期天井ATのみ）">朝イチリセット</button>
+      <button id="btnAuto" class="tool-btn">自動 [A]</button>
+      <button id="btnFast" class="tool-btn">高速 [F]</button>
+      <button id="btnGraph" class="tool-btn graph-btn">グラフ [G]</button>
+    </div>
+  </header>
+
+  <!-- Main 3-Column Layout -->
+  <div class="grid">
+    <!-- Left Column -->
+    <aside class="panel">
+      <div class="panel-title">
+        <span>遊技データ（ホッパーなし自動BET）</span>
+        <span id="lblCeilingMode" style="font-size:0.72rem;color:var(--sakura-hi);">通常25周期</span>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="lbl">総回転数 / 通常G</div>
+          <div id="stSpins" class="val">0G (通常0G)</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">差枚数 / 実測機械割</div>
+          <div id="stDiffRtp" class="val">±0枚 (---%)</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">BIG(2枚掛150枚) / SBIG</div>
+          <div id="stBig" class="val val-gold">0回 (---) SB0</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">REG春雪(2枚掛56枚)</div>
+          <div id="stReg" class="val val-ice">0回 (---)</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">AT初当り (満開 / 貫通)</div>
+          <div id="stAt" class="val val-sakura">0回 (---)</div>
+        </div>
+        <div class="stat-box">
+          <div class="lbl">有利区間差枚 / 通常ベース</div>
+          <div id="stAdvBase" class="val">0/+2400 | 35.0G</div>
+        </div>
+      </div>
+
+      <!-- 40G Cycle Card -->
+      <div class="subcard">
+        <div class="subcard-head">
+          <span id="cycTitle">❄️ 通常40G周期システム</span>
+          <span id="cycCount" style="color:var(--ice-hi);">1 / 25周期</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--text-dim);">
+          <span id="cycPhase">ポイント加算区間 (0/32G)</span>
+          <span id="cycPts" style="color:#fff;font-weight:800;">0pt (Lv0)</span>
+        </div>
+        <div class="bar-track"><div id="cycPtsBar" class="bar-fill bar-ice"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.71rem;color:var(--text-dim);">
+          <span id="cycCarry">次回持ち越し: 0pt</span>
+          <span id="cycHint" style="color:var(--gold);">目標Lv示唆: なし</span>
+        </div>
+      </div>
+
+      <!-- Haru-Atsume Saigyou Ayakashi Lamp -->
+      <div id="haruCard" class="subcard haru-card">
+        <div class="subcard-head">
+          <span>🌸 西行妖ランプ（春集め）</span>
+          <span id="haruLampBadge" class="haru-lamp-badge">蕾 (0pt)</span>
+        </div>
+        <div class="bar-track"><div id="haruBar" class="bar-fill bar-sakura"></div></div>
+        <div id="haruNote" style="font-size:0.71rem;color:var(--text-dim);">
+          25周期天井で+20〜100pt！100pt到達で次回AT『西行妖満開フリーズ』→ 満開EX紫(ストック1)直行！
+        </div>
+      </div>
+
+      <!-- Setting Spec Card -->
+      <div class="subcard" style="font-size:0.72rem;color:var(--text-dim);gap:3px;">
+        <div style="color:var(--ice-hi);font-weight:800;">📊 Ver.3.1 確定スペック（基準A・1日実戦割）</div>
+        <div id="lblSettingSpec">設定1：フリー97.3% / 75% 99.9% / 完全101.9% (一閃チャージ込)</div>
+        <div>弾幕をよけろ！：中段1コマ(50%) / 上中2コマ(35%) / 枠内3コマ(15%)</div>
+        <div>通常ベース：約<b>35.0G/50枚</b> ／ 純増：AT <b>1.1枚</b>・満開 <b>2.5枚</b></div>
+      </div>
+    </aside>
+
+    <!-- Center Column -->
+    <main class="panel" style="padding:10px;">
+      <div id="monitor" class="monitor">
+        <div class="stage-banner">
+          <div>
+            <div id="monTitle" class="stage-title">❄️ 白玉楼への道 〜通常時〜</div>
+            <div id="monSub" class="stage-sub">40G周期ポイント加算＆2枚掛けリアルBIG/REG抽選中</div>
+          </div>
+          <div id="monRightBadge" style="font-size:0.82rem;font-weight:800;color:var(--gold);">クレジット: 50</div>
+        </div>
+
+        <!-- Special Nav Strip (e.g. Left-1st Nav on Youmu Tsuranuki!) -->
+        <div id="navStrip" class="nav-strip"></div>
+
+        <!-- 3-Reel Strip -->
+        
+<!-- === SERIES COMMON 21-KOMA ROTATING REEL UNIT (ALPHA 1.0) === -->
+<div id="reel21Shell" class="reel21-shell">
+  <div class="reel21-head">
+    <div class="reel21-title">
+      <span>🎰 21コマ実機リール｜妖々夢 α1.0</span>
+      <span id="r21LedPill" class="reel21-led-pill">白7通常</span>
+    </div>
+    <div class="reel21-head-tools">
+      <span id="r21SlipInfo" style="color:#cbd5e1;font-weight:700;">停止待機中</span>
+      <button id="r21ModeBtn" class="reel21-mode-btn" title="60fps目押し回転モードとワンキー即時モードを切替">回転目押し: ON</button>
+    </div>
+  </div>
+  <div class="reel21-nav-bar">
+    <div id="r21Nav0" class="reel21-nav-cell">LEFT [Z]</div>
+    <div id="r21Nav1" class="reel21-nav-cell">CENTER [X]</div>
+    <div id="r21Nav2" class="reel21-nav-cell">RIGHT [C]</div>
+  </div>
+  <div class="reel21-canvas-wrap">
+    <canvas id="reel21Canvas" width="540" height="192"></canvas>
+  </div>
+  <div id="r21DanmakuBanner" class="reel21-danmaku-banner"></div>
+  <div class="reel21-stops">
+    <button id="r21Stop0" class="reel21-stop-btn" type="button">STOP 左 [Z]<span class="sub" id="r21StopSub0">待機</span></button>
+    <button id="r21Stop1" class="reel21-stop-btn" type="button">STOP 中 [X]<span class="sub" id="r21StopSub1">待機</span></button>
+    <button id="r21Stop2" class="reel21-stop-btn" type="button">STOP 右 [C]<span class="sub" id="r21StopSub2">待機</span></button>
+  </div>
+  <div class="reel21-foot">
+    <span>操作：[Space] 回転→順次停止 ／ [Z][X][C] 任意順目押し（右第1停止も可）</span>
+    <span id="r21ArrayInfo">4コマスベリ制御・全21コマ</span>
+  </div>
+</div>
+
+        <div class="reel-strip" style="display:none;">
+          <div id="reel0" class="reel-cell">❄️<div class="reel-sub">LEFT</div></div>
+          <div id="reel1" class="reel-cell">🌸<div class="reel-sub">CENTER</div></div>
+          <div id="reel2" class="reel-cell">⚔️<div class="reel-sub">RIGHT</div></div>
+        </div>
+
+        <!-- Flag Result Banner -->
+        <div class="flag-banner">
+          <div id="flagName" class="flag-name">待機中（BET / レバーオンで開始）</div>
+          <div id="flagEffect" class="flag-effect">ワンキー自動BET対応</div>
+        </div>
+
+        <!-- Dynamic Mode Box -->
+        <div id="modeBox" class="mode-box"></div>
+
+        <!-- Narrative -->
+        <div id="narrative" class="narrative">
+          『東方回胴録 〜妖々夢〜』アルファ版1.0（決定稿Ver.3.2・21コマ実目押し対応）へようこそ！[Space] または下のボタンで遊技を開始してください。
+        </div>
+      </div>
+
+      <!-- Primary Controls -->
+      <div class="action-row">
+        <button id="btnLever" class="lever-btn">🎰 BET / レバーオン [Space]</button>
+        <button id="btnQuickBonus" class="quick-bonus-btn" style="display:none;">⚡ ボーナス一括消化 [C]</button>
+      </div>
+    </main>
+
+    <!-- Right Column -->
+    <aside class="panel">
+      <div class="panel-title">
+        <span>高速シミュレーション＆デバッグ</span>
+        <span style="font-size:0.7rem;color:var(--text-dim);">現在設定・目押し反映</span>
+      </div>
+
+      <div class="batch-grid">
+        <button id="btnBatch100" class="batch-btn">+100G</button>
+        <button id="btnBatch1000" class="batch-btn">+1,000G</button>
+        <button id="btnBatch10000" class="batch-btn">10,000G</button>
+      </div>
+
+      <div class="debug-grid">
+        <button id="dbgBig" class="dbg-btn gold">★ 即BIG(2枚掛)</button>
+        <button id="dbgReg" class="dbg-btn ice">❄️ 即REG(春雪)</button>
+        <button id="dbgSakura" class="dbg-btn sakura">🌸 即『桜の下』</button>
+        <button id="dbgAt" class="dbg-btn">⚔️ 即AT(1面レティ)</button>
+        <button id="dbgBreak" class="dbg-btn">💜 即ブレイク拘束</button>
+        <button id="dbgYuyuko" class="dbg-btn sakura">🌸 即6面 幽々子戦</button>
+        <button id="dbgMankai" class="dbg-btn sakura">🌌 即満開EX紫(st1)</button>
+        <button id="dbgSuperBig" class="dbg-btn gold">✨ 即境界スーパーBIG</button>
+        <button id="dbgTsuranuki" class="dbg-btn ice">⚡ 即妖夢一閃(貫通)</button>
+        <button id="dbgHaru100" class="dbg-btn sakura">🌸 春度100pt満開</button>
+        <button id="dbgFreeze" class="dbg-btn sakura">❄️ ロングフリーズ(春+100)</button>
+        <button id="dbgReset" class="dbg-btn danger">🗑 データリセット</button>
+      </div>
+
+      <div class="panel-title" style="margin-top:2px;">
+        <span>📜 遊技ログ（最新120件）</span>
+        <span id="lblLastDiff" style="font-size:0.72rem;color:var(--text-dim);"></span>
+      </div>
+      <div id="logBox" class="log-box"></div>
+    </aside>
+  </div>
+
+  <!-- Spec Footer -->
+  <footer class="spec-note">
+    <span>操作：[Space] 1G進行 ／ [A] 自動 ／ [F] 高速 ／ [G] スランプグラフ ／ [C] ボーナス一括 ／ [1〜6] 設定変更</span>
+    <span>『東方回胴録 〜妖々夢〜』アルファ版0.2（Ver.3.1：ベース35G・弾幕50/35/15%・桜の下40G・前後編スーパーBIG・妖夢一閃左①ナビ）</span>
+  </footer>
+</div>
+
+<!-- Slump Graph Modal -->
+<div id="graphModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div style="font-weight:900;font-size:1rem;">📈 リアルタイム スランプグラフ（妖々夢アルファ版0.2）</div>
+      <button id="btnCloseGraph" class="tool-btn">閉じる [G / Esc]</button>
+    </div>
+    <div id="graphSummary" style="font-size:0.8rem;color:var(--ice-hi);display:flex;flex-wrap:wrap;gap:14px;"></div>
+    <div class="graph-canvas-wrap">
+      <canvas id="slumpCanvas"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. VER.3.1 (ALPHA 0.2) CALIBRATED CONSTANTS
+  // =========================================================================
+  const PROB = {
+    Replay: 1 / 7.30,
+    Suika: 1 / 85.33,
+    TwoStageCherry: 1 / 50.0,     // シリーズ伝統：6/9弱(1/75), 2/9中(1/225), 1/9 3択強(1/450)
+    CommonStrongCherry: 1 / 800.0,
+    ChanceMe: 1 / 128.0,
+    WeakAnomaly: 1 / 256.0,
+    StrongAnomaly: 1 / 1024.0,    // シリーズ伝統：強異変目 1/1,024
+    // Normal Base = 35.0G / 50枚
+    NormalBell3: 0.165, // 通常時技術介入(6枚/1枚)込みでBase ~32.4G(S1)
+    NormalBellMiss1: 0.226,
+    // Normal AT 純増1.10枚/G
+    NormalATBell11: 0.244,
+    NormalATBell3: 0.256,
+    NormalATOneMedal: 0.100,
+    // 満開ラッシュ(最上位AT) 純増2.50枚/G
+    UpperATBell11: 0.384,
+    UpperATBell3: 0.216,
+    UpperATOneMedal: 0.080,
+    // リアルボーナス確率（設定1〜6・2枚掛け消化）
+    BigProb: [1 / 304.0, 1 / 290.0, 1 / 275.0, 1 / 260.0, 1 / 246.0, 1 / 234.0],
+    RegProb: [1 / 468.0, 1 / 428.0, 1 / 390.0, 1 / 354.0, 1 / 322.0, 1 / 292.0],
+    // 通常時ロングフリーズ（極低確率・機械割影響約+0.16%）
+    LongFreeze: 1 / 131072,
+  };
+
+  // 西行妖（春集め）マージン係数（設定1〜6）
+  const HARU_MARGIN = [0.18, 0.19, 0.21, 0.23, 0.25, 0.27];
+  const MANKAI_LOOP_RATE = 0.50;      // 満開ループ非撃破時ループ率（50%以上）
+  const TSURANUKI_BELL11_RATE = 0.80; // ツラヌキ11枚ベル突破率（70〜90%開発マージン・暫定80%）
+  const AT_ISSEN_CHARGE_PROB = 1 / 18; // AT中一閃チャージ1/18（次攻撃2.0倍）
+  const NORMAL_CUTIN_PROB = [1 / 30, 1 / 35, 1 / 42, 1 / 50, 1 / 60, 1 / 70]; // 通常時カットイン逆設定差(成功6枚/失敗1枚) // AT中『一閃チャージ』発生率（開発マージン・重複発生→次攻撃2.0倍）
+
+  const SETTING_SPEC_TEXT = [
+    '設定1：右打98.0% / 完全99.0% (通常カットイン1/30・検定PASS37%)',
+    '設定2：右打99.0% / 完全99.5% (通常カットイン1/35)',
+    '設定3：右打102.2% / 完全102.8% (通常カットイン1/42)',
+    '設定4：右打103.1% / 完全104.4% (通常カットイン1/50)',
+    '設定5：右打106.4% / 完全109.6% (通常カットイン1/60)',
+    '設定6：右打112.0% / 完全113.0% (通常カットイン1/70・400G NG 0%)',
+  ];
+
+  // 通常時 目標レベル振り分け（Lv1〜10, 各設定合計1000）
+  const NORMAL_WEIGHTS = [
+    [  0,   1,   3,   6,  10,  14],
+    [  1,   2,   5,   9,  14,  19],
+    [  2,   4,   8,  13,  19,  26],
+    [  3,   6,  11,  17,  25,  34],
+    [  5,   8,  15,  23,  32,  42],
+    [ 10,  14,  21,  30,  40,  50],
+    [245, 242, 235, 226, 216, 205],
+    [245, 242, 235, 226, 215, 204],
+    [245, 241, 234, 225, 215, 203],
+    [244, 240, 233, 225, 214, 203],
+  ];
+
+  const DMG_CFG = {
+    rep: 8.3, one: 17.0, b3: 10.1, b11: 14.2,
+    wk: 56, mid: 98, str: 165, wa: 245, sa: 460,
+    breakRareMult: 2.0, lettyRepMult: 2.6,
+    breakRareProb: 0.33, breakBell3Prob: 0.07,
+  };
+
+  const BOSSES = [
+    null,
+    { stage: 1, name: 'レティ・ホワイトロック', title: '1面：冬の忘れ物', mult: 1.85, shield: 0, gimmick: '❄️ 寒波演出：リプレイ2連続以上でダメージ2.6倍！' },
+    { stage: 2, name: '橙（チェン）', title: '2面：凶兆の黒猫', mult: 1.55, shield: 0, gimmick: '🐱 報酬優遇：討伐時にストック抽選＆春度＋5pt獲得抽選！' },
+    { stage: 3, name: 'アリス・マーガトロイド', title: '3面：七色の人形遣い', mult: 1.25, shield: 200, gimmick: '🎎 人形シールド：開始時に200ptバリア召喚（破壊後に本体HPへ）' },
+    { stage: 4, name: 'プリズムリバー三姉妹', title: '4面：騒霊楽団', mult: 1.05, shield: 0, gimmick: '🎻 三姉妹セッション：ベル2連続以上でコンボダメージ1.35倍！' },
+    { stage: 5, name: '魂魄妖夢', title: '5面：半分幻の庭師', mult: 0.95, shield: 0, gimmick: '⚔️ 斬撃カウンター：1枚役成立時の反撃ダメージが2.2倍！' },
+    { stage: 6, name: '西行寺幽々子', title: '6面：華胥の亡霊（難関）', mult: 0.45, shield: 0, gimmick: '🌸 死蝶の舞：HP常時全開1,000pt！撃破で『満開ラッシュ』＋EX紫(初期ストック1)へ！' },
+    { stage: 7, name: '八雲紫（EX）', title: 'EX：神隠しの主犯', mult: 0.40, shield: 0, gimmick: '🌌 境界のゆらぎ：毎G倍率15〜65%(平均40%)変動！自力/ボーナス撃破時のみ『境界スーパーBIG(+400枚)』獲得！' },
+  ];
+
+  const FLAG_META = {
+    Miss:               { label: '0枚ハズレ',           reels: ['・', '・', '・'],        color: '#94a3b8' },
+    OneMedal:           { label: '1枚役',               reels: ['1枚', '弾幕', '1枚'],    color: '#67e8f9' },
+    Replay:             { label: 'リプレイ',            reels: ['REP', 'REP', 'REP'],     color: '#38bdf8' },
+    Bell3:              { label: '3枚ベル',             reels: ['🔔', '🔔', '🔔'],        color: '#facc15' },
+    Bell11:             { label: '11枚ベル',            reels: ['🔔11', '🔔11', '🔔11'],  color: '#fde047' },
+    Bell15:             { label: '15枚ナビベル',        reels: ['🔔15', '🔔15', '🔔15'],  color: '#fef08a' },
+    Suika:              { label: 'スイカ',              reels: ['🍉', '🍉', '🍉'],        color: '#4ade80' },
+    WeakCherry:         { label: '弱チェリー',          reels: ['🍒', '・', '・'],        color: '#fb7185' },
+    MidCherry:          { label: '中チェリー(3択失敗)', reels: ['🍒', '🍒', '×'],         color: '#f472b6' },
+    ThreeStrongCherry:  { label: '中チェリー(3択成功!)', reels: ['🍒', '🍒', '🍒!'],      color: '#f43f5e' },
+    CommonStrongCherry: { label: '強チェリー',          reels: ['🍒強', '🍒', '🍒'],      color: '#fb7185' },
+    ChanceMe:           { label: 'チャンス目',          reels: ['⚡', 'BAR', '⚡'],        color: '#c084fc' },
+    WeakAnomaly:        { label: '弱異変目',            reels: ['👁', '異変', '👁'],       color: '#a855f7' },
+    StrongAnomaly:      { label: '強異変目',            reels: ['🌸異変', '🌸異変', '🌸異変'], color: '#f472b6' },
+    BIG:                { label: '★ BIGボーナス確定！', reels: ['白７', '白７', '白７'],  color: '#fde047' },
+    REG:                { label: '❄️ REG春雪ボーナス確定！', reels: ['白７', '白７', 'BAR'], color: '#38bdf8' },
+    SBIG:               { label: '✨ 境界スーパーBIG！', reels: ['🌌７', '🌌７', '🌌７'], color: '#fbcfe8' },
+    DanmakuOK:          { label: '⚔️ 弾幕回避成功！(白7ビタ)', reels: ['白７!', '回避', 'OK!'], color: '#34d399' },
+    DanmakuNG:          { label: '💥 弾幕被弾…(ビタ失敗)', reels: ['💥', '被弾', '1枚'],    color: '#fb7185' },
+    LeftNav:            { label: '⚡【左①ナビ】妖夢一閃！！', reels: ['①白７', '②🔔', '③🔔'], color: '#fef08a' },
+  };
+
+  function isRare(f) {
+    return f === 'Suika' || f === 'WeakCherry' || f === 'MidCherry' || f === 'ThreeStrongCherry'
+      || f === 'CommonStrongCherry' || f === 'ChanceMe' || f === 'WeakAnomaly' || f === 'StrongAnomaly';
+  }
+  function isStrongRare(f) {
+    return f === 'ThreeStrongCherry' || f === 'CommonStrongCherry' || f === 'WeakAnomaly' || f === 'StrongAnomaly';
+  }
+  function getPayout(f) {
+    if (f === 'Bell15') return 15;
+    if (f === 'Bell11') return 11;
+    if (f === 'OneMedal') return 1;
+    if (f === 'Miss') return 0;
+    return 3;
+  }
+  function getNormalPts(f) {
+    switch (f) {
+      case 'Replay': return 10;
+      case 'Bell3': case 'Bell11': return 20;
+      case 'Suika': case 'WeakCherry': return 50;
+      case 'ChanceMe': case 'MidCherry': return 100;
+      case 'ThreeStrongCherry': return 200;
+      case 'CommonStrongCherry': return 200;
+      case 'WeakAnomaly': return 300;
+      case 'StrongAnomaly': return 1000;
+      default: return 0;
+    }
+  }
+  function getBattleBaseDmg(f) {
+    switch (f) {
+      case 'Replay': return DMG_CFG.rep;
+      case 'OneMedal': return DMG_CFG.one;
+      case 'Bell3': return DMG_CFG.b3;
+      case 'Bell11': return DMG_CFG.b11;
+      case 'WeakCherry': case 'Suika': return DMG_CFG.wk;
+      case 'ChanceMe': case 'MidCherry': return DMG_CFG.mid;
+      case 'ThreeStrongCherry': case 'CommonStrongCherry': return DMG_CFG.str;
+      case 'WeakAnomaly': return DMG_CFG.wa;
+      case 'StrongAnomaly': return DMG_CFG.sa;
+      default: return 0;
+    }
+  }
+  function rollFlag(mode) {
+    const r = Math.random();
+    let c = 0;
+    c += PROB.StrongAnomaly; if (r < c) return 'StrongAnomaly';
+    c += PROB.WeakAnomaly; if (r < c) return 'WeakAnomaly';
+    c += PROB.CommonStrongCherry; if (r < c) return 'CommonStrongCherry';
+    c += PROB.ChanceMe; if (r < c) return 'ChanceMe';
+    c += PROB.Suika; if (r < c) return 'Suika';
+    c += PROB.TwoStageCherry;
+    if (r < c) {
+      const sr = Math.random();
+      if (sr < 1 / 9) return 'ThreeStrongCherry';
+      if (sr < 3 / 9) return 'MidCherry';
+      return 'WeakCherry';
+    }
+    c += PROB.Replay; if (r < c) return 'Replay';
+    if (mode === 'Normal') {
+      c += PROB.NormalBell3; if (r < c) return 'Bell3';
+      c += PROB.NormalBellMiss1; if (r < c) return 'OneMedal';
+      return 'Miss';
+    } else if (mode === 'UpperAT') {
+      c += PROB.UpperATBell11; if (r < c) return 'Bell11';
+      c += PROB.UpperATBell3; if (r < c) return 'Bell3';
+      c += PROB.UpperATOneMedal; if (r < c) return 'OneMedal';
+      return 'Miss';
+    } else {
+      c += PROB.NormalATBell11; if (r < c) return 'Bell11';
+      c += PROB.NormalATBell3; if (r < c) return 'Bell3';
+      c += PROB.NormalATOneMedal; if (r < c) return 'OneMedal';
+      return 'Miss';
+    }
+  }
+  function rollBreakGuar() {
+    const g = Math.random();
+    return g < 0.70 ? 5 : (g < 0.90 ? 8 : (g < 0.98 ? 10 : 15));
+  }
+  function rollContRate() {
+    const r = Math.random();
+    if (r < 0.80) return 0.10;
+    if (r < 0.92) return 0.15;
+    if (r < 0.97) return 0.20;
+    if (r < 0.99) return 0.30;
+    return 0.50;
+  }
+
+  // ファミスタ方式「弾幕をよけろ！」（50%中段1コマ / 35%上中2コマ / 15%枠内3コマ）
+  function shouldTriggerDanmaku(prob) {
+    if (state.manualCutinTrigger !== null) { const v = state.manualCutinTrigger; state.manualCutinTrigger = null; return v; }
+    return Math.random() < prob;
+  }
+  function rollDanmakuPattern() {
+    if (state.manualDanmakuPattern) { const p = state.manualDanmakuPattern; state.manualDanmakuPattern = null; return p; }
+    const r = Math.random();
+    if (r < 0.50) return { koma: 1, name: '中段ビタ(1コマ)', visual: '[💥上段 / ⬜中段 / 💥下段]' };
+    if (r < 0.85) return { koma: 2, name: '上中ビタ(2コマ)', visual: '[⬜上段 / ⬜中段 / 💥下段]' };
+    return { koma: 3, name: '枠外弾幕(3コマOK!)', visual: '[⬜上段 / ⬜中段 / ⬜下段]' };
+  }
+  function judgeDanmakuAvoid(pattern, skillProfile) {
+    if (state.manualDanmakuOverride !== null) { const v = state.manualDanmakuOverride; state.manualDanmakuOverride = null; return v; }
+    if (skillProfile === 'full') return true;
+    if (skillProfile === 'mid') return pattern.frames === 1 ? (Math.random() < 0.50) : true;
+    if (skillProfile === 'right') {
+      if (pattern.frames === 1) return Math.random() < 0.50;
+      if (pattern.frames === 2) return Math.random() < 0.75;
+      return Math.random() < 0.90;
+    }
+    if (skillProfile === 'about') return pattern.frames === 1 ? (Math.random() < 0.62) : (pattern.frames === 2 ? Math.random() < 0.85 : Math.random() < 0.96);
+    return Math.random() < (pattern.frames / 21);
+  }
+
+  function rollHaruAdd(type, sIdx) {
+    const r = Math.random();
+    if (type === 'init') {
+      const t = sIdx / 5;
+      const p0 = 0.50 - 0.25 * t, p1 = 0.35, p2 = 0.10 + 0.15 * t;
+      if (r < p0) return 0;
+      if (r < p0 + p1) return Math.random() < 0.5 ? 10 : 20;
+      if (r < p0 + p1 + p2) return 30;
+      return 50;
+    }
+    if (type === 'cycleFail') return r < 0.60 ? 0 : (r < 0.90 ? 5 : 10);
+    if (type === 'regFail')   return r < 0.50 ? 5 : (r < 0.85 ? 10 : 20);
+    if (type === 'atSingle')  return r < 0.50 ? 10 : (r < 0.85 ? 20 : 30);
+    // 25周期天井時: 20〜100pt（100pt即発動あり！）
+    if (type === 'ceiling25') {
+      if (r < 0.45) return 20;
+      if (r < 0.75) return 30;
+      if (r < 0.92) return 50;
+      return 100;
+    }
+    return 0;
+  }
+
+  // =========================================================================
+  // 2. ENGINE STATE
+  // =========================================================================
+  const state = {
+    setting: 1,
+    skillProfile: 'full', // 'free' | 'about' | 'full'
+    isMorningReset: false,
+    haruHidden: false,
+
+    // Stats
+    totalSpins: 0,
+    normalSpins: 0,
+    normalNetLost: 0,
+    atSpins: 0,
+    totalIn: 0,
+    totalOut: 0,
+    credit: 50,
+    bigCount: 0,
+    regCount: 0,
+    superBigCount: 0,
+    atHits: 0,
+    mankaiHits: 0,
+    tsuranukiTry: 0,
+    tsuranukiWin: 0,
+    haruBursts: 0,
+    advDiff: 0,
+
+    // Mode: 'Normal' | 'BIG' | 'REG' | 'AT' | 'SuperBIG' | 'RevivalPending' | 'YoumuTsuranuki'
+    mode: 'Normal',
+
+    // Normal 40G Cycle + Sakura-no-Shita
+    ceilingCycles: 25,
+    cycleCount: 1,
+    cycleG: 0,
+    cyclePts: 0,
+    carryPts: 0,
+    targetLv: 7,
+    targetHint: 'なし',
+    morningBigBoostActive: false,
+    inSakuraStage: false, // REG非パンク後の1周期40G間：ボーナスでAT直行！
+
+    // Haru-Atsume (0..100)
+    haruPts: 0,
+
+    // BIG State (2-medal bet, 12G -> +150 net)
+    bigRemG: 0,
+    bigFromAT: false,
+    bigMedals: 0,
+    bigCutCount: 0,
+    bigCutSuccess: 0,
+    bigLastDanmaku: '',
+
+    // REG State (2-medal bet, 8 wins or 12G)
+    regGames: 0,
+    regWins: 0,
+    regAvoids: 0,
+    regFromAT: false,
+    regMedals: 0,
+    regLastDanmaku: '',
+
+    // Super BIG State (3-medal bet, Front +200 / Back +200 = +400 diff medals)
+    sbPart: 'front', // 'front' | 'back'
+    sbPartNet: 0,
+    sbTotalNet: 0,
+    sbTickets: 0,
+    sbTicketsSpent: 0,
+    sbStocksWon: 0,
+    sbLastMsg: '',
+    sbLastDanmaku: '',
+
+    // AT 40G Boss Battle
+    stage: 1,
+    remG: 40,
+    hp: 1000,
+    shield: 0,
+    stock: 0,
+    setsPlayed: 0,
+    isUpper: false,
+    contRate: 0.10,
+    inBreak: false,
+    breakGuar: 0,
+    breakMissStreak: 0,
+    repStreak: 0,
+    bellStreak: 0,
+    issenCharge: false, // AT中『一閃チャージ』（次の小役攻撃1回2.0倍！）
+    defeatedInSet: false,
+    nextSetBreak: false,
+    nextOpeningDmg: 0,
+    yukariLastMult: 0.40,
+    pendingRevivalBonus: null,
+    bonusPrepRem: 0,
+    bonusPrepType: null,
+    bonusPrepFromAT: false,
+    totalCutins: 0,
+    manualCutinTrigger: null,
+    manualDanmakuOverride: null,
+    manualDanmakuPattern: null,
+
+    // UI Presentation
+    navBannerText: '',
+    lastFlag: 'Miss',
+    lastFlagText: '待機中（BET / レバーオンで開始）',
+    lastEffectText: 'ワンキー自動BET対応',
+    lastNarrative: '『東方回胴録 〜妖々夢〜』アルファ版0.2（決定稿Ver.3.1）へようこそ！[Space] または下のボタンで遊技を開始してください。',
+    logs: [],
+    slumpPoints: [{ g: 0, d: 0 }],
+    slumpMax: 0,
+    slumpMin: 0,
+  };
+
+  function pickTargetLevel(sIdx) {
+    let r = Math.random() * 1000;
+    for (let lv = 1; lv <= 10; lv++) {
+      r -= NORMAL_WEIGHTS[lv - 1][sIdx];
+      if (r < 0) return lv;
+    }
+    return 10;
+  }
+
+  function addLog(msg, cls = 'log-normal', silent = false) {
+    if (silent) return;
+    state.logs.unshift({ g: state.totalSpins, msg, cls });
+    if (state.logs.length > 120) state.logs.length = 120;
+  }
+
+  function recordSlump(force = false) {
+    const diff = Math.round(state.totalOut - state.totalIn);
+    if (diff > state.slumpMax) state.slumpMax = diff;
+    if (diff < state.slumpMin) state.slumpMin = diff;
+    const last = state.slumpPoints[state.slumpPoints.length - 1];
+    if (force || state.totalSpins - last.g >= 10 || Math.abs(diff - last.d) >= 40) {
+      state.slumpPoints.push({ g: state.totalSpins, d: diff });
+      if (state.slumpPoints.length > 2400) {
+        const next = [];
+        for (let i = 0; i < state.slumpPoints.length; i += 2) next.push(state.slumpPoints[i]);
+        if (next[next.length - 1].g !== state.totalSpins) next.push({ g: state.totalSpins, d: diff });
+        state.slumpPoints = next;
+      }
+    }
+  }
+
+  function triggerSakuraFlash(silent) {
+    if (silent) return;
+    const el = document.getElementById('sakuraFlash');
+    if (!el) return;
+    el.classList.add('active');
+    setTimeout(() => el.classList.remove('active'), 550);
+  }
+
+  function addHaru(amount, reason, silent, allowOverflow = false) {
+    if (amount <= 0) return;
+    const before = state.haruPts;
+    const cap = allowOverflow ? 200 : 100;
+    state.haruPts = Math.min(cap, state.haruPts + amount);
+    if (before < 100 && state.haruPts >= 100) {
+      state.haruHidden = false;
+      triggerSakuraFlash(silent);
+      addLog(`🌸【西行妖 満開到達！】春度${state.haruPts}pt！（${reason}）次回ATで満開EX紫(初期ストック1)直行確定！`, 'log-mankai', silent);
+    } else if (allowOverflow && state.haruPts >= 100) {
+      state.haruHidden = false;
+      triggerSakuraFlash(silent);
+      addLog(`🌸【春度オーバーフロー！】春度${state.haruPts}pt（${reason}）消費後も残存し、満タン維持ならフリーズ2連確定！`, 'log-mankai', silent);
+    } else if (!state.haruHidden && amount >= 10) {
+      addLog(`🌸 春集め ＋${amount}pt（現在 ${state.haruPts}pt / ${reason}）`, 'log-rare', silent);
+    }
+  }
+
+  function spendBetAndPay(inMedals, outMedals) {
+    state.totalIn += inMedals;
+    state.totalOut += outMedals;
+    state.credit = Math.min(50, Math.max(0, state.credit - inMedals + outMedals));
+    if (state.credit < 3) state.credit = 50;
+    state.advDiff += (outMedals - inMedals);
+    if (state.mode === 'Normal' && state.advDiff < 0) state.advDiff = 0;
+  }
+
+  // =========================================================================
+  // 3. STATE TRANSITIONS
+  // =========================================================================
+  function enterAT(forceMankai = false, silent = false, triggerReason = '') {
+    state.atHits++;
+    state.haruHidden = false;
+    state.inSakuraStage = false;
+    state.setsPlayed = 0;
+    state.stock = 0;
+    state.contRate = rollContRate();
+    state.nextSetBreak = false;
+    state.nextOpeningDmg = 0;
+
+    if (forceMankai || state.haruPts >= 100) {
+      if (state.haruPts >= 100) {
+        state.haruPts = Math.max(0, state.haruPts - 100);
+        state.haruBursts++;
+        triggerSakuraFlash(silent);
+        const remNote = state.haruPts > 0 ? `（残春度 ${state.haruPts}pt 保持${state.haruPts >= 100 ? '＝次回もフリーズ2連確定!!' : ''}）` : '';
+        addLog(`🌸【西行妖満開フリーズ発動！】春度100pt消費 → 最上位『満開ラッシュ(2.5枚)』初戦EX紫(初期ストック1)直行！${remNote}`, 'log-mankai', silent);
+      } else {
+        addLog('🌸【最上位AT 満開ラッシュ突入！】初戦EX八雲紫（初期ストック1個持ち）スタート！', 'log-mankai', silent);
+      }
+      state.isUpper = true;
+      state.mankaiHits++;
+      state.stage = 7;
+      state.stock = 1; // 初戦EX紫は初期ストック1個持ち！
+    } else {
+      state.isUpper = false;
+      state.stage = 1;
+      addLog(`🔥【AT突入！】${triggerReason ? triggerReason + ' → ' : ''}1面レティ戦スタート`, 'log-at', silent);
+    }
+    state.mode = 'AT';
+    startSet(state.stage, silent);
+  }
+
+  function startSet(st, silent = false) {
+    state.setsPlayed++;
+    state.stage = st;
+    state.remG = 40;
+    state.hp = 1000;
+    state.shield = BOSSES[st].shield;
+    state.defeatedInSet = false;
+    state.repStreak = 0;
+    state.bellStreak = 0;
+    state.issenCharge = false;
+
+    if (state.nextSetBreak) {
+      state.inBreak = true;
+      state.breakGuar = 5;
+      state.breakMissStreak = 0;
+      state.nextSetBreak = false;
+      addLog(`💜【ブレイク持ち越し発動！】${BOSSES[st].name}戦・開幕スペルカードブレイク（保証5G）！`, 'log-break', silent);
+    } else {
+      state.inBreak = false;
+      state.breakGuar = 0;
+      state.breakMissStreak = 0;
+    }
+    if (state.nextOpeningDmg > 0) {
+      const dmg = state.nextOpeningDmg;
+      state.nextOpeningDmg = 0;
+      applyBossDamage(dmg, 'BIG弾幕介入・先制ダメージ', silent);
+    }
+  }
+
+  function startSuperBIG(silent = false) {
+    state.superBigCount++;
+    state.mode = 'SuperBIG';
+    state.sbPart = 'front';
+    state.sbPartNet = 0;
+    state.sbTotalNet = 0;
+    state.sbTickets = 0;
+    state.sbTicketsSpent = 0;
+    state.sbStocksWon = 0;
+    state.sbLastDanmaku = '';
+    state.sbLastMsg = '【前編：差枚＋200枚】『弾幕をよけろ！』成功＆レア役で後編の2択挑戦権を溜めろ！';
+    state.lastFlag = 'SBIG';
+    state.lastFlagText = '✨ 前後編『境界スーパーBIG』発動！（差枚＋200×2＝＋400枚保証）';
+    state.lastEffectText = '前編で2択挑戦権を溜め、後編で50%ガチ2択ストック勝負！';
+    state.lastNarrative = state.sbLastMsg;
+    triggerSakuraFlash(silent);
+    addLog('🌌✨【EX八雲紫 撃破報酬：前後編『境界スーパーBIG』発動！】(差枚＋200×2＝＋400枚保証)', 'log-mankai', silent);
+  }
+
+  function finishSuperBIG(silent = false) {
+    // 残り未消化の2択挑戦権があれば最終G一括ジャッジ
+    const remTickets = Math.max(0, state.sbTickets - state.sbTicketsSpent);
+    let extraWon = 0;
+    for (let i = 0; i < remTickets; i++) {
+      state.sbTicketsSpent++;
+      if (Math.random() < 0.50) { extraWon++; state.sbStocksWon++; }
+    }
+    state.stock += state.sbStocksWon;
+    addLog(`✨【境界スーパーBIG終了！】獲得＋${state.sbTotalNet}枚 ／ 2択 ${state.sbStocksWon}/${state.sbTickets}回正解 → セットストック＋${state.sbStocksWon}個（計${state.stock}個）！`, 'log-mankai', silent);
+    state.mode = 'AT';
+    // 紫撃破後、そのまま1面へ進む（撃破ストック+1と合わせて残ストック温存！）
+    finishSet(silent);
+  }
+
+  function onBossDefeated(sourceLabel, dmg, silent = false) {
+    if (state.defeatedInSet) return;
+    const hMult = HARU_MARGIN[state.setting - 1];
+    state.hp = 0;
+    state.defeatedInSet = true;
+    state.inBreak = false;
+    addLog(`⚔️【${BOSSES[state.stage].name} 討伐成功！】(${sourceLabel}${dmg ? ' ' + dmg + 'dmg' : ''})`, 'log-bonus', silent);
+
+    if (state.stage === 2) {
+      if (Math.random() < 0.05) {
+        state.stock++;
+        addLog('🐱 橙 討伐報酬：セットストック＋1獲得！', 'log-bonus', silent);
+      }
+      if (Math.random() < 0.30 * hMult) addHaru(5, '2面 橙討伐報酬', silent);
+    }
+
+    if (state.stage === 6 && !state.isUpper) {
+      state.isUpper = true;
+      state.mankaiHits++;
+      state.stock += 1; // 6面幽々子撃破 → 満開EX紫(初期ストック1個持ち)へ！
+      triggerSakuraFlash(silent);
+      addLog('🌸【幽々子 撃破！】最上位『満開ラッシュ(2.5枚)』＋EX八雲紫（初期ストック1個持ち）突入確定！', 'log-mankai', silent);
+    } else if (state.stage === 7) {
+      // EX八雲紫 自力/ボーナス撃破時のみ『境界スーパーBIG』発動！（ストック消費移行では絶対もらえない）
+      state.stock += 1; // 撃破分で1面進行を保証（スーパーBIG獲得ストックは丸ごと温存）
+      startSuperBIG(silent);
+    } else if (state.isUpper) {
+      // 満開ループ中の1〜6面撃破＝セットストック＋1獲得（完全一本化・矛盾ゼロ！）
+      state.stock += 1;
+      addLog(`🌸【満開ループ討伐報酬！】セットストック＋1獲得（現在ストック:${state.stock}個）`, 'log-mankai', silent);
+    }
+  }
+
+  function applyBossDamage(dmg, sourceLabel, silent = false) {
+    if (state.defeatedInSet || dmg <= 0) return;
+    if (state.shield > 0) {
+      const abs = Math.min(state.shield, dmg);
+      state.shield -= abs;
+      state.hp -= (dmg - abs);
+    } else {
+      state.hp -= dmg;
+    }
+    if (state.hp <= 0) {
+      onBossDefeated(sourceLabel, dmg, silent);
+    }
+  }
+
+  function finishSet(silent = false) {
+    // 有利区間差枚＋2,400枚完走切断 → 1G『妖夢の一閃』ツラヌキへ！
+    if (state.advDiff >= 2400) {
+      state.advDiff = 0;
+      state.mode = 'YoumuTsuranuki';
+      state.navBannerText = '';
+      state.lastFlag = 'StrongAnomaly';
+      state.lastFlagText = '🌸 有利区間完走（差枚＋2,400枚到達！）';
+      state.lastEffectText = '次レバー1G完結『妖夢の一閃』でスキマを切り開け！';
+      state.lastNarrative = '【ツラヌキ1G『妖夢の一閃』】ハズレ20% / リプ・3枚ベル・1枚役50% / 11枚ベル80% / レア役100%！突破で再び満開EX紫(初期ストック1)へ！';
+      addLog('🌸【差枚＋2,400枚完走切断！】1G決着『妖夢の一閃』ツラヌキチャレンジ突入！', 'log-mankai', silent);
+      return;
+    }
+
+    if (state.isUpper) {
+      // 満開ラッシュ：完全一本化判定（撃破時は既にストック+1済のため100%継続、非撃破時はストック消費→なければ50%ループ）
+      if (state.stock > 0) {
+        state.stock--;
+        addLog(`🌸【満開ラッシュ継続！】ストック消費→次ステージへ（残ストック:${state.stock}）`, 'log-mankai', silent);
+        startSet(state.stage === 7 ? 1 : state.stage + 1, silent);
+        return;
+      }
+      if (Math.random() < MANKAI_LOOP_RATE) {
+        addLog(`🌸【満開ラッシュ継続！】非撃破時50%ループ継続成功！`, 'log-mankai', silent);
+        startSet(state.stage === 7 ? 1 : state.stage + 1, silent);
+        return;
+      }
+      exitAT(silent);
+      return;
+    }
+
+    if (state.defeatedInSet) {
+      startSet(state.stage === 7 ? 1 : state.stage + 1, silent);
+      return;
+    }
+    if (state.stock > 0) {
+      state.stock--;
+      addLog(`🔥【セット継続！】ストック消費（残ストック:${state.stock}）`, 'log-at', silent);
+      startSet(state.stage, silent);
+      return;
+    }
+    if (Math.random() < state.contRate) {
+      addLog(`🔥【ループ継続成功！】継続率抽選（${Math.round(state.contRate * 100)}%）突破！`, 'log-at', silent);
+      startSet(state.stage, silent);
+      return;
+    }
+    exitAT(silent);
+  }
+
+  function exitAT(silent = false) {
+    const sIdx = state.setting - 1;
+    const hMult = HARU_MARGIN[sIdx];
+    const played = state.setsPlayed;
+    addLog(`🏁 AT終了（計${played}セット消化）→ 通常時1周期目へ（持ち越し:${state.carryPts}pt）`, 'log-normal', silent);
+    if (played <= 1 && Math.random() < 0.35 * hMult) {
+      addHaru(rollHaruAdd('atSingle', sIdx), 'AT単発終了', silent);
+    }
+    state.mode = 'Normal';
+    state.isUpper = false;
+    state.inBreak = false;
+    state.inSakuraStage = false;
+    state.cycleCount = 1;
+    state.cycleG = 0;
+    state.cyclePts = state.carryPts;
+    state.carryPts = 0;
+    state.targetLv = pickTargetLevel(sIdx);
+    state.targetHint = 'なし';
+    state.ceilingCycles = 25;
+    state.isMorningReset = false;
+  }
+
+  // Real BIG (2-medal bet, 12G -> +150 net medals)
+  function startBIG(fromAT, silent = false) {
+    state.bigCount++;
+    state.haruHidden = false;
+    state.mode = 'BIG';
+    state.bigFromAT = fromAT;
+    state.bigRemG = 12; // 2枚掛け: 11G*15枚(+13) + 1G*9枚(+7) = 正確に+150枚純増
+    state.bigMedals = 0;
+    state.bigCutCount = 0;
+    state.bigCutSuccess = 0;
+    state.bigLastDanmaku = '消化中1/2で『弾幕をよけろ！』発生（1コマ50% / 2コマ35% / 3コマ15%）';
+    state.lastFlag = 'BIG';
+    state.lastFlagText = '★ リアルBIGボーナス当選！（2枚掛け・12G・＋150枚）';
+    state.lastEffectText = fromAT ? 'AT中BIG：一撃討伐＋次ボス先制50dmg×成功数！' : (state.inSakuraStage ? '🌸『桜の下』BIG成立＝終了後AT直行確定！！' : '通常BIG：弾幕回避成功で次周期＋50pt！');
+    state.lastNarrative = state.lastEffectText;
+    addLog(`★【リアルBIG成立！】(${fromAT ? 'AT中・一撃討伐' : (state.inSakuraStage ? '桜の下・AT直行確定!' : '通常時')})`, 'log-bonus', silent);
+  }
+
+  function finishBIG(silent = false) {
+    const pts = state.bigCutSuccess * 50;
+    if (state.bigFromAT) {
+      if (state.inBreak) state.nextSetBreak = true;
+      state.nextOpeningDmg += pts;
+      addLog(`★ BIG終了（+${state.bigMedals}枚 / 弾幕回避${state.bigCutSuccess}/${state.bigCutCount} → 次ボス先制${pts}dmg）`, 'log-bonus', silent);
+      if (!state.defeatedInSet) {
+        state.mode = 'AT';
+        onBossDefeated('AT中BIG一撃討伐', 0, silent);
+        // 紫撃破でSuperBIGへ入った場合はそのままSuperBIGを継続！
+        if (state.mode === 'SuperBIG') return;
+        finishSet(silent);
+      } else {
+        state.stock += 1;
+        state.mode = 'AT';
+        finishSet(silent);
+      }
+    } else {
+      state.carryPts = Math.min(1000, state.carryPts + pts);
+      addLog(`★ BIG終了（+${state.bigMedals}枚 / 弾幕回避${state.bigCutSuccess}/${state.bigCutCount} → 次周期＋${pts}pt）`, 'log-bonus', silent);
+      if (state.inSakuraStage) {
+        enterAT(false, silent, '『桜の下』ステージ中BIG成立');
+        return;
+      }
+      if (state.morningBigBoostActive) {
+        state.morningBigBoostActive = false;
+        if (Math.random() < 0.10) {
+          enterAT(false, silent, '朝イチリセットBIG優遇');
+          return;
+        }
+      }
+      state.mode = 'Normal';
+      state.inSakuraStage = false;
+      state.cycleCount++;
+      state.cycleG = 0;
+      state.cyclePts = state.carryPts;
+      state.carryPts = 0;
+      state.targetLv = pickTargetLevel(state.setting - 1);
+      state.targetHint = 'なし';
+    }
+  }
+
+  // Real REG (2-medal bet, 8 wins or 12G, 1-medal 1/6.0 with Famista "弾幕をよけろ！")
+  function startREG(fromAT, silent = false) {
+    state.regCount++;
+    state.mode = 'REG';
+    state.regFromAT = fromAT;
+    state.regGames = 0;
+    state.regWins = 0;
+    state.regAvoids = 0;
+    state.regMedals = 0;
+    state.regLastDanmaku = fromAT
+      ? 'AT一時停止中！1枚役『弾幕をよけろ！』成功ごとに復帰ダメ＋100 / 5回回避パンクで即クリア＋ストック1！'
+      : (state.inSakuraStage
+        ? '🌸『桜の下』ステージ中REG成立＝消化後AT直行確定！！'
+        : '1枚役『弾幕をよけろ！』5回回避(パンク)でAT直撃！非パンクでも次周期『桜の下』40Gへ！');
+    state.lastFlag = 'REG';
+    state.lastFlagText = '❄️ リアルREG（春雪ボーナス）当選！（2枚掛け・8回入賞or12G）';
+    state.lastEffectText = state.regLastDanmaku;
+    state.lastNarrative = state.regLastDanmaku;
+    addLog(`❄️【リアルREG（春雪）成立！】(${fromAT ? 'AT一時停止' : (state.inSakuraStage ? '桜の下・AT直行確定!' : '通常時')})`, 'log-bonus', silent);
+  }
+
+  function finishREG(silent = false) {
+    const sIdx = state.setting - 1;
+    const hMult = HARU_MARGIN[sIdx];
+    const isPank = state.regAvoids >= 5;
+
+    if (state.regFromAT) {
+      if (isPank) {
+        // AT中REG 12Gパンク成立：ステージ即クリア＋ストック1個獲得！
+        addLog(`⚡❄️【AT中REG 12Gパンク成立！】(5回回避達成) ステージ即クリア＋セットストック＋1個獲得！！`, 'log-mankai', silent);
+        if (state.inBreak) state.nextSetBreak = true;
+        state.stock += 1;
+        state.mode = 'AT';
+        if (!state.defeatedInSet) {
+          onBossDefeated('REGパンク即クリア', 0, silent);
+          if (state.mode === 'SuperBIG') return;
+        }
+        finishSet(silent);
+      } else {
+        // 通常復帰：300 + 介入成功数×100 ダメージ＋スペルカードブレイク！
+        const dmg = 300 + state.regAvoids * 100;
+        addLog(`❄️ AT中REG終了（+${state.regMedals}枚 / 弾幕回避${state.regAvoids}回）→ 復帰1G目 ${dmg}dmg＋ブレイク発動！`, 'log-break', silent);
+        state.mode = 'AT';
+        applyBossDamage(dmg, `REG復帰(300+${state.regAvoids}×100)`, silent);
+        if (state.mode === 'SuperBIG') return;
+        if (!state.defeatedInSet) {
+          state.inBreak = true;
+          state.breakGuar = 5;
+          state.breakMissStreak = 0;
+        } else {
+          state.nextSetBreak = true;
+        }
+        if (state.remG <= 0 && !state.inBreak) finishSet(silent);
+      }
+    } else {
+      if (state.inSakuraStage) {
+        addLog(`🌸 REG終了（+${state.regMedals}枚）→『桜の下』ステージ中ボーナスでAT直行確定！`, 'log-mankai', silent);
+        enterAT(false, silent, '『桜の下』ステージ中REG成立');
+        return;
+      }
+      if (isPank) {
+        addLog(`⚡❄️【通常REG 12Gパンク成立！】(5回回避達成) AT直撃確定！！`, 'log-mankai', silent);
+        enterAT(false, silent, 'REG 5回回避パンク確定');
+      } else {
+        addLog(`🌸 REG終了（+${state.regMedals}枚 / 弾幕回避${state.regAvoids}回）→ 次周期『桜の下』40G（ボーナスでAT直行！）へ！`, 'log-rare', silent);
+        if (Math.random() < 0.20 * hMult) {
+          addHaru(rollHaruAdd('regFail', sIdx), 'REG非パンク', silent);
+        }
+        state.mode = 'Normal';
+        state.inSakuraStage = true;
+        state.cycleCount++;
+        state.cycleG = 0;
+        state.cyclePts = state.carryPts;
+        state.carryPts = 0;
+        state.targetLv = pickTargetLevel(sIdx);
+        state.targetHint = 'なし';
+      }
+    }
+  }
+
+  function triggerLongFreeze(silent = false) {
+    // 内部的に西行妖+100pt加算（上限200pt許容）＋即AT突入 → 満開フリーズ発動（溜まっていれば残存・フリーズ2連あり！）
+    addHaru(100, '通常時ロングフリーズ(1/131072)', silent, true);
+    state.lastFlag = 'StrongAnomaly';
+    state.lastFlagText = '❄️🌸【ロングフリーズ発生！！(1/131,072)】';
+    state.lastEffectText = '西行妖＋100pt加算 → 即『西行妖満開フリーズ』発動！';
+    state.lastNarrative = '悠久の桜が咲き誇る…！内部春度＋100pt加算で『西行妖満開フリーズ』発動！（既存春度も残存）';
+    enterAT(false, silent, 'ロングフリーズ(春+100pt)');
+  }
+
+  // =========================================================================
+  // 4. SINGLE-GAME STEP ENGINE
+  // =========================================================================
+  
+  const DUP_RATES = {
+    WeakCherry: 0.030, Suika: 0.025, MidCherry: 0.080, ChanceMe: 0.120,
+    WeakAnomaly: 0.220, ThreeStrongCherry: 0.250, CommonStrongCherry: 0.250, StrongAnomaly: 0.500,
+  };
+  const BASE_DUP_TOTAL =
+    (PROB.TwoStageCherry * 6 / 9) * 0.030 + PROB.Suika * 0.025 +
+    (PROB.TwoStageCherry * 2 / 9) * 0.080 + PROB.ChanceMe * 0.120 +
+    PROB.WeakAnomaly * 0.220 + (PROB.TwoStageCherry * 1 / 9) * 0.250 +
+    PROB.CommonStrongCherry * 0.250 + PROB.StrongAnomaly * 0.500;
+  const NON_RARE_PROB = 1 - (PROB.TwoStageCherry + PROB.Suika + PROB.ChanceMe + PROB.WeakAnomaly + PROB.CommonStrongCherry + PROB.StrongAnomaly);
+
+  function rollBonusOverlap(f, sIdx) {
+    const targetTot = PROB.BigProb[sIdx] + PROB.RegProb[sIdx];
+    const bigShare = PROB.BigProb[sIdx] / targetTot;
+    const scale = targetTot / (PROB.BigProb[0] + PROB.RegProb[0]);
+    const dupP = DUP_RATES[f] || 0;
+    if (dupP > 0) {
+      if (Math.random() < Math.min(0.95, dupP * scale)) return Math.random() < bigShare ? 'BIG' : 'REG';
+      return null;
+    }
+    const soloP = Math.max(0, (targetTot - BASE_DUP_TOTAL * scale) / NON_RARE_PROB);
+    if (Math.random() < soloP) return Math.random() < bigShare ? 'BIG' : 'REG';
+    return null;
+  }
+
+  function queueBonusWithPrep(bonType, fromAT, silent, viaLabel = '') {
+    if (fromAT && state.inBreak && state.breakGuar <= 0 && Math.random() < 0.35) {
+      state.mode = 'RevivalPending';
+      state.pendingRevivalBonus = bonType;
+      return;
+    }
+    state.bonusPrepFromAT = fromAT;
+    state.bonusPrepType = bonType;
+    state.bonusPrepRem = 3;
+    state.mode = 'BonusPrep';
+    state.lastFlagText = `🌸【${bonType}確定！】少女準備中…（3G）${viaLabel ? '｜' + viaLabel : ''}`;
+    state.lastEffectText = 'ボーナス準備区間（3G・現状維持RT）→ 7を狙え！';
+    state.lastNarrative = `${viaLabel ? viaLabel + 'から' : ''}リアル${bonType}確定！少女準備中(残3G)…`;
+    addLog(`🌸【少女準備中…(3G)】リアル${bonType}確定！${viaLabel ? '(' + viaLabel + ')' : ''}`, 'log-bonus', silent);
+  }
+
+  function stepOneGame(silent = false) {
+    const sIdx = state.setting - 1;
+    const hMult = HARU_MARGIN[sIdx];
+    state.navBannerText = '';
+
+    // 1. ツラヌキ『妖夢の一閃（1G完結）』
+    if (state.mode === 'YoumuTsuranuki') {
+      state.totalSpins++;
+      state.tsuranukiTry++;
+      const bRoll = Math.random();
+      if (bRoll < PROB.BigProb[sIdx] + PROB.RegProb[sIdx]) {
+        spendBetAndPay(3, 3);
+        state.tsuranukiWin++;
+        state.navBannerText = '⚡【ボーナス直撃！妖夢一閃 100%突破！！】';
+        state.lastFlag = 'LeftNav';
+        state.lastFlagText = '⚡ 妖夢の一閃：ボーナス成立＝100%突破！！';
+        state.lastEffectText = '最上位『満開ラッシュ』初戦EX紫（初期ストック1個持ち）へ！';
+        state.lastNarrative = 'スキマ両断！満開ラッシュ・EX八雲紫（初期ストック1個持ち）へ即再突入！';
+        triggerSakuraFlash(silent);
+        addLog('⚡【妖夢の一閃 突破！】ボーナス成立100% → 満開EX紫(初期ストック1)へ！', 'log-mankai', silent);
+        state.advDiff = 0;
+        state.isUpper = true;
+        state.mankaiHits++;
+        state.stock = 1;
+        state.mode = 'AT';
+        startSet(7, silent);
+        recordSlump(true);
+        return;
+      }
+
+      const f = rollFlag('UpperAT');
+      const pay = getPayout(f);
+      spendBetAndPay(3, pay);
+      let winProb = 0.20;
+      if (isRare(f)) winProb = 1.00;
+      else if (f === 'Bell11') winProb = TSURANUKI_BELL11_RATE;
+      else if (f !== 'Miss') winProb = 0.50;
+
+      const won = Math.random() < winProb;
+      state.advDiff = 0;
+      if (won) {
+        state.tsuranukiWin++;
+        const isBell = (f === 'Bell11' || f === 'Bell3');
+        if (isBell) {
+          state.navBannerText = '⚡【左①ナビ 出現！！】普段出ない左第一ベルで妖夢一閃・スキマ両断！！';
+          state.lastFlag = 'LeftNav';
+          state.lastFlagText = `⚡【左①ナビ】${FLAG_META[f].label} → 妖夢一閃 突破！！`;
+        } else {
+          state.navBannerText = '⚡【スキマ両断！！ 妖夢の一閃 突破！！】';
+          state.lastFlag = f;
+          state.lastFlagText = `⚡ ${FLAG_META[f].label}（${Math.round(winProb * 100)}%）→ 妖夢一閃 突破！！`;
+        }
+        state.lastEffectText = '満開ラッシュ・EX八雲紫（初期ストック1個持ち）へ再突入！';
+        state.lastNarrative = '見事スキマを切り開いた！即落ちなしのEX八雲紫（初期ストック1個持ち）から再び満開ラッシュ開始！';
+        triggerSakuraFlash(silent);
+        addLog(`⚡【妖夢の一閃 突破！】(${isBell ? '左①ナビ ' : ''}${FLAG_META[f].label} ${Math.round(winProb * 100)}%) → 満開EX紫(初期ストック1)再突入！`, 'log-mankai', silent);
+        state.isUpper = true;
+        state.mankaiHits++;
+        state.stock = 1;
+        state.mode = 'AT';
+        startSet(7, silent);
+      } else {
+        state.lastFlag = f;
+        state.lastFlagText = `❄️ ${FLAG_META[f].label}（${Math.round(winProb * 100)}%）→ 妖夢の一閃 失敗…`;
+        state.lastEffectText = '通常時1周期目へ移行';
+        state.lastNarrative = 'スキマを斬り切れず…通常時へ戻ります。';
+        addLog(`❄️ 妖夢の一閃 失敗（${FLAG_META[f].label} ${Math.round(winProb * 100)}%）→ 通常時へ`, 'log-normal', silent);
+        exitAT(silent);
+      }
+      recordSlump(true);
+      return;
+    }
+
+    // 2. 極上の違和感・ブレイク転落復活演出
+    if (state.mode === 'BonusPrep') {
+      state.totalSpins++;
+      if (!state.bonusPrepFromAT) state.normalSpins++; else state.atSpins++;
+      const pr = Math.random();
+      const pay = pr < 0.72 ? 3 : (pr < 0.86 ? 1 : 0);
+      spendBetAndPay(3, pay);
+      state.bonusPrepRem--;
+      state.lastFlag = pay === 3 ? 'Replay' : (pay === 1 ? 'OneMedal' : 'Miss');
+      state.lastFlagText = `🌸 少女準備中…（${state.bonusPrepType}確定・残${state.bonusPrepRem}G）`;
+      state.lastEffectText = state.bonusPrepRem > 0 ? 'リプレイ高確・現状維持RT消化中' : '次G 7を狙え！！ボーナス開始！';
+      state.lastNarrative = `リアル${state.bonusPrepType}準備中（残${state.bonusPrepRem}G）`;
+      if (state.bonusPrepRem <= 0) {
+        if (state.bonusPrepType === 'BIG') startBIG(state.bonusPrepFromAT, silent);
+        else startREG(state.bonusPrepFromAT, silent);
+      }
+      recordSlump();
+      return;
+    }
+    if (state.mode === 'RevivalPending') {
+      const bon = state.pendingRevivalBonus;
+      state.pendingRevivalBonus = null;
+      state.inBreak = true;
+      state.breakGuar = Math.max(state.breakGuar, 5);
+      state.breakMissStreak = 0;
+      triggerSakuraFlash(silent);
+      addLog(`💥【画面砕け復活演出！】ブレイク転落否定 → 結界復帰＋${bon}ボーナス告知！！`, 'log-mankai', silent);
+      if (bon === 'BIG') startBIG(true, silent);
+      else startREG(true, silent);
+      recordSlump(true);
+      return;
+    }
+
+    // 3. 前後編『境界スーパーBIG』（3枚掛け・差枚＋200／＋200＝＋400枚保証）
+    if (state.mode === 'SuperBIG') {
+      state.totalSpins++;
+      const rf = rollFlag('UpperAT');
+      if (state.sbPart === 'front') {
+        if (isRare(rf)) {
+          spendBetAndPay(3, 3);
+          const addT = isStrongRare(rf) ? 2 : 1;
+          state.sbTickets += addT;
+          state.lastFlag = rf;
+          state.lastFlagText = `✨【前編】${FLAG_META[rf].label} → 2択挑戦権 ＋${addT}回！`;
+          state.lastEffectText = `累計挑戦権：${state.sbTickets}回`;
+          state.sbLastMsg = `前編レア役で挑戦権＋${addT}回（計${state.sbTickets}回）！`;
+          state.sbLastDanmaku = '';
+        } else if (shouldTriggerDanmaku(1 / 6.8)) {
+          const pat = rollDanmakuPattern();
+          const ok = judgeDanmakuAvoid(pat, state.skillProfile);
+          if (ok) {
+            spendBetAndPay(3, 3);
+            state.sbTickets += 1;
+            state.lastFlag = 'DanmakuOK';
+            state.lastFlagText = `⚔️【前編・弾幕をよけろ！】${pat.name} 回避成功！`;
+            state.lastEffectText = `2択挑戦権 ＋1回（計${state.sbTickets}回）！`;
+            state.sbLastDanmaku = `${pat.visual} → 白7ビタ成功！挑戦権＋1`;
+            state.sbLastMsg = state.sbLastDanmaku;
+          } else {
+            spendBetAndPay(3, 1);
+            state.sbPartNet -= 2;
+            state.sbTotalNet -= 2;
+            state.lastFlag = 'DanmakuNG';
+            state.lastFlagText = `💥【前編・弾幕をよけろ！】${pat.name} 失敗…`;
+            state.lastEffectText = '1枚入賞（差枚保証のため継続）';
+            state.sbLastDanmaku = `${pat.visual} → 回避失敗…（挑戦権なし）`;
+            state.sbLastMsg = state.sbLastDanmaku;
+          }
+        } else {
+          spendBetAndPay(3, 15);
+          state.sbPartNet += 12;
+          state.sbTotalNet += 12;
+          state.lastFlag = 'Bell15';
+          state.lastFlagText = `✨【前編】15枚ナビベル（＋12枚 / 差枚 ${state.sbPartNet}/200）`;
+          state.lastEffectText = `保有2択挑戦権：${state.sbTickets}回`;
+          state.sbLastMsg = `前編消化中（＋${state.sbPartNet}/200枚・挑戦権${state.sbTickets}回）`;
+        }
+        state.lastNarrative = state.sbLastMsg;
+        if (state.sbPartNet >= 200) {
+          state.sbPart = 'back';
+          state.sbPartNet = 0;
+          addLog(`🌌【境界スーパーBIG 後編へ！】挑戦権 ${state.sbTickets}回 を持って後編50%ガチ2択スタート！`, 'log-mankai', silent);
+        }
+      } else {
+        // 後編（差枚＋200枚・レア役で挑戦権＋1/＋2・溜めた回数だけ50%ガチ2択！）
+        if (isRare(rf)) {
+          spendBetAndPay(3, 3);
+          const addT = isStrongRare(rf) ? 2 : 1;
+          state.sbTickets += addT;
+          state.lastFlag = rf;
+          state.lastFlagText = `✨【後編】${FLAG_META[rf].label} → 2択挑戦権 ＋${addT}回追加！`;
+          state.lastEffectText = `残2択：${state.sbTickets - state.sbTicketsSpent}回`;
+          state.sbLastMsg = `後編レア役で挑戦権＋${addT}回！まだまだ2択が続く！`;
+        } else {
+          spendBetAndPay(3, 15);
+          state.sbPartNet += 12;
+          state.sbTotalNet += 12;
+          const remT = state.sbTickets - state.sbTicketsSpent;
+          const remEstG = Math.max(1, Math.ceil((200 - state.sbPartNet) / 12) + 1);
+          if (remT > 0 && Math.random() < Math.min(1, remT / remEstG + 0.15)) {
+            state.sbTicketsSpent++;
+            const hit = Math.random() < 0.50;
+            if (hit) {
+              state.sbStocksWon++;
+              state.lastFlag = 'SBIG';
+              state.lastFlagText = `🌌【境界の2択（50%）】正解！！ セットストック ＋1個獲得！！`;
+              state.lastEffectText = `獲得ストック：${state.sbStocksWon}個（残2択 ${state.sbTickets - state.sbTicketsSpent}回）`;
+              state.sbLastMsg = `✨ 境界の2択 正解！セットストック＋1（現在計${state.sbStocksWon}個獲得！）`;
+            } else {
+              state.lastFlag = 'Bell15';
+              state.lastFlagText = `❄️【境界の2択（50%）】不正解…（15枚獲得）`;
+              state.lastEffectText = `獲得ストック：${state.sbStocksWon}個（残2択 ${state.sbTickets - state.sbTicketsSpent}回）`;
+              state.sbLastMsg = `惜しくも2択不正解…残2択 ${state.sbTickets - state.sbTicketsSpent}回に期待！`;
+            }
+          } else {
+            state.lastFlag = 'Bell15';
+            state.lastFlagText = `✨【後編】15枚ナビベル（＋12枚 / 差枚 ${state.sbPartNet}/200）`;
+            state.lastEffectText = `獲得ストック：${state.sbStocksWon}個（残2択 ${remT}回）`;
+            state.sbLastMsg = `後編消化中（＋${state.sbPartNet}/200枚・獲得ストック${state.sbStocksWon}個）`;
+          }
+        }
+        state.lastNarrative = state.sbLastMsg;
+        if (state.sbPartNet >= 200) {
+          finishSuperBIG(silent);
+        }
+      }
+      recordSlump();
+      return;
+    }
+
+    // 4. リアルBIG消化（2枚掛け・12G・＋150枚）
+    if (state.mode === 'BIG') {
+      state.totalSpins++;
+      const pay = state.bigRemG > 1 ? 15 : 9; // 11G*15(+13) + 1G*9(+7) = +150 net
+      spendBetAndPay(2, pay);
+      state.bigMedals += (pay - 2);
+      state.bigRemG--;
+
+      if (shouldTriggerDanmaku(0.5)) {
+        state.bigCutCount++;
+        const pat = rollDanmakuPattern();
+        const ok = judgeDanmakuAvoid(pat, state.skillProfile);
+        if (ok) {
+          state.bigCutSuccess++;
+          state.bigLastDanmaku = `${pat.visual} ${pat.name} → 白7ビタ成功！（＋50${state.bigFromAT ? 'dmg' : 'pt'}）`;
+          state.lastFlag = 'DanmakuOK';
+          state.lastFlagText = `⚔️『弾幕をよけろ！』${pat.name} 成功！`;
+          state.lastEffectText = state.bigFromAT ? '次ボス先制＋50dmg加算！' : '次周期持ち越し＋50pt加算！';
+        } else {
+          state.bigLastDanmaku = `${pat.visual} ${pat.name} → 回避失敗…（加算なし）`;
+          state.lastFlag = 'DanmakuNG';
+          state.lastFlagText = `💥『弾幕をよけろ！』${pat.name} 失敗`;
+          state.lastEffectText = `払出 ${pay}枚（純増+${pay - 2}枚）`;
+        }
+      } else {
+        state.lastFlag = 'Bell15';
+        state.lastFlagText = `★ BIG消化中（2枚掛 / 残${state.bigRemG}G / 獲得+${state.bigMedals}枚）`;
+        state.lastEffectText = `払出 ${pay}枚（純増+${pay - 2}枚）`;
+      }
+      state.lastNarrative = state.bigLastDanmaku;
+      if (state.bigRemG <= 0) finishBIG(silent);
+      recordSlump();
+      return;
+    }
+
+    // 5. リアルREG（春雪ボーナス）消化（2枚掛け・8回入賞 or 12G・通常/AT共通で1枚役『弾幕をよけろ！』＆パンクあり！）
+    if (state.mode === 'REG') {
+      state.totalSpins++;
+      state.regGames++;
+      const isOneMedal = shouldTriggerDanmaku(1 / 6.0);
+
+      if (isOneMedal) {
+        const pat = rollDanmakuPattern();
+        const ok = judgeDanmakuAvoid(pat, state.skillProfile);
+        if (ok) {
+          spendBetAndPay(2, 0);
+          state.regMedals -= 2;
+          state.regAvoids++;
+          state.lastFlag = 'DanmakuOK';
+          state.lastFlagText = `⚔️『弾幕をよけろ！』${pat.name} 回避成功！（${state.regAvoids}/5回）`;
+          state.lastEffectText = state.regAvoids >= 5
+            ? (state.regFromAT ? '⚡ パンク確定！ステージ即クリア＋ストック1！' : '⚡ パンク確定！AT直撃！！')
+            : (state.regFromAT ? `復帰ダメージ ${300 + state.regAvoids * 100}dmg へUP！` : `パンク(AT直撃)まであと${5 - state.regAvoids}回！`);
+          state.regLastDanmaku = `${pat.visual} → 白7ビタ回避成功！${state.lastEffectText}`;
+        } else {
+          spendBetAndPay(2, 1);
+          state.regMedals -= 1;
+          state.regWins++;
+          state.lastFlag = 'DanmakuNG';
+          state.lastFlagText = `💥『弾幕をよけろ！』${pat.name} 失敗（1枚入賞 ${state.regWins}/8回）`;
+          state.lastEffectText = '入賞回数＋1消費';
+          state.regLastDanmaku = `${pat.visual} → 弾幕被弾（1枚役入賞・残入賞${8 - state.regWins}回）`;
+        }
+      } else {
+        const pay = state.regWins % 2 === 0 ? 10 : 9; // 平均9.5枚(2枚掛で+7.5枚/回 → 8回で約+56〜60枚)
+        spendBetAndPay(2, pay);
+        state.regMedals += (pay - 2);
+        state.regWins++;
+        state.lastFlag = 'Bell11';
+        state.lastFlagText = `❄️ 春雪小役入賞（${state.regWins}/8回・${state.regGames}/12G）`;
+        state.lastEffectText = `2枚掛・払出${pay}枚（獲得+${state.regMedals}枚）`;
+        state.regLastDanmaku = state.regFromAT
+          ? `AT一時停止中（回避${state.regAvoids}回 → 復帰${300 + state.regAvoids * 100}dmg＋ブレイク / 5回パンクで即クリア＋st1）`
+          : `順調消化中（回避${state.regAvoids}/5回でパンクAT直撃 / 非パンクでも次周期『桜の下』へ！）`;
+      }
+      state.lastNarrative = state.regLastDanmaku;
+      if (state.regWins >= 8 || state.regGames >= 12) finishREG(silent);
+      recordSlump();
+      return;
+    }
+
+    // 6. 通常時・AT中の共通リアルボーナス抽選（＋通常時ロングフリーズ 1/131,072）
+    state.totalSpins++;
+    if (state.mode === 'Normal' && Math.random() < PROB.LongFreeze) {
+      state.normalSpins++;
+      spendBetAndPay(3, 3);
+      triggerLongFreeze(silent);
+      recordSlump(true);
+      return;
+    }
+    if (false) {
+      const bonType = hitBIG ? 'BIG' : 'REG';
+      if (state.mode === 'AT' && state.inBreak && state.breakGuar <= 0 && Math.random() < 0.35) {
+        state.mode = 'RevivalPending';
+        state.pendingRevivalBonus = bonType;
+        state.lastFlag = 'Miss';
+        state.lastFlagText = '0枚ハズレ？（結界ブレイク転落…！？）';
+        state.lastEffectText = '……何かがおかしい（次Gレバーオン注目！）';
+        state.lastNarrative = '【極上の違和感】結界が消え通常バトル画面へ戻った…？次ゲームレバーオンで！？';
+        recordSlump();
+        return;
+      }
+      if (bonType === 'BIG') startBIG(state.mode === 'AT', silent);
+      else startREG(state.mode === 'AT', silent);
+      recordSlump(true);
+      return;
+    }
+
+    // 7. 通常時（40G周期 ＋ 特殊ステージ『桜の下』）
+    if (state.mode === 'Normal') {
+      state.normalSpins++;
+      const f = rollFlag('Normal');
+      const pay = getPayout(f);
+      spendBetAndPay(3, pay);
+      state.normalNetLost += (3 - pay);
+
+      state.cycleG++;
+      const pts = getNormalPts(f);
+      let ptMsg = '';
+      if (state.cycleG <= 32) {
+        state.cyclePts += pts;
+        if (pts > 0) ptMsg = `周期ポイント ＋${pts}pt（計 ${state.cyclePts}pt）`;
+        if (state.cycleG === 32 && state.cyclePts < 50) {
+          state.cyclePts = 50;
+          ptMsg = '32G救済発動！50ptへ底上げ！';
+          addLog('❄️ 32G到達時50pt未満救済 → 50pt加算', 'log-normal', silent);
+        }
+      } else if (isRare(f)) {
+        state.cyclePts += pts;
+        ptMsg = `ジャッジ中レア役！＋${pts}pt加算（計 ${state.cyclePts}pt）`;
+      }
+
+      if (f === 'Suika') {
+        const hintStr = state.targetLv <= 3 ? '高期待度（Lv3以下濃厚！）'
+          : state.targetLv <= 6 ? 'チャンス（Lv6以下示唆）' : '通常（Lv7以上）';
+        state.targetHint = hintStr;
+        addLog(`🍉 スイカ成立（+50pt）→ 目標レベル示唆：${hintStr}`, 'log-rare', silent);
+      } else if (isRare(f)) {
+        addLog(`✨ ${FLAG_META[f].label}成立！（+${pts}pt）`, 'log-rare', silent);
+      }
+
+      state.lastFlag = f;
+      state.lastFlagText = `${FLAG_META[f].label}（払出 ${pay}枚）`;
+      state.lastEffectText = ptMsg || (state.cycleG > 32 ? `連続演出ジャッジ中（${state.cycleG - 32}/8G）` : 'ハズレ');
+      state.lastNarrative = state.inSakuraStage
+        ? `🌸『桜の下』ステージ中（${state.cycleG}/40G）｜この周期中にBIG/REGを引けばAT直行確定！`
+        : (state.cycleG <= 32
+          ? `第${state.cycleCount}周期 ポイント加算区間（${state.cycleG}/32G）｜保有 ${state.cyclePts}pt (Lv${Math.floor(state.cyclePts / 100)})`
+          : `第${state.cycleCount}周期 連続演出ジャッジ中（${state.cycleG - 32}/8G）｜保有 ${state.cyclePts}pt で当落ジャッジ！`);
+
+      // 通常時『弾幕をよけろ！』技術介入小役（逆設定差 S1 1/30 -> S6 1/70・成功6枚/失敗1枚）
+      if (shouldTriggerDanmaku(NORMAL_CUTIN_PROB[sIdx])) {
+        state.totalCutins++;
+        const nPat = rollDanmakuPattern();
+        const nOk = judgeDanmakuAvoid(nPat, state.skillProfile);
+        if (nOk) {
+          spendBetAndPay(0, 5);
+          state.normalNetLost -= 5;
+          state.lastFlag = 'DanmakuOK';
+          state.lastFlagText = `⚔️ 通常弾幕カットイン ${nPat.name} 成功！（6枚獲得）`;
+          state.lastEffectText = '左ビタor右救済成功で＋5枚上乗せ獲得！';
+        } else {
+          state.lastFlag = 'DanmakuNG';
+          state.lastFlagText = `💥 通常弾幕カットイン ${nPat.name} 失敗（1枚）`;
+        }
+      }
+      const normBon = rollBonusOverlap(f, sIdx);
+      const via = isRare(f) ? `${FLAG_META[f].label}重複` : '単独成立';
+      if (f === 'StrongAnomaly') {
+        state.carryPts = Math.min(1000, state.carryPts + Math.max(0, state.cyclePts - state.targetLv * 100));
+        enterAT(false, silent, `${FLAG_META[f].label} AT直撃`);
+        if (normBon) queueBonusWithPrep(normBon, true, silent, via);
+        recordSlump(true);
+        return;
+      }
+      if (normBon) {
+        queueBonusWithPrep(normBon, false, silent, via);
+        recordSlump(true);
+        return;
+      }
+
+      if (state.cycleG >= 40) {
+        const isCeiling = state.cycleCount >= state.ceilingCycles;
+        let ceilBonusStocks = 0;
+        if (isCeiling && state.ceilingCycles >= 25) {
+          const ceilAdd = rollHaruAdd('ceiling25', sIdx);
+          addHaru(ceilAdd, '25周期天井到達恩恵', silent);
+          const sr = Math.random();
+          ceilBonusStocks = sr < 0.70 ? 1 : (sr < 0.95 ? 2 : 3);
+          addLog(`🌸【通常25周期天井恩恵！】セットストック＋${ceilBonusStocks}個付与！`, 'log-mankai', silent);
+        }
+        if (state.cyclePts >= state.targetLv * 100 || isCeiling) {
+          state.carryPts = Math.min(1000, state.carryPts + Math.max(0, state.cyclePts - state.targetLv * 100));
+          const reason = isCeiling
+            ? `天井${state.ceilingCycles}周期到達`
+            : `第${state.cycleCount}周期 Lv${state.targetLv}到達(${state.cyclePts}pt)`;
+          enterAT(false, silent, reason);
+          if (ceilBonusStocks > 0) state.stock += ceilBonusStocks;
+        } else {
+          if (Math.random() < 0.08 * hMult) {
+            addHaru(rollHaruAdd('cycleFail', sIdx), `第${state.cycleCount}周期スルー`, silent);
+          }
+          addLog(`❄️ 第${state.cycleCount}周期スルー（${state.cyclePts}pt / 目標Lv${state.targetLv}）→ 次周期へ`, 'log-normal', silent);
+          state.inSakuraStage = false;
+          state.cycleCount++;
+          state.cycleG = 0;
+          state.cyclePts = state.carryPts;
+          state.carryPts = 0;
+          state.targetLv = pickTargetLevel(sIdx);
+          state.targetHint = 'なし';
+        }
+      }
+      recordSlump();
+      return;
+    }
+
+    // 8. AT中（モンハン40Gボスバトル ／ 満開ラッシュ）
+    if (state.mode === 'AT') {
+      state.atSpins++;
+      const f = rollFlag(state.isUpper ? 'UpperAT' : 'NormalAT');
+      const atBon = rollBonusOverlap(f, sIdx);
+      const pay = getPayout(f);
+      spendBetAndPay(3, pay);
+
+      state.lastFlag = f;
+      state.lastFlagText = `${FLAG_META[f].label}（払出 ${pay}枚）`;
+
+      if (state.advDiff >= 2400) {
+        finishSet(silent);
+        recordSlump(true);
+        return;
+      }
+
+      if (state.defeatedInSet) {
+        state.remG--;
+        let winMsg = `残${state.remG}G ウイニングラン消化中（レア役でセットストック抽選！）`;
+        if (isRare(f)) {
+          let sp = 0.10;
+          if (f === 'StrongAnomaly') sp = 0.50;
+          else if (isStrongRare(f)) sp = 0.25;
+          if (Math.random() < sp) {
+            state.stock++;
+            winMsg = `✨ ウイニングラン中 ${FLAG_META[f].label} → セットストック＋1獲得！（計${state.stock}）`;
+            addLog(winMsg, 'log-bonus', silent);
+          } else {
+            winMsg = `${FLAG_META[f].label}成立（ストック抽選ハズレ）`;
+          }
+        }
+        state.lastEffectText = winMsg;
+        state.lastNarrative = `🏆 ${BOSSES[state.stage].name} 討伐済！${winMsg}`;
+        if (state.remG <= 0) finishSet(silent);
+        recordSlump();
+        return;
+      }
+
+      if (!state.inBreak) state.remG--;
+
+      if (f === 'Replay') { state.repStreak++; state.bellStreak = 0; }
+      else if (f === 'Bell3' || f === 'Bell11') { state.bellStreak++; state.repStreak = 0; }
+      else { state.repStreak = 0; state.bellStreak = 0; }
+
+      if (state.isUpper) {
+        if (f === 'StrongAnomaly') {
+          state.stock++;
+          addLog(`🌸【満開ラッシュ】${FLAG_META[f].label} → セットストック確定！（計${state.stock}）`, 'log-mankai', silent);
+        } else if ((f === 'ThreeStrongCherry' || f === 'CommonStrongCherry' || f === 'WeakAnomaly') && Math.random() < 0.15) {
+          state.stock++;
+          addLog(`🌸【満開ラッシュ】${FLAG_META[f].label} → セットストック当選！（計${state.stock}）`, 'log-mankai', silent);
+        } else if (f === 'ChanceMe' && Math.random() < 0.06) {
+          state.stock++;
+          addLog(`🌸【満開ラッシュ】チャンス目 → セットストック当選！（計${state.stock}）`, 'log-mankai', silent);
+        }
+      }
+
+      // AT中『一閃チャージ』重複発生（暫定1/25・開発マージン：通常攻撃を潰さず次攻撃2.0倍！）
+      let gotIssenCharge = false;
+      let issenNote = '';
+      if (!state.defeatedInSet && shouldTriggerDanmaku(AT_ISSEN_CHARGE_PROB)) {
+        const kPat = rollDanmakuPattern();
+        const kOk = judgeDanmakuAvoid(kPat, state.skillProfile);
+        if (kOk) {
+          gotIssenCharge = true;
+          issenNote = `【⚔️弾幕回避(${kPat.name})→⚡一閃チャージ点灯!】`;
+          addLog(`⚡【AT中・一閃チャージ点灯！】${kPat.name} 成功 → 次の小役攻撃ダメージ2.0倍！`, 'log-bonus', silent);
+        } else {
+          issenNote = `【💥弾幕(${kPat.name})回避失敗】`;
+        }
+      }
+
+      const boss = BOSSES[state.stage];
+      const base = getBattleBaseDmg(f);
+      let dmgDone = 0;
+      let gimmickNote = issenNote;
+      if (base > 0) {
+        let mult = boss.mult;
+        if (state.stage === 7) {
+          mult = 0.15 + Math.random() * 0.50; // 平均40% (15%〜65%変動)
+          state.yukariLastMult = mult;
+          gimmickNote += `【境界倍率 ${Math.round(mult * 100)}%】`;
+        }
+        if (state.inBreak && isRare(f)) {
+          mult *= DMG_CFG.breakRareMult;
+          gimmickNote += '【ブレイクレア2.0倍】';
+        }
+        if (state.issenCharge) {
+          mult *= 2.0;
+          state.issenCharge = false;
+          gimmickNote += '【⚡一閃チャージ消費 2.0倍!!】';
+        }
+        if (state.stage === 1 && f === 'Replay' && state.repStreak >= 2) {
+          mult *= DMG_CFG.lettyRepMult;
+          gimmickNote += `【寒波リプ${state.repStreak}連 2.6倍!】`;
+        }
+        if (state.stage === 4 && (f === 'Bell3' || f === 'Bell11') && state.bellStreak >= 2) {
+          mult *= 1.35;
+          gimmickNote += `【三姉妹ベル${state.bellStreak}連 1.35倍!】`;
+        }
+        if (state.stage === 5 && f === 'OneMedal') {
+          mult *= 2.2;
+          gimmickNote += '【妖夢 斬撃カウンター2.2倍!】';
+        }
+        dmgDone = Math.round(base * mult);
+        if (gotIssenCharge) state.issenCharge = true;
+        applyBossDamage(dmgDone, FLAG_META[f].label, silent);
+        if (state.mode === 'SuperBIG') { recordSlump(true); return; }
+      } else if (gotIssenCharge) {
+        state.issenCharge = true;
+      }
+
+      let breakNote = '';
+      if (!state.defeatedInSet) {
+        if (state.inBreak) {
+          if (state.breakGuar > 0) {
+            state.breakGuar--;
+            breakNote = `結界拘束中（保証残${state.breakGuar}G）`;
+          } else if (f === 'Miss') {
+            state.breakMissStreak++;
+            const fall = state.breakMissStreak === 1 ? 0.30 : (state.breakMissStreak === 2 ? 0.50 : (state.breakMissStreak === 3 ? 0.70 : 0.90));
+            if (Math.random() < fall) {
+              const ms = state.breakMissStreak;
+              state.inBreak = false;
+              state.breakMissStreak = 0;
+              breakNote = `ハズレ累積${ms}回目で結界解除…`;
+              addLog('💜 スペルカードブレイク終了（ハズレ転落）', 'log-normal', silent);
+            } else {
+              breakNote = `ハズレ${state.breakMissStreak}回目(${Math.round(fall * 100)}%)を耐えた！結界継続！`;
+            }
+          } else {
+            state.breakMissStreak = 0;
+            breakNote = '小役成立でハズレ累積リセット！結界継続！';
+          }
+        } else {
+          let trig = false, trigWhy = '';
+          if (f === 'WeakAnomaly' || f === 'StrongAnomaly') { trig = true; trigWhy = FLAG_META[f].label; }
+          else if ((f === 'ChanceMe' || f === 'CommonStrongCherry' || f === 'ThreeStrongCherry') && Math.random() < DMG_CFG.breakRareProb) {
+            trig = true; trigWhy = FLAG_META[f].label;
+          } else if (state.bellStreak >= 3 && Math.random() < DMG_CFG.breakBell3Prob) {
+            trig = true; trigWhy = `ベル${state.bellStreak}連めまい`;
+          }
+          if (trig) {
+            state.inBreak = true;
+            state.breakGuar = rollBreakGuar();
+            state.breakMissStreak = 0;
+            breakNote = `💜 スペルカードブレイク発動！（保証${state.breakGuar}G・G数減算STOP！）`;
+            addLog(`💜【スペルカードブレイク発動！】(${trigWhy} → 保証${state.breakGuar}G)`, 'log-break', silent);
+          }
+        }
+      }
+
+      state.lastEffectText = dmgDone > 0
+        ? `⚔️ ${dmgDone}ダメージ！${gimmickNote}`
+        : (breakNote || '攻撃ミス（0ダメージ）');
+      state.lastNarrative = `${boss.name} 残HP ${state.hp}/1000${state.shield > 0 ? `（人形シールド ${state.shield}）` : ''}｜${breakNote || (dmgDone > 0 ? `${FLAG_META[f].label}で${dmgDone}ダメージ！` : '次の小役で反撃！')}`;
+
+      if (atBon && state.mode === 'AT') {
+        const via = isRare(f) ? `${FLAG_META[f].label}重複` : '単独成立';
+        queueBonusWithPrep(atBon, true, silent, via);
+        recordSlump(true);
+        return;
+      }
+      if (state.remG <= 0 && !state.inBreak) finishSet(silent);
+      recordSlump();
+    }
+  }
+
+  // =========================================================================
+  // 5. RESET / BATCH / QUICK BONUS
+  // =========================================================================
+  function fullReset(morningReset = false) {
+    stopAuto();
+    const sIdx = state.setting - 1;
+    state.isMorningReset = morningReset;
+    state.haruHidden = morningReset;
+    state.ceilingCycles = morningReset ? 15 : 25;
+    state.morningBigBoostActive = false;
+    state.inSakuraStage = morningReset ? (Math.random() < 0.30) : false;
+    state.bonusPrepRem = 0;
+    state.totalCutins = 0;
+
+    state.totalSpins = 0;
+    state.normalSpins = 0;
+    state.normalNetLost = 0;
+    state.atSpins = 0;
+    state.totalIn = 0;
+    state.totalOut = 0;
+    state.credit = 50;
+    state.bigCount = 0;
+    state.regCount = 0;
+    state.superBigCount = 0;
+    state.atHits = 0;
+    state.mankaiHits = 0;
+    state.tsuranukiTry = 0;
+    state.tsuranukiWin = 0;
+    state.haruBursts = 0;
+    state.advDiff = 0;
+
+    state.mode = 'Normal';
+    state.cycleCount = 1;
+    state.cycleG = 0;
+    state.cyclePts = 0;
+    state.carryPts = 0;
+    state.targetLv = pickTargetLevel(sIdx);
+    state.targetHint = 'なし';
+    state.haruPts = 0;
+
+    state.stage = 1;
+    state.remG = 40;
+    state.hp = 1000;
+    state.shield = 0;
+    state.stock = 0;
+    state.setsPlayed = 0;
+    state.isUpper = false;
+    state.inBreak = false;
+    state.pendingRevivalBonus = null;
+    state.navBannerText = '';
+
+    state.lastFlag = 'Miss';
+    state.lastFlagText = morningReset ? '🌅 朝イチ設定変更完了！（天井15周期・西行妖消灯中）' : 'データリセット完了';
+    state.lastEffectText = 'ワンキー自動BET対応';
+    state.lastNarrative = morningReset
+      ? '朝イチリセット恩恵：天井15周期(600G)短縮＋初期春度(最大50pt)＋一部AT確定BIG優遇！西行妖ランプは初BIGまたは初ATまで消灯します。'
+      : '通常状態（天井25周期・25周期到達時は西行妖+20〜100pt）から開始します。';
+    state.logs = [];
+    state.slumpPoints = [{ g: 0, d: 0 }];
+    state.slumpMax = 0;
+    state.slumpMin = 0;
+    addLog(morningReset ? '🌅 朝イチ設定変更（天井15周期ATのみ・桜の下30%抽選）' : '🗑 遊技データリセット完了', 'log-rare');
+    render();
+  }
+
+  function runBatch(n) {
+    stopAuto();
+    for (let i = 0; i < n; i++) stepOneGame(true);
+    recordSlump(true);
+    const diff = Math.round(state.totalOut - state.totalIn);
+    const rtp = state.totalIn > 0 ? (state.totalOut / state.totalIn * 100).toFixed(2) : '---';
+    addLog(`⚡ ${n.toLocaleString()}G 高速消化完了 → 総${state.totalSpins.toLocaleString()}G / 差枚 ${diff >= 0 ? '+' : ''}${diff}枚 (${rtp}%)`, 'log-rare');
+    render();
+  }
+
+  function quickFinishBonus() {
+    if (state.mode !== 'BIG' && state.mode !== 'REG' && state.mode !== 'SuperBIG') return;
+    const targetMode = state.mode;
+    let safety = 0;
+    while (state.mode === targetMode && safety < 140) {
+      safety++;
+      stepOneGame(false);
+    }
+    render();
+  }
+
+  // =========================================================================
+  // 6. AUTOPLAY & RENDERING
+  // =========================================================================
+  let autoTimer = null;
+  let fastMode = false;
+
+  function stopAuto() {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    const btn = document.getElementById('btnAuto');
+    if (btn) btn.classList.remove('active');
+  }
+  function toggleAuto() {
+    if (autoTimer) {
+      stopAuto();
+    } else {
+      const btn = document.getElementById('btnAuto');
+      if (btn) btn.classList.add('active');
+      autoTimer = setInterval(() => { stepOneGame(false); render(); }, fastMode ? 45 : 220);
+    }
+  }
+
+  function getHaruStageInfo(pts, hidden) {
+    if (hidden && pts < 100) return { name: '朝イチ消灯中', color: '#64748b', pct: 0, full: false };
+    if (pts >= 100) return { name: '🌸 満開 MAX (100pt)', color: '#f472b6', pct: 100, full: true };
+    if (pts >= 90)  return { name: `八分咲 (${pts}pt)`, color: '#f472b6', pct: pts, full: false };
+    if (pts >= 70)  return { name: `五分咲 (${pts}pt)`, color: '#e879f9', pct: pts, full: false };
+    if (pts >= 50)  return { name: `三分咲 (${pts}pt)`, color: '#c084fc', pct: pts, full: false };
+    if (pts >= 30)  return { name: `一分咲 (${pts}pt)`, color: '#38bdf8', pct: pts, full: false };
+    return { name: `蕾 (${pts}pt)`, color: '#94a3b8', pct: pts, full: false };
+  }
+
+  function render() {
+    const pill = document.getElementById('statePill');
+    const mon = document.getElementById('monitor');
+    mon.className = 'monitor';
+    pill.className = 'state-pill';
+
+    if (state.mode === 'BonusPrep') {
+      pill.textContent = `🌸 少女準備中…(残${state.bonusPrepRem}G)`;
+      pill.classList.add('state-sakura');
+    } else if (state.mode === 'SuperBIG') {
+      pill.textContent = state.sbPart === 'front' ? '境界スーパーBIG【前編】' : '境界スーパーBIG【後編】';
+      pill.classList.add('state-sbig');
+      mon.classList.add('sbig-bg');
+    } else if (state.mode === 'BIG') {
+      pill.textContent = 'BIGボーナス中(2枚掛)';
+      pill.classList.add('state-big');
+      mon.classList.add('big-bg');
+    } else if (state.mode === 'REG') {
+      pill.textContent = 'REG春雪中(2枚掛)';
+      pill.classList.add('state-reg');
+      mon.classList.add('reg-bg');
+    } else if (state.mode === 'YoumuTsuranuki') {
+      pill.textContent = '⚡ 妖夢の一閃(1G貫通)';
+      pill.classList.add('state-challenge');
+      mon.classList.add('mankai-bg');
+    } else if (state.mode === 'RevivalPending') {
+      pill.textContent = '違和感演出中…！';
+      pill.classList.add('state-break');
+      mon.classList.add('break-bg');
+    } else if (state.mode === 'AT') {
+      if (state.isUpper) {
+        pill.textContent = state.inBreak ? '満開ラッシュ＋ブレイク' : '最上位 満開ラッシュ(2.5枚)';
+        pill.classList.add('state-mankai');
+        mon.classList.add('mankai-bg');
+      } else if (state.inBreak) {
+        pill.textContent = 'スペルカードブレイク';
+        pill.classList.add('state-break');
+        mon.classList.add('break-bg');
+      } else {
+        pill.textContent = `ATバトル ${state.stage}面`;
+        pill.classList.add('state-at');
+      }
+    } else if (state.inSakuraStage) {
+      pill.textContent = '🌸 桜の下ステージ(40G)';
+      pill.classList.add('state-sakura');
+      mon.classList.add('sakura-stage-bg');
+    } else {
+      pill.textContent = '通常時';
+      pill.classList.add('state-normal');
+    }
+
+    // Left Stats
+    const diff = Math.round(state.totalOut - state.totalIn);
+    const rtp = state.totalIn > 0 ? (state.totalOut / state.totalIn * 100).toFixed(2) + '%' : '---%';
+    const bigProb = state.bigCount > 0 ? `1/${(state.totalSpins / state.bigCount).toFixed(1)}` : '---';
+    const regProb = state.regCount > 0 ? `1/${(state.totalSpins / state.regCount).toFixed(1)}` : '---';
+    const atProb = state.atHits > 0 ? `1/${(state.normalSpins / state.atHits).toFixed(1)}` : '---';
+    const baseEst = state.normalNetLost > 0 ? (state.normalSpins / (state.normalNetLost / 50)).toFixed(1) + 'G' : '35.0G';
+
+    document.getElementById('lblCeilingMode').textContent = state.ceilingCycles === 15 ? '🌅 朝イチ15周期' : '通常25周期(天井春度)';
+    document.getElementById('stSpins').textContent = `${state.totalSpins.toLocaleString()}G (通常${state.normalSpins.toLocaleString()}G)`;
+    const diffEl = document.getElementById('stDiffRtp');
+    diffEl.textContent = `${diff >= 0 ? '+' : ''}${diff.toLocaleString()}枚 (${rtp})`;
+    diffEl.className = 'val ' + (diff >= 0 ? 'val-pos' : 'val-neg');
+    document.getElementById('stBig').textContent = `${state.bigCount}回 (${bigProb}) SB${state.superBigCount}`;
+    document.getElementById('stReg').textContent = `${state.regCount}回 (${regProb})`;
+    document.getElementById('stAt').textContent = `${state.atHits}回 (${atProb}) 満${state.mankaiHits}/貫${state.tsuranukiWin}`;
+    document.getElementById('stAdvBase').textContent = `${Math.round(state.advDiff)}/+2400 | ${baseEst}`;
+    document.getElementById('lblSettingSpec').textContent = SETTING_SPEC_TEXT[state.setting - 1];
+
+    // Cycle Card
+    document.getElementById('cycTitle').textContent = state.inSakuraStage ? '🌸 桜の下ステージ（ボーナスでAT直行！）' : '❄️ 通常40G周期システム';
+    document.getElementById('cycCount').textContent = `${state.cycleCount} / ${state.ceilingCycles}周期`;
+    document.getElementById('cycPhase').textContent = state.cycleG <= 32
+      ? `ポイント加算区間 (${state.cycleG}/32G)`
+      : `連続演出ジャッジ (${state.cycleG - 32}/8G)`;
+    document.getElementById('cycPts').textContent = `${state.cyclePts}pt (Lv${Math.min(10, Math.floor(state.cyclePts / 100))})`;
+    document.getElementById('cycPtsBar').style.width = `${Math.min(100, state.cyclePts / 10)}%`;
+    document.getElementById('cycCarry').textContent = `次回持ち越し: ${state.carryPts}pt`;
+    document.getElementById('cycHint').textContent = `目標Lv示唆: ${state.targetHint}`;
+
+    // Haru Lamp
+    const haruInfo = getHaruStageInfo(state.haruPts, state.haruHidden);
+    document.getElementById('haruCard').classList.toggle('full', haruInfo.full);
+    const haruBadge = document.getElementById('haruLampBadge');
+    haruBadge.textContent = haruInfo.name;
+    haruBadge.style.color = haruInfo.color;
+    haruBadge.style.borderColor = haruInfo.color;
+    const haruBar = document.getElementById('haruBar');
+    haruBar.style.width = `${haruInfo.pct}%`;
+    haruBar.className = 'bar-fill ' + (haruInfo.full ? 'bar-rainbow' : 'bar-sakura');
+    document.getElementById('haruNote').textContent = state.haruHidden
+      ? '朝イチ非表示中（初BIG/初ATまで消灯・100pt到達時は強制桜吹雪告知！）'
+      : (haruInfo.full ? '🌸 満開スタンバイ完了！次回ATで『満開ラッシュ＋EX紫(初期ストック1)』直行！'
+        : `25周期天井で+20〜100pt加算！（これまでの満開解放：${state.haruBursts}回）`);
+
+    // Nav Strip
+    const navEl = document.getElementById('navStrip');
+    if (state.navBannerText) {
+      navEl.textContent = state.navBannerText;
+      navEl.classList.add('show');
+    } else {
+      navEl.classList.remove('show');
+    }
+
+    // Reels & Banner
+    const meta = FLAG_META[state.lastFlag] || FLAG_META.Miss;
+    const labels = ['LEFT', 'CENTER', 'RIGHT'];
+    for (let i = 0; i < 3; i++) {
+      const rc = document.getElementById(`reel${i}`);
+      rc.innerHTML = `${meta.reels[i]}<div class="reel-sub">${labels[i]}</div>`;
+      rc.style.color = meta.color;
+      rc.style.borderColor = meta.color + '66';
+    }
+    document.getElementById('flagName').textContent = state.lastFlagText;
+    document.getElementById('flagName').style.color = meta.color;
+    document.getElementById('flagEffect').textContent = state.lastEffectText;
+    document.getElementById('monRightBadge').textContent = `クレジット: ${state.credit}`;
+    document.getElementById('narrative').textContent = state.lastNarrative;
+
+    const quickBtn = document.getElementById('btnQuickBonus');
+    quickBtn.style.display = (state.mode === 'BIG' || state.mode === 'REG' || state.mode === 'SuperBIG') ? 'inline-block' : 'none';
+
+    // Dynamic Mode Box
+    const modeBox = document.getElementById('modeBox');
+    if (state.mode === 'Normal') {
+      document.getElementById('monTitle').textContent = state.inSakuraStage ? '🌸 特殊高確『桜の下』ステージ（40G）' : '❄️ 白玉楼への道 〜通常時〜';
+      document.getElementById('monSub').textContent = state.inSakuraStage
+        ? 'REG後のチャンス周期！この40G間にBIGまたはREGを引けばAT直行確定！'
+        : 'ベース35.0G/50枚・40G周期ポイント加算＆2枚掛けリアルBIG/REG抽選中';
+      modeBox.innerHTML = `
+        ${state.inSakuraStage ? `<div class="sakura-stage-banner">🌸『桜の下』ステージ発動中！（残 ${Math.max(0, 40 - state.cycleG)}G）BIG/REG成立＝AT直行確定！！</div>` : ''}
+        <div class="at-metrics">
+          <div class="at-chip"><div class="lbl">現在周期</div><div class="val val-ice">${state.cycleCount} / ${state.ceilingCycles}</div></div>
+          <div class="at-chip"><div class="lbl">周期消化G</div><div class="val">${state.cycleG} / 40G</div></div>
+          <div class="at-chip"><div class="lbl">保有ポイント</div><div class="val val-gold">${state.cyclePts}pt</div></div>
+          <div class="at-chip"><div class="lbl">持ち越し枠</div><div class="val val-sakura">${state.carryPts}pt</div></div>
+        </div>
+        <div style="font-size:0.77rem;color:var(--text-dim);line-height:1.58;">
+          <div>・32G加算＋8Gジャッジ（リプ+10 / ベル+20 / スイカ・弱チェ+50 / チャ目・中チェ失敗+100 / 強チェ+200 / 弱異変+300 / 強異変・中チェ成功+1000 AT直撃）</div>
+          <div>・通常REG非パンク時は次周期『桜の下』へ！25周期天井時は西行妖＋20〜100pt加算（100pt到達で即満開フリーズ）！</div>
+        </div>
+      `;
+    } else if (state.mode === 'SuperBIG') {
+      const isFront = state.sbPart === 'front';
+      const pct = Math.max(0, Math.min(100, state.sbPartNet / 2));
+      document.getElementById('monTitle').textContent = isFront
+        ? '🌌 境界スーパーBIG【前編】（差枚＋200枚・挑戦権チャージ）'
+        : '🌌 境界スーパーBIG【後編】（差枚＋200枚・50%ガチ2択勝負！）';
+      document.getElementById('monSub').textContent = isFront
+        ? '3枚掛け・15枚ナビベル中心｜『弾幕をよけろ！』＆レア役で後編の2択挑戦権を溜めろ！'
+        : '前編で溜めた挑戦権＋後編レア役ぶん50%ガチ2択！正解ごとにセットストック＋1！';
+      modeBox.innerHTML = `
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:800;">
+          <span>${isFront ? '前編' : '後編'} 差枚進捗</span>
+          <span style="color:var(--gold);">${Math.max(0, state.sbPartNet)} / 200 枚（合計 ＋${state.sbTotalNet}枚）</span>
+        </div>
+        <div class="bar-track" style="height:13px;"><div class="bar-fill bar-gold" style="width:${pct}%"></div></div>
+        <div class="at-metrics">
+          <div class="at-chip"><div class="lbl">現在パート</div><div class="val val-sakura">${isFront ? '前編(溜め)' : '後編(2択)'}</div></div>
+          <div class="at-chip"><div class="lbl">2択挑戦権</div><div class="val val-ice">${state.sbTickets - state.sbTicketsSpent} / ${state.sbTickets}回</div></div>
+          <div class="at-chip"><div class="lbl">獲得ストック</div><div class="val val-gold">+${state.sbStocksWon}個</div></div>
+          <div class="at-chip"><div class="lbl">合計獲得差枚</div><div class="val val-pos">+${state.sbTotalNet}枚</div></div>
+        </div>
+        ${state.sbLastDanmaku ? `<div class="danmaku-box"><span>⚔️ 弾幕カットイン：</span><span>${state.sbLastDanmaku}</span></div>` : ''}
+        <div class="boss-gimmick">${state.sbLastMsg}</div>
+      `;
+    } else if (state.mode === 'BIG') {
+      document.getElementById('monTitle').textContent = `★ リアルBIG消化中（2枚掛け・${state.bigFromAT ? 'AT中 一撃討伐' : '通常時'}）`;
+      document.getElementById('monSub').textContent = '1/3で『弾幕をよけろ！』発生（中段1コマ50% / 上中2コマ35% / 枠内3コマ15%）';
+      modeBox.innerHTML = `
+        <div class="at-metrics">
+          <div class="at-chip"><div class="lbl">残りゲーム</div><div class="val val-gold">${state.bigRemG}G</div></div>
+          <div class="at-chip"><div class="lbl">獲得枚数</div><div class="val val-pos">+${state.bigMedals}枚</div></div>
+          <div class="at-chip"><div class="lbl">弾幕回避成功</div><div class="val val-sakura">${state.bigCutSuccess} / ${state.bigCutCount}回</div></div>
+          <div class="at-chip"><div class="lbl">${state.bigFromAT ? '次ボス先制' : '次周期持ち越し'}</div><div class="val val-ice">+${state.bigCutSuccess * 50}${state.bigFromAT ? 'dmg' : 'pt'}</div></div>
+        </div>
+        <div class="danmaku-box"><span>⚔️ 弾幕をよけろ！(白7ビタ)</span><span>${state.bigLastDanmaku}</span></div>
+      `;
+    } else if (state.mode === 'REG') {
+      document.getElementById('monTitle').textContent = `❄️ リアルREG・春雪ボーナス（2枚掛け・${state.regFromAT ? 'AT一時停止' : '通常時'}）`;
+      document.getElementById('monSub').textContent = '8回入賞 or 12G｜1枚役(1/6.0)で『弾幕をよけろ！』→ 5回回避で12Gパンク達成！';
+      modeBox.innerHTML = `
+        <div class="at-metrics">
+          <div class="at-chip"><div class="lbl">小役入賞</div><div class="val val-ice">${state.regWins} / 8回</div></div>
+          <div class="at-chip"><div class="lbl">消化ゲーム</div><div class="val">${state.regGames} / 12G</div></div>
+          <div class="at-chip"><div class="lbl">弾幕回避(パンク5)</div><div class="val val-sakura">${state.regAvoids} / 5回</div></div>
+          <div class="at-chip"><div class="lbl">${state.regFromAT ? '復帰予定ダメ' : '恩恵状況'}</div><div class="val val-gold">${state.regFromAT ? (state.regAvoids >= 5 ? '即クリア+st1!' : (300 + state.regAvoids * 100) + 'dmg') : (state.regAvoids >= 5 ? 'AT直撃!' : (state.inSakuraStage ? 'AT確定!' : '次:桜の下'))}</div></div>
+        </div>
+        <div class="danmaku-box"><span>⚔️ 弾幕をよけろ！(1枚役回避)</span><span>${state.regLastDanmaku}</span></div>
+      `;
+    } else if (state.mode === 'YoumuTsuranuki') {
+      document.getElementById('monTitle').textContent = '⚡ ツラヌキ1G決着『妖夢の一閃』';
+      document.getElementById('monSub').textContent = '有利区間差枚＋2,400枚完走！左①ナビ（妖夢一閃）でスキマを切り開け！';
+      modeBox.innerHTML = `
+        <div class="winning-banner" style="text-align:center;font-size:0.96rem;padding:15px;">
+          ⚡ 1G完結『妖夢の一閃』ツラヌキチャレンジ！（トータル突破率 約59.5%）<br>
+          <span style="font-size:0.82rem;color:#fff;">ハズレ 20% ／ リプ・3枚ベル・1枚役 50% ／ 11枚ベル 80%（突破時は左①ナビ！） ／ レア役・ボーナス 100%</span><br>
+          <span style="font-size:0.82rem;color:var(--sakura-hi);">突破で最上位『満開ラッシュ』EX八雲紫（初期ストック1個持ち）へ再突入！！</span>
+        </div>
+      `;
+    } else {
+      // AT / RevivalPending
+      const boss = BOSSES[state.stage];
+      const hpPct = Math.max(0, Math.min(100, state.hp / 10));
+      const shPct = boss.shield > 0 ? Math.max(0, Math.min(100, state.shield / boss.shield * 100)) : 0;
+      const multDisplay = state.stage === 7 ? `${Math.round(state.yukariLastMult * 100)}% (15〜65%変動)` : `${Math.round(boss.mult * 100)}%`;
+
+      document.getElementById('monTitle').textContent = state.isUpper
+        ? `🌸 最上位AT『満開ラッシュ』SET ${state.setsPlayed}（純増2.5枚/G）`
+        : `⚔️ AT常時ボスバトル SET ${state.setsPlayed}（純増1.1枚/G）`;
+      document.getElementById('monSub').textContent = `${boss.title}｜40G以内にボスHP1,000ptを削り切れ！`;
+
+      let statusBanner = '';
+      if (state.mode === 'RevivalPending') {
+        statusBanner = `<div class="break-banner"><span>⚠️ 結界消失…通常バトル画面へ復帰？（何か違和感がある…！）</span><span>次レバー注目！</span></div>`;
+      } else if (state.defeatedInSet) {
+        statusBanner = `<div class="winning-banner">🏆 討伐成功！残 ${state.remG}G ウイニングラン中（レア役でセットストック上乗せ抽選！）</div>`;
+      } else if (state.inBreak) {
+        const nextMissRate = state.breakMissStreak === 0 ? 30 : (state.breakMissStreak === 1 ? 50 : (state.breakMissStreak === 2 ? 70 : 90));
+        statusBanner = `<div class="break-banner">
+          <span>💜 スペルカードブレイク（結界拘束中・40G減算STOP・レア2.0倍！）</span>
+          <span>${state.breakGuar > 0 ? `保証残 ${state.breakGuar}G` : `ハズレ累積 ${state.breakMissStreak}回（次ハズレ転落${nextMissRate}%）`}</span>
+        </div>`;
+      }
+
+      modeBox.innerHTML = `
+        <div class="boss-header">
+          <div class="boss-name">${boss.name}</div>
+          <span class="boss-tag">ダメージ倍率 ${multDisplay}</span>
+        </div>
+        ${boss.shield > 0 ? `
+          <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:var(--ice-hi);">
+            <span>🎎 アリス人形シールド</span><span>${state.shield} / ${boss.shield}</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill bar-shield" style="width:${shPct}%"></div></div>
+        ` : ''}
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:800;">
+          <span>BOSS HP</span>
+          <span style="color:${state.hp <= 250 ? 'var(--sakura)' : '#fff'};">${state.hp} / 1,000 pt</span>
+        </div>
+        <div class="bar-track" style="height:14px;"><div class="bar-fill bar-hp" style="width:${hpPct}%"></div></div>
+        ${state.issenCharge && !state.defeatedInSet ? `<div class="danmaku-box" style="border-color:var(--gold);background:rgba(245,197,66,0.18);color:#fef08a;"><span>⚡ 一閃チャージ点灯中！</span><span>次の小役攻撃ダメージ 2.0倍！！</span></div>` : ''}
+        ${statusBanner}
+        <div class="at-metrics">
+          <div class="at-chip"><div class="lbl">残ゲーム</div><div class="val val-gold">${state.inBreak ? 'STOP' : state.remG + 'G'}</div></div>
+          <div class="at-chip"><div class="lbl">セットストック</div><div class="val val-sakura">${state.stock}個</div></div>
+          <div class="at-chip"><div class="lbl">連撃カウンタ</div><div class="val val-ice">🔔${state.bellStreak} / 🔁${state.repStreak}</div></div>
+          <div class="at-chip"><div class="lbl">純増スピード</div><div class="val ${state.isUpper ? 'val-sakura' : 'val-gold'}">${state.isUpper ? '2.5枚/G' : '1.1枚/G'}</div></div>
+        </div>
+        <div class="boss-gimmick">${boss.gimmick}</div>
+      `;
+    }
+
+    // Event Log
+    const logBox = document.getElementById('logBox');
+    logBox.innerHTML = state.logs.map(l => `<div class="log-item ${l.cls}">[${l.g}G] ${l.msg}</div>`).join('');
+    document.getElementById('lblLastDiff').textContent = `最高+${state.slumpMax} / 最低${state.slumpMin}`;
+
+    if (document.getElementById('graphModal').classList.contains('open')) drawSlumpGraph();
+  }
+
+  // =========================================================================
+  // 7. SLUMP GRAPH
+  // =========================================================================
+  function drawSlumpGraph() {
+    const canvas = document.getElementById('slumpCanvas');
+    const wrap = canvas.parentElement;
+    const dpr = window.devicePixelRatio || 1;
+    const W = Math.max(300, wrap.clientWidth);
+    const H = Math.max(220, wrap.clientHeight);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    ctx.fillStyle = '#070912';
+    ctx.fillRect(0, 0, W, H);
+
+    const pts = state.slumpPoints;
+    const maxG = Math.max(100, state.totalSpins);
+    const minD = Math.min(-500, state.slumpMin - 150);
+    const maxD = Math.max(500, state.slumpMax + 150);
+    const padL = 56, padR = 16, padT = 18, padB = 26;
+    const gW = W - padL - padR, gH = H - padT - padB;
+    const toX = g => padL + (g / maxG) * gW;
+    const toY = d => padT + (1 - (d - minD) / (maxD - minD)) * gH;
+
+    ctx.strokeStyle = 'rgba(148,163,184,0.14)';
+    ctx.lineWidth = 1;
+    ctx.font = '11px sans-serif';
+    ctx.fillStyle = '#94a3b8';
+    const step = (maxD - minD) > 4000 ? 1000 : ((maxD - minD) > 2000 ? 500 : 250);
+    for (let v = Math.ceil(minD / step) * step; v <= maxD; v += step) {
+      const y = toY(v);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.fillText(`${v > 0 ? '+' : ''}${v}`, 6, y + 4);
+    }
+
+    const y0 = toY(0);
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(W - padR, y0); ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (pts.length > 1) {
+      const curD = pts[pts.length - 1].d;
+      ctx.strokeStyle = curD >= 0 ? '#f472b6' : '#38bdf8';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(toX(pts[0].g), toY(pts[0].d));
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(toX(pts[i].g), toY(pts[i].d));
+      ctx.stroke();
+    }
+
+    const diff = Math.round(state.totalOut - state.totalIn);
+    const rtp = state.totalIn > 0 ? (state.totalOut / state.totalIn * 100).toFixed(2) : '---';
+    const skLabel = state.skillProfile === 'full' ? '完全100%' : (state.skillProfile === 'mid' ? 'ビタ逃げ75%' : (state.skillProfile === 'right' ? '右打ち65%' : '左フリー'));
+    document.getElementById('graphSummary').innerHTML = `
+      <span>設定<b>${state.setting}</b> / 目押し<b>${skLabel}</b></span>
+      <span>総回転：<b>${state.totalSpins.toLocaleString()}G</b></span>
+      <span>差枚：<b>${diff >= 0 ? '+' : ''}${diff.toLocaleString()}枚 (${rtp}%)</b></span>
+      <span>BIG<b>${state.bigCount}</b> / REG<b>${state.regCount}</b> / SBIG<b>${state.superBigCount}</b> / AT<b>${state.atHits}</b> (満開<b>${state.mankaiHits}</b>・貫通<b>${state.tsuranukiWin}</b>)</span>
+    `;
+  }
+
+  function toggleGraph() {
+    const m = document.getElementById('graphModal');
+    m.classList.toggle('open');
+    if (m.classList.contains('open')) drawSlumpGraph();
+  }
+
+  // =========================================================================
+  // 8. EVENT BINDINGS
+  // =========================================================================
+  document.querySelectorAll('.set-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.setting = Number(btn.dataset.set);
+      document.querySelectorAll('.set-btn').forEach(b => b.classList.toggle('active', b === btn));
+      addLog(`⚙️ 設定を【設定${state.setting}】に変更しました`, 'log-rare');
+      render();
+    });
+  });
+
+  document.querySelectorAll('.skill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.skillProfile = btn.dataset.skill;
+      document.querySelectorAll('.skill-btn').forEach(b => b.classList.toggle('active', b === btn));
+      const label = state.skillProfile === 'full' ? '完全攻略 100%' : (state.skillProfile === 'mid' ? 'ビタ逃げ 75%' : (state.skillProfile === 'right' ? '右打ち救済 65%' : '左フリー打ち'));
+      addLog(`🎯 弾幕目押し精度を【${label}】に変更しました`, 'log-rare');
+      render();
+    });
+  });
+
+  document.getElementById('btnMorningReset').addEventListener('click', () => fullReset(true));
+  document.getElementById('btnAuto').addEventListener('click', () => { if (window.__REEL21__) window.__REEL21__.forceFinish(); toggleAuto(); });
+  document.getElementById('btnFast').addEventListener('click', () => {
+    fastMode = !fastMode;
+    document.getElementById('btnFast').classList.toggle('active', fastMode);
+    if (autoTimer) { stopAuto(); toggleAuto(); }
+  });
+  document.getElementById('btnGraph').addEventListener('click', toggleGraph);
+  document.getElementById('btnCloseGraph').addEventListener('click', toggleGraph);
+  document.getElementById('graphModal').addEventListener('click', e => { if (e.target.id === 'graphModal') toggleGraph(); });
+
+  function isYouyoumuExLed() {
+    return !!(state.isUpper || state.mode === 'SuperBIG' || state.stage === 7);
+  }
+  function syncYouyoumuReelImmediate() {
+    if (!window.__REEL21__) return;
+    let f = state.lastFlag || 'Miss';
+    if (state.mode === 'SuperBIG') f = 'White7';
+    else if (state.mode === 'BIG') f = 'BIG';
+    else if (state.mode === 'REG') f = 'REG';
+    window.__REEL21__.snapImmediate(f, isYouyoumuExLed());
+  }
+  function handleYouyoumuUserSpin(ev) {
+    if (ev && ev.currentTarget && ev.currentTarget.blur) ev.currentTarget.blur();
+    const r21 = window.__REEL21__;
+    if (!r21) { stepOneGame(false); render(); return; }
+    if (r21.isSpinning()) { r21.stopNext(); return; }
+    if (!r21.isInteractive() || autoTimer) {
+      stepOneGame(false);
+      render();
+      syncYouyoumuReelImmediate();
+      return;
+    }
+    // 妖々夢リアル目押し判定：カットインが来る局面を1回だけ先抽選し、実目押しと1対1同期！
+    const sIdx = state.setting - 1;
+    let cutinProb = 0;
+    if (state.mode === 'BIG') cutinProb = 0.50;
+    else if (state.mode === 'REG') cutinProb = 1 / 6.0;
+    else if (state.mode === 'SuperBIG' && state.sbPart === 'front') cutinProb = 1 / 6.8;
+    else if (state.mode === 'AT' && !state.defeatedInSet) cutinProb = AT_ISSEN_CHARGE_PROB;
+    else if (state.mode === 'Normal') cutinProb = NORMAL_CUTIN_PROB[sIdx];
+
+    const hitCutin = cutinProb > 0 && Math.random() < cutinProb;
+    if (hitCutin) {
+      const pat = rollDanmakuPattern();
+      r21.startSpin({
+        targetFlag: state.mode === 'BIG' ? 'BIG' : (state.mode === 'REG' ? 'REG' : 'Bell11'),
+        exLed: isYouyoumuExLed(),
+        danmakuPattern: pat,
+        onAllStopped: (meta) => {
+          state.manualCutinTrigger = true;
+          if (meta && meta.danmaku && meta.danmaku.resolved) {
+            state.manualDanmakuPattern = pat;
+            state.manualDanmakuOverride = meta.danmaku.ok;
+          }
+          stepOneGame(false);
+          state.manualCutinTrigger = null;
+          state.manualDanmakuPattern = null;
+          state.manualDanmakuOverride = null;
+          render();
+          r21.setExLed(isYouyoumuExLed());
+        }
+      });
+      return;
+    }
+
+    // 通常ゲーム：非カットイン確定で内部1G進行 → 60fps回転 → 第3停止で液晶反映！
+    state.manualCutinTrigger = (cutinProb > 0) ? false : null;
+    stepOneGame(false);
+    state.manualCutinTrigger = null;
+    let f = state.lastFlag || 'Miss';
+    const isTsuranukiLeft1 = (state.mode === 'AT' && state.lastFlag === 'Bell11' && (state.lastFlagText || '').includes('左①'));
+    const navLabels = isTsuranukiLeft1 ? ['⚔️ 左①一閃!!', '中', '右'] : ((f === 'Bell11' || f === 'Bell15') ? ['① 左', '② 中', '③ 右'] : ['LEFT [Z]', 'CENTER [X]', 'RIGHT [C]']);
+    const navActive = isTsuranukiLeft1 ? [true, false, false] : ((f === 'Bell11' || f === 'Bell15') ? [true, true, true] : [false, false, false]);
+    r21.startSpin({
+      targetFlag: f,
+      exLed: isYouyoumuExLed(),
+      navLabels,
+      navActive,
+      onAllStopped: () => {
+        render();
+        r21.setExLed(isYouyoumuExLed());
+      }
+    });
+  }
+  document.getElementById('btnLever').addEventListener('click', handleYouyoumuUserSpin);
+  document.getElementById('btnQuickBonus').addEventListener('click', quickFinishBonus);
+
+  document.getElementById('btnBatch100').addEventListener('click', () => { if (window.__REEL21__) window.__REEL21__.forceFinish(); runBatch(100); syncYouyoumuReelImmediate(); });
+  document.getElementById('btnBatch1000').addEventListener('click', () => { if (window.__REEL21__) window.__REEL21__.forceFinish(); runBatch(1000); syncYouyoumuReelImmediate(); });
+  document.getElementById('btnBatch10000').addEventListener('click', () => { if (window.__REEL21__) window.__REEL21__.forceFinish(); runBatch(10000); syncYouyoumuReelImmediate(); });
+
+  // Debug Buttons
+  document.getElementById('dbgBig').addEventListener('click', () => { stopAuto(); startBIG(state.mode === 'AT', false); render(); });
+  document.getElementById('dbgReg').addEventListener('click', () => { stopAuto(); startREG(state.mode === 'AT', false); render(); });
+  document.getElementById('dbgSakura').addEventListener('click', () => {
+    stopAuto();
+    state.mode = 'Normal';
+    state.inSakuraStage = true;
+    state.cycleG = 0;
+    addLog('🌸【デバッグ】特殊高確『桜の下』ステージ(40G)へ突入！BIG/REGでAT直行！', 'log-mankai');
+    render();
+  });
+  document.getElementById('dbgAt').addEventListener('click', () => { stopAuto(); enterAT(false, false, 'デバッグ即AT'); render(); });
+  document.getElementById('dbgBreak').addEventListener('click', () => {
+    stopAuto();
+    if (state.mode !== 'AT') enterAT(false, false, 'デバッグAT');
+    state.inBreak = true; state.breakGuar = 8; state.breakMissStreak = 0;
+    addLog('💜【デバッグ】スペルカードブレイク強制発動（保証8G）！', 'log-break');
+    render();
+  });
+  document.getElementById('dbgYuyuko').addEventListener('click', () => {
+    stopAuto();
+    if (state.mode !== 'AT') enterAT(false, false, 'デバッグ6面');
+    state.isUpper = false; startSet(6, false);
+    addLog('🌸【デバッグ】6面 西行寺幽々子戦へジャンプ！', 'log-mankai');
+    render();
+  });
+  document.getElementById('dbgMankai').addEventListener('click', () => { stopAuto(); enterAT(true, false, 'デバッグ満開EX紫'); render(); });
+  document.getElementById('dbgSuperBig').addEventListener('click', () => {
+    stopAuto();
+    if (state.mode !== 'AT') enterAT(true, false, 'デバッグ満開EX紫');
+    state.stage = 7; state.defeatedInSet = true;
+    startSuperBIG(false);
+    render();
+  });
+  document.getElementById('dbgTsuranuki').addEventListener('click', () => {
+    stopAuto();
+    state.advDiff = 2400;
+    finishSet(false);
+    render();
+  });
+  document.getElementById('dbgHaru100').addEventListener('click', () => { stopAuto(); addHaru(100, 'デバッグ春度MAX', false); render(); });
+  document.getElementById('dbgFreeze').addEventListener('click', () => { stopAuto(); triggerLongFreeze(false); render(); });
+  document.getElementById('dbgReset').addEventListener('click', () => fullReset(false));
+
+  window.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.code === 'Space') { e.preventDefault(); handleYouyoumuUserSpin(); }
+    else if (e.key === 'a' || e.key === 'A') toggleAuto();
+    else if (e.key === 'f' || e.key === 'F') document.getElementById('btnFast').click();
+    else if (e.key === 'g' || e.key === 'G') toggleGraph();
+    else if (e.key === 'Escape') document.getElementById('graphModal').classList.remove('open');
+    else if (e.key === 'c' || e.key === 'C') { if (window.__REEL21__ && window.__REEL21__.isSpinning()) return; quickFinishBonus(); syncYouyoumuReelImmediate(); }
+    else if (e.key >= '1' && e.key <= '6') {
+      const b = document.querySelector(`.set-btn[data-set="${e.key}"]`);
+      if (b) b.click();
+    }
+  });
+
+  window.__YOUYOUMU__ = { state, stepOneGame, fullReset, runBatch, enterAT, startBIG, startREG, startSuperBIG, finishSet, triggerLongFreeze };
+
+  state.targetLv = pickTargetLevel(0);
+  render();
+})();
+</script>
+<script>
+
+// =========================================================================
+// SERIES COMMON 21-KOMA ROTATING REEL & 4-KOMA SLIP CONTROLLER (ALPHA 1.0)
+// =========================================================================
+(function initReel21Core() {
+  const THEME = {"w7Sub":"幽々子","barSub":"妖夢","exMain":"紫７","exSub":"八雲紫","exColor":"#c084fc","exBg":"#4c1d95","exGlow":"rgba(192,132,252,0.7)","exPillBg":"rgba(168,85,247,0.32)","exLedLabel":"🌌 白7透過LED：紫7(八雲紫)スキマ発光!!","spMain":"🌸","spSub":"桜花","spBg":"#831843","spColor":"#f472b6"};
+  const N = 21;
+  // 確定・シリーズ共通21コマ配列（全9,261通り全数検証済）
+  // ・ベル×5 / リプレイ×5（最大間隔5コマ → 最大4コマスベリで全5ライン100%引き込み）
+  // ・チェリー×4（#2赤7下 / #8白7下 / #12・#13BAR上 / #18 → ハズレ時100%蹴り＆チェリー成立時100%角停止！）
+  const STRIPS = [
+    ['R7','CH','RP','BL','WM','RP','W7','CH','BL','RP','WM','CH','BR','BL','RP','WM','BL','CH','RP','SP','BL'],
+    ['R7','CH','RP','BL','WM','RP','BL','CH','W7','RP','WM','BL','CH','BR','RP','BL','WM','CH','RP','SP','BL'],
+    ['R7','CH','BL','RP','WM','BL','W7','CH','RP','BL','WM','CH','BR','RP','BL','WM','RP','CH','BL','SP','RP'],
+  ];
+
+  // 図柄パレット（白7はLEDすり替えでEXボスへ変貌！）
+  function getSymStyle(sym, exLedOn) {
+    if (sym === 'R7') return { bg: '#7f1d1d', border: '#f87171', fg: '#fef2f2', main: '赤７', sub: '霊夢', accent: '#ef4444' };
+    if (sym === 'W7') {
+      if (exLedOn) {
+        return { bg: THEME.exBg, border: THEME.exColor, fg: '#ffffff', main: THEME.exMain, sub: THEME.exSub, accent: THEME.exColor, glow: true };
+      }
+      return { bg: '#e2e8f0', border: '#ffffff', fg: '#0f172a', main: '白７', sub: THEME.w7Sub, accent: '#f8fafc' };
+    }
+    if (sym === 'BR') return { bg: '#18181b', border: '#fbbf24', fg: '#fde68a', main: 'BAR', sub: THEME.barSub, accent: '#f59e0b' };
+    if (sym === 'SP') return { bg: THEME.spBg, border: THEME.spColor, fg: '#ffffff', main: THEME.spMain, sub: THEME.spSub, accent: THEME.spColor };
+    if (sym === 'BL') return { bg: '#422006', border: '#facc15', fg: '#fef08a', main: '🔔', sub: 'BELL', accent: '#eab308' };
+    if (sym === 'RP') return { bg: '#0c4a6e', border: '#38bdf8', fg: '#e0f2fe', main: '☯', sub: 'REP', accent: '#0ea5e9' };
+    if (sym === 'WM') return { bg: '#14532d', border: '#4ade80', fg: '#dcfce7', main: '🍉', sub: 'スイカ', accent: '#22c55e' };
+    if (sym === 'CH') return { bg: '#4c0519', border: '#fb7185', fg: '#ffe4e6', main: '🍒', sub: 'チェリー', accent: '#f43f5e' };
+    return { bg: '#1e293b', border: '#475569', fg: '#cbd5e1', main: sym, sub: '', accent: '#64748b' };
+  }
+
+  const canvas = document.getElementById('reel21Canvas');
+  const ctx = canvas ? canvas.getContext('2d') : null;
+  const shell = document.getElementById('reel21Shell');
+  const ledPill = document.getElementById('r21LedPill');
+  const slipInfo = document.getElementById('r21SlipInfo');
+  const modeBtn = document.getElementById('r21ModeBtn');
+  const danmakuBanner = document.getElementById('r21DanmakuBanner');
+
+  if (shell) {
+    shell.style.setProperty('--r21-ex-color', THEME.exColor);
+    shell.style.setProperty('--r21-ex-glow', THEME.exGlow);
+    shell.style.setProperty('--r21-ex-bg', THEME.exPillBg);
+  }
+
+  const mod = (n) => ((n % N) + N) % N;
+  const symAt = (r, idx) => STRIPS[r][mod(idx)];
+
+  // リール状態：pos は中段に来ている浮動コマ位置（0..21）、回転は上→下（posが減少）
+  const R = {
+    interactive: true, // true=60fps回転＆目押し / false=即時
+    phase: 'idle',     // 'idle' | 'spinning' | 'rewinding'
+    pos: [0, 0, 0],    // 中段コマ位置 (float)
+    stopped: [true, true, true],
+    slips: [0, 0, 0],
+    stopOrder: [],
+    exLed: false,
+    winLine: -1,       // 0=上, 1=中, 2=下, 3=右下, 4=右上, -1=なし
+    flashTimer: 0,
+    rewindTimer: 0,
+    targetFlag: 'Miss',
+    pendingCommit: null,
+    danmakuCutin: null, // 妖々夢手動目押し用 { pattern, resolved, ok, viaRight }
+    navLabels: ['LEFT [Z]', 'CENTER [X]', 'RIGHT [C]'],
+    navActive: [false, false, false],
+    lastTime: 0,
+  };
+
+  const LINES_5 = [[-1, -1, -1], [0, 0, 0], [1, 1, 1], [-1, 0, 1], [1, 0, -1]];
+  const HIGH_SYMS = { R7: true, W7: true, BR: true, SP: true };
+
+  function eval5Lines(c0, c1, c2) {
+    let anyMatch = false, any3High = false;
+    for (let i = 0; i < LINES_5.length; i++) {
+      const o = LINES_5[i];
+      const a = symAt(0, c0 + o[0]), b = symAt(1, c1 + o[1]), c = symAt(2, c2 + o[2]);
+      if (a === b && b === c) anyMatch = true;
+      if (HIGH_SYMS[a] && HIGH_SYMS[b] && HIGH_SYMS[c]) any3High = true;
+    }
+    return { anyMatch, any3High };
+  }
+
+  // 最大4コマスベリ制御（5有効ライン全対応＋ハズレ時チェリー＆小役＆異変目完全蹴り）
+  function solveStopIndex(reelIdx, pressedIdx, flag, stoppedCenters) {
+    const candidates = [];
+    for (let slip = 0; slip <= 4; slip++) {
+      const c = mod(pressedIdx - slip);
+      const top = symAt(reelIdx, c - 1), mid = symAt(reelIdx, c), bot = symAt(reelIdx, c + 1);
+      const hasCH = (top === 'CH' || mid === 'CH' || bot === 'CH');
+      const hasSP = (top === 'SP' || mid === 'SP' || bot === 'SP');
+      const highCount = (HIGH_SYMS[top] ? 1 : 0) + (HIGH_SYMS[mid] ? 1 : 0) + (HIGH_SYMS[bot] ? 1 : 0);
+      candidates.push({ c, slip, top, mid, bot, hasCH, hasSP, highCount });
+    }
+
+    const pickBest = (scorer) => {
+      let best = candidates[0], bestScore = -1e12;
+      for (const cand of candidates) {
+        const sc = scorer(cand);
+        if (sc > bestScore) { bestScore = sc; best = cand; }
+      }
+      return best;
+    };
+
+    // 妖々夢・手動『弾幕をよけろ！』左第1停止時はガチビタ（スベリ0コマで止めて実力を問う！）
+    if (R.danmakuCutin && reelIdx === 0 && R.stopOrder.length === 0) {
+      return candidates[0];
+    }
+
+    // 5ライン引き込み共通スコアラー（ベル・リプ・スイカ・7揃い・BAR揃い）
+    const scoreLineMatch = (targetSym, avoidCH) => pickBest(k => {
+      let sc = 0;
+      if (avoidCH && k.hasCH) sc -= 800;
+      const sc0 = reelIdx === 0 ? k.c : stoppedCenters[0];
+      const sc1 = reelIdx === 1 ? k.c : stoppedCenters[1];
+      const sc2 = reelIdx === 2 ? k.c : stoppedCenters[2];
+      let bestLineScore = 0;
+      for (let i = 0; i < LINES_5.length; i++) {
+        const o = LINES_5[i];
+        const s0 = sc0 !== null ? symAt(0, sc0 + o[0]) : null;
+        const s1 = sc1 !== null ? symAt(1, sc1 + o[1]) : null;
+        const s2 = sc2 !== null ? symAt(2, sc2 + o[2]) : null;
+        const syms = [s0, s1, s2];
+        if (syms[reelIdx] !== targetSym) continue;
+        if ((s0 !== null && s0 !== targetSym) || (s1 !== null && s1 !== targetSym) || (s2 !== null && s2 !== targetSym)) continue;
+        const filled = (s0 === targetSym ? 1 : 0) + (s1 === targetSym ? 1 : 0) + (s2 === targetSym ? 1 : 0);
+        const ls = filled * 1000 + (i === 1 ? 5 : 0);
+        if (ls > bestLineScore) bestLineScore = ls;
+      }
+      sc += bestLineScore;
+      if (bestLineScore === 0 && (k.top === targetSym || k.mid === targetSym || k.bot === targetSym)) sc += 30;
+      return sc - k.slip * 0.5;
+    });
+
+    // ボーナス／7揃い系
+    if (flag === 'BIG' || flag === 'StockBIG' || flag === 'StockPREM' || flag === 'Red7') return scoreLineMatch('R7', false);
+    if (flag === 'White7' || flag === 'Yellow7' || flag === 'Phoenix' || flag === 'DawnOK' || flag === 'Rewind40G') return scoreLineMatch('W7', false);
+    if (flag === 'REG' || flag === 'StockREG') return scoreLineMatch('BR', false);
+
+    // 強異変目 / 弱異変目（赤7/白7/BAR/SPがド派手に絡む強出目）
+    if (flag === 'StrongAnomaly') {
+      return pickBest(k => (HIGH_SYMS[k.mid] ? 220 : (k.highCount > 0 ? 100 : 0)) + (k.mid === 'SP' ? 50 : 0) - (k.hasCH ? 150 : 0) - k.slip * 0.5);
+    }
+    if (flag === 'WeakAnomaly') {
+      return pickBest(k => (k.highCount > 0 ? 130 : 0) + (k.hasSP ? 70 : 0) - (k.hasCH ? 150 : 0) - k.slip * 0.5);
+    }
+
+    // ベル / リプレイ / スイカ（5ライン100%引き込み＆チェリー蹴り）
+    if (flag === 'Bell3' || flag === 'Bell11' || flag === 'Bell15') return scoreLineMatch('BL', true);
+    if (flag === 'Replay') return scoreLineMatch('RP', true);
+    if (flag === 'Suika') return scoreLineMatch('WM', true);
+
+    // 2段階3択チェリー & 共通強チェリー（左は100%角チェリー停止！）
+    if (flag === 'WeakCherry' || flag === 'MidCherry' || flag === 'ThreeStrongCherry' || flag === 'ThreeChoiceStrongCherry' || flag === 'CommonStrongCherry') {
+      if (reelIdx === 0) {
+        return pickBest(k => ((k.top === 'CH' || k.bot === 'CH') ? 220 : (k.mid === 'CH' ? 120 : -500)) - k.slip * 0.5);
+      }
+      if (flag === 'WeakCherry') {
+        return pickBest(k => (!k.hasCH ? 200 : -500) - k.highCount * 20 - k.slip * 0.5);
+      }
+      if (flag === 'MidCherry') {
+        if (reelIdx === 1) return pickBest(k => (k.mid === 'CH' ? 220 : (k.hasCH ? 160 : -500)) - k.slip * 0.5);
+        return pickBest(k => (!k.hasCH ? 200 : -500) - k.highCount * 20 - k.slip * 0.5);
+      }
+      if (flag === 'ThreeStrongCherry' || flag === 'ThreeChoiceStrongCherry') {
+        return pickBest(k => (k.mid === 'CH' ? 220 : (k.hasCH ? 180 : -500)) - k.slip * 0.5);
+      }
+      if (flag === 'CommonStrongCherry') {
+        if (reelIdx === 2) return pickBest(k => (k.highCount > 0 ? 220 : 0) + (!k.hasCH ? 40 : -50) - k.slip * 0.5);
+        return pickBest(k => (!k.hasCH ? 150 : -100) - k.slip * 0.5);
+      }
+    }
+
+    // チャンス目（チェリー蹴り＋小役揃い蹴り＋特殊図柄/スイカ系チャンス停止形）
+    if (flag === 'ChanceMe') {
+      return pickBest(k => {
+        let sc = (!k.hasCH ? 200 : -500) + (k.hasSP ? 90 : 0) + (k.mid === 'WM' ? 35 : 0);
+        const sc0 = reelIdx === 0 ? k.c : stoppedCenters[0];
+        const sc1 = reelIdx === 1 ? k.c : stoppedCenters[1];
+        const sc2 = reelIdx === 2 ? k.c : stoppedCenters[2];
+        if (sc0 !== null && sc1 !== null && sc2 !== null && eval5Lines(sc0, sc1, sc2).anyMatch) sc -= 5000;
+        return sc - k.slip * 0.5;
+      });
+    }
+
+    // ハズレ・1枚役：
+    // ① 左枠内チェリー 100% 絶対蹴り！ ② 全5有効ラインの小役揃い・7/BAR/SP一直線を 100% 絶対蹴り！
+    // ③ 第2停止時に1手先読みを行い、第3停止がどの位置で押されても完璧なハズレ目を保証！
+    return pickBest(k => {
+      let sc = 0;
+      if (k.hasCH) sc -= (reelIdx === 0 ? 500000 : 30000);
+      if (k.hasSP) sc -= 120;
+      sc -= k.highCount * 30;
+      const sc0 = reelIdx === 0 ? k.c : stoppedCenters[0];
+      const sc1 = reelIdx === 1 ? k.c : stoppedCenters[1];
+      const sc2 = reelIdx === 2 ? k.c : stoppedCenters[2];
+      if (sc0 !== null && sc1 !== null && sc2 !== null) {
+        const ev = eval5Lines(sc0, sc1, sc2);
+        if (ev.anyMatch) sc -= 200000;
+        if (ev.any3High) sc -= 50000;
+      } else {
+        const stoppedCount = (sc0 !== null ? 1 : 0) + (sc1 !== null ? 1 : 0) + (sc2 !== null ? 1 : 0);
+        const remReel = sc0 === null ? 0 : (sc1 === null ? 1 : (sc2 === null ? 2 : -1));
+        if (stoppedCount === 2 && remReel >= 0) {
+          let hardFails = 0, chFails = 0;
+          for (let p = 0; p < N; p++) {
+            let canCleanNoCh = false, canCleanAny = false;
+            for (let s = 0; s <= 4; s++) {
+              const rc = mod(p - s);
+              const ev = eval5Lines(remReel === 0 ? rc : sc0, remReel === 1 ? rc : sc1, remReel === 2 ? rc : sc2);
+              if (!ev.anyMatch && !ev.any3High) {
+                const rHasCh = (symAt(remReel, rc - 1) === 'CH' || symAt(remReel, rc) === 'CH' || symAt(remReel, rc + 1) === 'CH');
+                if (!(remReel === 0 && rHasCh)) canCleanAny = true;
+                if (!rHasCh) canCleanNoCh = true;
+              }
+            }
+            if (!canCleanAny) hardFails++;
+            if (!canCleanNoCh) chFails++;
+          }
+          sc -= hardFails * 80000 + chFails * 2000;
+        }
+      }
+      return sc - k.slip * 0.5;
+    });
+  }
+
+  function detectWinLine(flag) {
+    if (flag === 'Miss' || flag === 'OneMedal' || flag === 'BellMiss1Medal') return -1;
+    const c0 = Math.round(R.pos[0]), c1 = Math.round(R.pos[1]), c2 = Math.round(R.pos[2]);
+    if (flag.includes('Cherry')) {
+      if (symAt(0, c0 - 1) === 'CH') return 0;
+      if (symAt(0, c0 + 1) === 'CH') return 2;
+      return 1;
+    }
+    for (let i = 0; i < LINES_5.length; i++) {
+      const o = LINES_5[i];
+      const a = symAt(0, c0 + o[0]), b = symAt(1, c1 + o[1]), c = symAt(2, c2 + o[2]);
+      if (a === b && b === c) return i;
+    }
+    if (flag.includes('Anomaly') || flag === 'ChanceMe' || flag === 'Rewind40G') return 1;
+    return -1;
+  }
+
+  function draw() {
+    if (!ctx || !canvas) return;
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const reelW = W / 3;
+    const cellH = H / 3; // 64px per koma
+
+    // リール背景
+    ctx.fillStyle = '#070912';
+    ctx.fillRect(0, 0, W, H);
+
+    for (let r = 0; r < 3; r++) {
+      const rx = r * reelW;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(rx + 4, 2, reelW - 8, H - 4);
+      ctx.clip();
+
+      // リール帯ベース（薄いクリーム／暗帯）
+      ctx.fillStyle = R.exLed ? '#14111f' : '#111524';
+      ctx.fillRect(rx + 4, 2, reelW - 8, H - 4);
+
+      const basePos = R.pos[r];
+      const centerInt = Math.floor(basePos);
+      const frac = basePos - centerInt; // 0..1
+
+      for (let off = -2; off <= 2; off++) {
+        const idx = mod(centerInt + off);
+        const sym = STRIPS[r][idx];
+        const st = getSymStyle(sym, R.exLed);
+        // off=0 のとき中段(y = cellH)、frac が増えるほど上へずれるので y = (off + 1 - frac) * cellH
+        const cy = (off + 1 - frac) * cellH;
+        const padX = 12, padY = 5;
+        const bx = rx + padX, by = cy + padY, bw = reelW - padX * 2, bh = cellH - padY * 2;
+
+        // 回転ブラー風の半透明演出
+        const spinning = !R.stopped[r];
+        ctx.globalAlpha = spinning ? 0.86 : 1.0;
+
+        // カード描画
+        ctx.fillStyle = st.bg;
+        ctx.strokeStyle = st.border;
+        ctx.lineWidth = st.glow ? 3 : 1.8;
+        if (st.glow) {
+          ctx.shadowColor = st.accent;
+          ctx.shadowBlur = 14;
+        } else {
+          ctx.shadowBlur = 0;
+        }
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 7);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // コマ番号（小さく右上）
+        ctx.fillStyle = st.fg;
+        ctx.globalAlpha = spinning ? 0.35 : 0.55;
+        ctx.font = 'bold 9px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(String(idx + 1), bx + bw - 5, by + 11);
+
+        // 図柄メイン＆サブ文字
+        ctx.globalAlpha = spinning ? 0.9 : 1.0;
+        ctx.fillStyle = st.fg;
+        ctx.textAlign = 'center';
+        ctx.font = (sym === 'R7' || sym === 'W7' || sym === 'BR') ? '900 22px sans-serif' : '900 20px sans-serif';
+        ctx.fillText(st.main, rx + reelW / 2, by + bh * 0.56);
+        if (st.sub) {
+          ctx.font = '800 10px sans-serif';
+          ctx.fillText(st.sub, rx + reelW / 2, by + bh - 6);
+        }
+      }
+
+      // 妖々夢：手動『弾幕をよけろ！』左リール弾幕オーバーレイ
+      if (R.danmakuCutin && r === 0 && !R.danmakuCutin.resolved) {
+        const frames = R.danmakuCutin.pattern.frames;
+        const dangerRows = frames === 1 ? [0, 2] : (frames === 2 ? [2] : []);
+        for (const row of dangerRows) {
+          ctx.fillStyle = 'rgba(225, 29, 72, 0.34)';
+          ctx.fillRect(rx + 4, row * cellH, reelW - 8, cellH);
+          ctx.fillStyle = '#fecdd3';
+          ctx.font = '900 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🔴 弾幕 NG 🔴', rx + reelW / 2, row * cellH + cellH / 2 + 4);
+        }
+        const okRows = frames === 1 ? [1] : (frames === 2 ? [0, 1] : [0, 1, 2]);
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2.5;
+        for (const row of okRows) {
+          ctx.strokeRect(rx + 7, row * cellH + 3, reelW - 14, cellH - 6);
+        }
+      }
+
+      ctx.restore();
+
+      // リール区切り線
+      if (r < 2) {
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(rx + reelW - 1, 0, 2, H);
+      }
+    }
+
+    // 有効ラインガイド（薄く中段）
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, H / 2);
+    ctx.lineTo(W, H / 2);
+    ctx.stroke();
+
+    // 入賞ラインフラッシュ
+    if (R.winLine >= 0 && R.flashTimer > 0) {
+      const yTop = cellH * 0.5, yMid = cellH * 1.5, yBot = cellH * 2.5;
+      const pts = [
+        [[12, yTop], [W - 12, yTop]],
+        [[12, yMid], [W - 12, yMid]],
+        [[12, yBot], [W - 12, yBot]],
+        [[12, yTop], [W - 12, yBot]],
+        [[12, yBot], [W - 12, yTop]],
+      ][R.winLine];
+      ctx.save();
+      ctx.strokeStyle = R.exLed ? THEME.exColor : '#fde047';
+      ctx.lineWidth = 4;
+      ctx.shadowColor = R.exLed ? THEME.exColor : '#f59e0b';
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      ctx.lineTo(pts[1][0], pts[1][1]);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 上下シャドウ（円筒リール立体感）
+    const gradT = ctx.createLinearGradient(0, 0, 0, 24);
+    gradT.addColorStop(0, 'rgba(0,0,0,0.75)'); gradT.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gradT; ctx.fillRect(0, 0, W, 24);
+    const gradB = ctx.createLinearGradient(0, H - 24, 0, H);
+    gradB.addColorStop(0, 'rgba(0,0,0,0)'); gradB.addColorStop(1, 'rgba(0,0,0,0.75)');
+    ctx.fillStyle = gradB; ctx.fillRect(0, H - 24, W, 24);
+  }
+
+  function updateUI() {
+    if (shell) shell.classList.toggle('led-ex-active', R.exLed);
+    if (ledPill) {
+      ledPill.className = 'reel21-led-pill' + (R.exLed ? ' ex-on' : '');
+      ledPill.textContent = R.exLed ? THEME.exLedLabel : ('白7：' + THEME.w7Sub);
+    }
+    if (modeBtn) {
+      modeBtn.textContent = R.interactive ? '回転目押し: ON' : '回転目押し: 即時';
+      modeBtn.classList.toggle('instant', !R.interactive);
+    }
+    for (let i = 0; i < 3; i++) {
+      const btn = document.getElementById('r21Stop' + i);
+      const sub = document.getElementById('r21StopSub' + i);
+      const nav = document.getElementById('r21Nav' + i);
+      if (btn) {
+        btn.classList.toggle('spinning', R.phase === 'spinning' && !R.stopped[i]);
+        btn.classList.toggle('stopped', R.phase === 'spinning' && R.stopped[i]);
+      }
+      if (sub) {
+        if (R.phase === 'rewinding') sub.textContent = '⏪逆回転!!';
+        else if (R.phase === 'spinning' && !R.stopped[i]) sub.textContent = '回転中!';
+        else if (R.stopped[i]) sub.textContent = '滑' + R.slips[i] + 'コマ';
+        else sub.textContent = '待機';
+      }
+      if (nav) {
+        nav.textContent = R.navLabels[i];
+        nav.className = 'reel21-nav-cell' + (R.navActive[i] ? (R.danmakuCutin ? ' nav-danmaku' : ' nav-on') : '');
+      }
+    }
+    if (danmakuBanner) {
+      if (R.danmakuCutin && !R.danmakuCutin.resolved) {
+        const p = R.danmakuCutin.pattern;
+        const rPct = p.frames === 1 ? 50 : (p.frames === 2 ? 75 : 90);
+        danmakuBanner.textContent = '⚔️『弾幕をよけろ！』' + p.name + '｜[Z]左から白7目押し(100%) or [C]右から救済逃げ(' + rPct + '%)！';
+        danmakuBanner.classList.add('show');
+      } else {
+        danmakuBanner.classList.remove('show');
+      }
+    }
+  }
+
+  function loop(ts) {
+    if (!R.lastTime) R.lastTime = ts;
+    const dt = Math.min(0.05, (ts - R.lastTime) / 1000);
+    R.lastTime = ts;
+
+    let needDraw = false;
+    if (R.phase === 'rewinding') {
+      // 永夜抄 40G巻き戻し：超高速逆回転！
+      for (let i = 0; i < 3; i++) R.pos[i] = mod(R.pos[i] + 55 * dt);
+      R.rewindTimer -= dt;
+      needDraw = true;
+      if (R.rewindTimer <= 0) {
+        R.phase = 'idle';
+        for (let i = 0; i < 3; i++) { R.pos[i] = Math.round(R.pos[i]) % N; R.stopped[i] = true; }
+        R.winLine = 1; R.flashTimer = 0.9;
+        updateUI();
+      }
+    } else if (R.phase === 'spinning') {
+      const speed = 26.5; // 実機準拠 約76rpm (21コマ/0.79秒)
+      for (let i = 0; i < 3; i++) {
+        if (!R.stopped[i]) {
+          R.pos[i] = mod(R.pos[i] - speed * dt);
+          needDraw = true;
+        }
+      }
+    }
+    if (R.flashTimer > 0) {
+      R.flashTimer = Math.max(0, R.flashTimer - dt);
+      needDraw = true;
+    }
+    if (needDraw) draw();
+    if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(loop);
+  }
+
+  // 公開API：各機種エンジンから接続
+  const api = {
+    isInteractive: () => R.interactive,
+    isSpinning: () => R.phase === 'spinning',
+    setExLed: (on) => { R.exLed = !!on; updateUI(); draw(); },
+    setNav: (labels, actives) => {
+      R.navLabels = labels || ['LEFT [Z]', 'CENTER [X]', 'RIGHT [C]'];
+      R.navActive = actives || [false, false, false];
+      updateUI();
+    },
+    triggerRewindAnim: () => {
+      if (!R.interactive) return;
+      R.phase = 'rewinding';
+      R.rewindTimer = 0.75;
+      R.stopped = [false, false, false];
+      if (slipInfo) slipInfo.textContent = '⏪ 40G巻き戻し高速逆回転中!!';
+      updateUI();
+    },
+    // 即時反映（オート／高速／バッチ／即時モード用）
+    snapImmediate: (flag, exLedOn) => {
+      R.exLed = !!exLedOn;
+      R.phase = 'idle';
+      R.danmakuCutin = null;
+      R.targetFlag = flag || 'Miss';
+      const sc = [null, null, null];
+      for (let i = 0; i < 3; i++) {
+        const randStart = Math.floor(Math.random() * N);
+        const solved = solveStopIndex(i, randStart, R.targetFlag, sc);
+        R.pos[i] = solved.c;
+        R.slips[i] = solved.slip;
+        R.stopped[i] = true;
+        sc[i] = solved.c;
+      }
+      R.winLine = detectWinLine(R.targetFlag);
+      R.flashTimer = R.winLine >= 0 ? 0.5 : 0;
+      if (slipInfo) slipInfo.textContent = '停止：' + R.targetFlag + ' (滑 ' + R.slips.join('/') + ')';
+      updateUI();
+      draw();
+    },
+    // 手動60fps回転開始（停止完了時に onAllStopped(meta) コールバックを呼ぶ）
+    startSpin: ({ targetFlag, exLed, navLabels, navActive, danmakuPattern, onAllStopped }) => {
+      R.targetFlag = targetFlag || 'Miss';
+      R.exLed = !!exLed;
+      R.phase = 'spinning';
+      R.stopped = [false, false, false];
+      R.slips = [0, 0, 0];
+      R.stopOrder = [];
+      R.winLine = -1;
+      R.flashTimer = 0;
+      R.pendingCommit = onAllStopped || null;
+      R.danmakuCutin = danmakuPattern ? { pattern: danmakuPattern, resolved: false, ok: false, viaRight: false } : null;
+      R.navLabels = navLabels || (danmakuPattern ? ['⚔️左ビタ100% [Z]', 'CENTER [X]', '🛡右逃げ救済 [C]'] : ['LEFT [Z]', 'CENTER [X]', 'RIGHT [C]']);
+      R.navActive = navActive || (danmakuPattern ? [true, false, true] : [false, false, false]);
+      if (slipInfo) slipInfo.textContent = '回転中… [Z/X/C] または [Space] で停止！';
+      updateUI();
+      draw();
+    },
+    stopReel: (reelIdx) => {
+      if (R.phase !== 'spinning' || R.stopped[reelIdx]) return false;
+      const pressedIdx = mod(Math.round(R.pos[reelIdx]));
+      const sc = [R.stopped[0] ? Math.round(R.pos[0]) : null, R.stopped[1] ? Math.round(R.pos[1]) : null, R.stopped[2] ? Math.round(R.pos[2]) : null];
+
+      // 妖々夢『弾幕をよけろ！』リアル手動目押し判定（第1停止で確定！）
+      if (R.danmakuCutin && !R.danmakuCutin.resolved && R.stopOrder.length === 0) {
+        const frames = R.danmakuCutin.pattern.frames;
+        if (reelIdx === 2) {
+          // 右第1停止＝救済ルート（1コマ50% / 2コマ75% / 3コマ90%）
+          const p = frames === 1 ? 0.50 : (frames === 2 ? 0.75 : 0.90);
+          R.danmakuCutin.ok = Math.random() < p;
+          R.danmakuCutin.viaRight = true;
+          R.danmakuCutin.resolved = true;
+        } else if (reelIdx === 0) {
+          // 左第1停止＝ガチ目押し判定（左7番＝index 6 の白7が有効枠内に止まったか！）
+          const topIdx = mod(pressedIdx - 1), midIdx = pressedIdx, botIdx = mod(pressedIdx + 1);
+          const isW7 = (idx) => STRIPS[0][idx] === 'W7';
+          let ok = false;
+          if (frames === 1) ok = isW7(midIdx);
+          else if (frames === 2) ok = isW7(topIdx) || isW7(midIdx);
+          else ok = isW7(topIdx) || isW7(midIdx) || isW7(botIdx);
+          R.danmakuCutin.ok = ok;
+          R.danmakuCutin.viaRight = false;
+          R.danmakuCutin.resolved = true;
+        } else {
+          // 中押しはフリー相当
+          R.danmakuCutin.ok = Math.random() < (frames / 21);
+          R.danmakuCutin.viaRight = false;
+          R.danmakuCutin.resolved = true;
+        }
+      }
+
+      const solved = solveStopIndex(reelIdx, pressedIdx, R.targetFlag, sc);
+      R.pos[reelIdx] = solved.c;
+      R.slips[reelIdx] = solved.slip;
+      R.stopped[reelIdx] = true;
+      R.stopOrder.push(reelIdx);
+      updateUI();
+      draw();
+
+      if (R.stopped[0] && R.stopped[1] && R.stopped[2]) {
+        R.phase = 'idle';
+        R.winLine = detectWinLine(R.targetFlag);
+        R.flashTimer = R.winLine >= 0 ? 0.9 : 0;
+        if (slipInfo) slipInfo.textContent = '停止確定｜スベリ 左' + R.slips[0] + ' / 中' + R.slips[1] + ' / 右' + R.slips[2] + 'コマ';
+        const cb = R.pendingCommit;
+        const dm = R.danmakuCutin;
+        const order = R.stopOrder.slice();
+        R.pendingCommit = null;
+        R.danmakuCutin = null;
+        updateUI();
+        draw();
+        if (cb) cb({ order, slips: R.slips.slice(), danmaku: dm });
+      }
+      return true;
+    },
+    stopNext: () => {
+      for (let i = 0; i < 3; i++) {
+        if (!R.stopped[i]) return api.stopReel(i);
+      }
+      return false;
+    },
+    forceFinish: () => {
+      if (R.phase !== 'spinning') return;
+      for (let i = 0; i < 3; i++) { if (!R.stopped[i]) api.stopReel(i); }
+    },
+  };
+
+  if (modeBtn) {
+    modeBtn.addEventListener('click', (e) => {
+      if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+      if (R.phase === 'spinning') api.forceFinish();
+      R.interactive = !R.interactive;
+      updateUI();
+    });
+  }
+  for (let i = 0; i < 3; i++) {
+    const b = document.getElementById('r21Stop' + i);
+    if (b) b.addEventListener('click', (e) => {
+      if (e && e.currentTarget && e.currentTarget.blur) e.currentTarget.blur();
+      api.stopReel(i);
+    });
+  }
+  if (canvas) {
+    canvas.addEventListener('click', (e) => {
+      if (R.phase !== 'spinning') return;
+      const rect = canvas.getBoundingClientRect();
+      const idx = Math.min(2, Math.max(0, Math.floor(((e.clientX - rect.left) / rect.width) * 3)));
+      api.stopReel(idx);
+    });
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    const k = e.key.toLowerCase();
+    if (R.phase === 'spinning') {
+      if (k === 'z') { e.preventDefault(); api.stopReel(0); }
+      else if (k === 'x') { e.preventDefault(); api.stopReel(1); }
+      else if (k === 'c') { e.preventDefault(); api.stopReel(2); }
+    }
+  });
+
+  window.__REEL21__ = api;
+  updateUI();
+  draw();
+  if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>
