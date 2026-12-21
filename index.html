@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>東方回胴録 〜アルファ版1.0 試打テストポータル〜</title>
-<meta property="og:title" content="東方回胴録 アルファ版1.0 試打テストポータル">
-<meta property="og:description" content="東方Project二次創作スマスロ3部作（紅魔郷3スペック・妖々夢・永夜抄）21コマ実機リール搭載ブラウザ試打版">
+<title>東方回胴録 〜紅魔郷〜 公開試打テスト版</title>
+<meta property="og:title" content="東方回胴録 〜紅魔郷〜 公開試打テスト版">
+<meta property="og:description" content="東方Project二次創作スマスロ『東方回胴録 〜紅魔郷〜（正規版）』21コマ実機リール＋SDキャラ演出搭載・ブラウザ無料試打テスト版">
 <meta property="og:image" content="https://wizardralf.github.io/slot/ogp.png">
 <meta property="og:url" content="https://wizardralf.github.io/slot/">
 <meta property="og:type" content="website">
@@ -13,44 +13,42 @@
 <style>
   :root {
     --bg: #070812;
-    --panel: #111427;
-    --panel-border: #252b4a;
+    --panel: #12152a;
+    --panel-border: #2a2f52;
     --text: #e2e8f0;
     --dim: #94a3b8;
     --gold: #fbbf24;
     --crimson: #f43f5e;
-    --sakura: #f472b6;
-    --moon: #f59e0b;
     --emerald: #34d399;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: radial-gradient(circle at 18% 0%, #1d102b 0%, var(--bg) 52%), var(--bg);
+    background: radial-gradient(circle at 20% 0%, #2a0d22 0%, #100c20 42%, var(--bg) 75%), var(--bg);
     color: var(--text);
     font-family: 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', Meiryo, sans-serif;
-    line-height: 1.55;
+    line-height: 1.6;
     min-height: 100vh;
-    padding: 28px 18px 48px;
+    padding: 28px 18px 52px;
   }
-  .wrap { max-width: 1140px; margin: 0 auto; }
+  .wrap { max-width: 920px; margin: 0 auto; }
   .hero {
-    background: linear-gradient(135deg, rgba(30, 18, 52, 0.92), rgba(15, 20, 42, 0.92));
-    border: 1.5px solid rgba(251, 191, 36, 0.42);
-    border-radius: 16px;
-    padding: 24px 26px;
+    background: linear-gradient(135deg, rgba(48, 14, 34, 0.92), rgba(16, 20, 44, 0.94));
+    border: 1.5px solid rgba(244, 63, 94, 0.55);
+    border-radius: 18px;
+    padding: 28px 28px 24px;
     margin-bottom: 22px;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
   }
   .hero-top {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 10px;
+    gap: 10px;
+    margin-bottom: 12px;
   }
   .hero h1 {
-    font-size: clamp(1.35rem, 2.6vw, 1.95rem);
+    font-size: clamp(1.45rem, 3vw, 2.05rem);
     font-weight: 900;
     letter-spacing: 0.04em;
     background: linear-gradient(90deg, #fef08a, #fbbf24, #fb7185);
@@ -58,21 +56,62 @@
     -webkit-text-fill-color: transparent;
   }
   .ver-pill {
-    padding: 4px 12px;
+    padding: 5px 13px;
     border-radius: 999px;
-    background: rgba(251, 191, 36, 0.16);
-    border: 1px solid rgba(251, 191, 36, 0.65);
-    color: #fef08a;
+    background: rgba(244, 63, 94, 0.2);
+    border: 1px solid rgba(251, 113, 133, 0.7);
+    color: #ffe4e6;
     font-size: 0.78rem;
     font-weight: 800;
   }
+  .tagline {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #fde68a;
+    margin-bottom: 8px;
+  }
   .hero p { color: #cbd5e1; font-size: 0.92rem; }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .btn-play {
+    flex: 1 1 260px;
+    text-align: center;
+    padding: 15px 22px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 900;
+    font-size: 1.05rem;
+    color: #fff;
+    background: linear-gradient(90deg, #e11d48, #f97316);
+    box-shadow: 0 8px 24px rgba(225, 29, 72, 0.42);
+    transition: transform 0.14s, filter 0.14s;
+  }
+  .btn-play:hover { transform: translateY(-2px); filter: brightness(1.1); }
+  .btn-pamph {
+    flex: 0 1 240px;
+    text-align: center;
+    padding: 15px 20px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 900;
+    font-size: 0.95rem;
+    color: #fef08a;
+    background: rgba(251, 191, 36, 0.14);
+    border: 1.5px solid rgba(251, 191, 36, 0.55);
+    transition: background 0.14s, transform 0.14s;
+  }
+  .btn-pamph:hover { background: rgba(251, 191, 36, 0.26); transform: translateY(-2px); }
+
   .controls-bar {
-    margin-top: 14px;
-    padding: 11px 14px;
+    margin-top: 18px;
+    padding: 12px 14px;
     border-radius: 10px;
-    background: rgba(7, 10, 22, 0.65);
-    border: 1px solid #293256;
+    background: rgba(7, 10, 22, 0.68);
+    border: 1px solid #2b3358;
     font-size: 0.82rem;
     color: #cbd5e1;
     display: flex;
@@ -90,140 +129,103 @@
     font-weight: 800;
     font-size: 0.78rem;
   }
-  .sec-title {
-    font-size: 1.08rem;
-    font-weight: 900;
-    color: #fde68a;
-    margin: 22px 0 12px;
-    padding-left: 10px;
-    border-left: 4px solid var(--gold);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .sec-sub { font-size: 0.78rem; color: var(--dim); font-weight: 600; }
-  .grid-3 {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-    gap: 16px;
-  }
+
   .grid-2 {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
     gap: 16px;
+    margin-bottom: 18px;
   }
   .card {
     background: linear-gradient(180deg, #141830 0%, #0d1022 100%);
     border: 1.5px solid var(--panel-border);
+    border-top: 4px solid var(--crimson);
     border-radius: 14px;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 12px;
+    padding: 18px 20px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    transition: transform 0.14s, border-color 0.14s;
   }
-  .card:hover { transform: translateY(-2px); border-color: rgba(251, 191, 36, 0.55); }
-  .card.theme-crimson { border-top: 4px solid #f43f5e; }
-  .card.theme-lunatic { border-top: 4px solid #e11d48; }
-  .card.theme-yukkuri { border-top: 4px solid #34d399; }
-  .card.theme-sakura { border-top: 4px solid #f472b6; }
-  .card.theme-moon { border-top: 4px solid #f59e0b; }
-
-  .card-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-  }
-  .card-title { font-size: 1.08rem; font-weight: 900; color: #fff; }
-  .tag {
-    font-size: 0.68rem;
-    font-weight: 800;
-    padding: 2px 8px;
-    border-radius: 999px;
-    white-space: nowrap;
-  }
-  .tag-red { background: rgba(244,63,94,0.2); color: #fda4af; border: 1px solid rgba(244,63,94,0.5); }
-  .tag-luna { background: rgba(225,29,72,0.28); color: #ffe4e6; border: 1px solid #fb7185; }
-  .tag-green { background: rgba(52,211,153,0.2); color: #a7f3d0; border: 1px solid rgba(52,211,153,0.5); }
-  .tag-pink { background: rgba(244,114,182,0.2); color: #fbcfe8; border: 1px solid rgba(244,114,182,0.5); }
-  .tag-moon { background: rgba(245,158,11,0.22); color: #fde68a; border: 1px solid rgba(245,158,11,0.55); }
-
-  .concept {
-    font-size: 0.82rem;
+  .card.gold-top { border-top-color: var(--gold); }
+  .card h2 {
+    font-size: 1rem;
+    font-weight: 900;
     color: #fde68a;
-    font-weight: 800;
+    margin-bottom: 10px;
   }
-  .desc { font-size: 0.82rem; color: #cbd5e1; }
   .specs {
     list-style: none;
-    background: rgba(6, 8, 18, 0.55);
-    border: 1px solid #222845;
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 0.77rem;
-    color: #cbd5e1;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 7px;
+    font-size: 0.85rem;
+    color: #cbd5e1;
   }
   .specs strong { color: #f8fafc; }
-  .card-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 2px;
+
+  .roadmap {
+    background: rgba(15, 20, 40, 0.88);
+    border: 1.5px solid rgba(251, 191, 36, 0.35);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
   }
-  .btn-play {
-    flex: 1;
-    text-align: center;
-    padding: 10px 14px;
-    border-radius: 9px;
-    text-decoration: none;
+  .roadmap h2 {
+    font-size: 0.98rem;
     font-weight: 900;
-    font-size: 0.88rem;
-    color: #fff;
-    background: linear-gradient(90deg, #e11d48, #f97316);
-    box-shadow: 0 4px 14px rgba(225, 29, 72, 0.35);
-    transition: filter 0.14s;
+    color: #fef08a;
+    margin-bottom: 10px;
   }
-  .btn-play:hover { filter: brightness(1.12); }
-  .btn-play.green { background: linear-gradient(90deg, #059669, #0d9488); box-shadow: 0 4px 14px rgba(16,185,129,0.3); }
-  .btn-play.pink { background: linear-gradient(90deg, #db2777, #9333ea); box-shadow: 0 4px 14px rgba(219,39,119,0.35); }
-  .btn-play.moon { background: linear-gradient(90deg, #d97706, #dc2626); box-shadow: 0 4px 14px rgba(217,119,6,0.35); }
-  .btn-pamph {
-    padding: 10px 11px;
-    border-radius: 9px;
-    text-decoration: none;
-    font-weight: 800;
-    font-size: 0.76rem;
+  .step-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 10px;
+  }
+  .step {
+    background: rgba(8, 11, 24, 0.72);
+    border: 1px solid #262e52;
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 0.8rem;
+    color: #cbd5e1;
+  }
+  .step.now {
+    border-color: rgba(244, 63, 94, 0.75);
+    background: rgba(45, 14, 30, 0.55);
+  }
+  .step-badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-bottom: 5px;
+    background: rgba(251, 191, 36, 0.16);
     color: #fde68a;
-    background: rgba(251, 191, 36, 0.12);
     border: 1px solid rgba(251, 191, 36, 0.45);
-    white-space: nowrap;
   }
-  .btn-pamph:hover { background: rgba(251, 191, 36, 0.24); }
+  .step.now .step-badge {
+    background: rgba(244, 63, 94, 0.25);
+    color: #ffe4e6;
+    border-color: #fb7185;
+  }
+  .step strong { display: block; color: #fff; font-size: 0.86rem; margin-bottom: 3px; }
 
   .checklist {
-    margin-top: 24px;
     background: rgba(15, 20, 40, 0.85);
     border: 1px solid #283154;
     border-radius: 12px;
     padding: 16px 20px;
-    font-size: 0.82rem;
+    font-size: 0.83rem;
     color: #cbd5e1;
   }
   .checklist h3 { font-size: 0.94rem; color: #7dd3fc; margin-bottom: 8px; }
   .checklist ul { padding-left: 18px; display: grid; gap: 5px; }
+
   footer {
     margin-top: 26px;
     text-align: center;
     font-size: 0.74rem;
     color: #64748b;
-    line-height: 1.7;
+    line-height: 1.75;
   }
 </style>
 </head>
@@ -231,156 +233,88 @@
 <div class="wrap">
   <header class="hero">
     <div class="hero-top">
-      <h1>『東方回胴録』アルファ版1.0 試打テストポータル</h1>
-      <span class="ver-pill">Alpha 1.0 ｜ 共通21コマ回転リール＋白7透過LED搭載</span>
+      <h1>『東方回胴録 〜紅魔郷〜』公開試打テスト版</h1>
+      <span class="ver-pill">Public Test α1.0 ｜ 紅魔郷 正規版（ノーマル）単体公開</span>
     </div>
+    <div class="tagline">「異変が始まるスロット」— 21コマ実機リール × 王道40G周期スマスロ</div>
     <p>
-      東方Project二次創作スマスロ3部作（全5スペック）のブラウザ試打テスト版です。インストール不要・PCブラウザでそのまま遊べます。<br>
-      画面右側のデバッグボタンから「即AT」「即EX」「+1,000G」「10,000G一気回し」も自由に試せるため、通常時・上位AT・スランプグラフまで一気に検証できます。
+      東方Project二次創作スマートパチスロ第1弾『東方回胴録 〜紅魔郷〜』正規版（ノーマル）のブラウザ公開試打テスト版です。インストール不要・PCブラウザでそのまま遊べます。<br>
+      画面右側のテストボタンから「即AT」「即EX」「+1,000G」なども試せるため、通常時の周期感からバトル・特化ゾーン・上位EXまでじっくりご確認ください。
     </p>
+
+    <div class="cta-row">
+      <a class="btn-play" href="games/koumakyou_normal.html">▶ 紅魔郷【正規版】を試打する</a>
+      <a class="btn-pamph" href="pamphlets/koumakyou_normal.html" target="_blank">📄 公式A4パンフレットを見る</a>
+    </div>
+
     <div class="controls-bar">
       <span><span class="kbd">Space</span> レバーオン → 左→中→右 順次停止</span>
-      <span><span class="kbd">Z</span><span class="kbd">X</span><span class="kbd">C</span> 左・中・右 任意順目押し（右第1停止も可）</span>
+      <span><span class="kbd">Z</span><span class="kbd">X</span><span class="kbd">C</span> 左・中・右 任意順目押し</span>
       <span><span class="kbd">A</span> 自動 ／ <span class="kbd">F</span> 高速 ／ <span class="kbd">G</span> グラフ ／ <span class="kbd">1〜6</span> 設定変更</span>
-      <span>リール右上 <strong>「回転目押し: ON / 即時」</strong> で目押しモードと1クリック即時進行を切替可能</span>
+      <span>リール右上 <strong>「回転目押し: ON / 即時」</strong> で目押しと即時進行を切替可能</span>
     </div>
   </header>
 
-  <h2 class="sec-title">
-    <span>第1弾『東方回胴録 〜紅魔郷〜』</span>
-    <span class="sec-sub">コンセプト：「異変が始まるスロット」｜白7(レミリア) → LED黄透過で黄7(フラン)へ変貌！</span>
-  </h2>
-  <div class="grid-3">
-    <article class="card theme-crimson">
-      <div>
-        <div class="card-head">
-          <div class="card-title">紅魔郷【正規版】</div>
-          <span class="tag tag-red">メイン機種 α1.0</span>
-        </div>
-        <div class="concept">王道40G周期 × 少女準備中 × 新・禁忌RT</div>
-        <p class="desc" style="margin-top:6px;">
-          シリーズ基準となるバランス＆出玉設計。異変目（弱1/256・強1/1,024）と3択2段階チェリーがゲームを動かす王道スマスロ。
-        </p>
-      </div>
+  <section class="grid-2">
+    <article class="card">
+      <h2>🎰 基本スペック（公開情報）</h2>
       <ul class="specs">
-        <li><strong>純増：</strong>通常AT 2.4枚/G ／ 上位EX 3.6枚/G</li>
-        <li><strong>天井：</strong>通常25周期（1,000G）／ 朝イチ15周期（600G）</li>
-        <li><strong>見所：</strong>スペルカードブレイク0G連・姉妹喧嘩0G連・新禁忌RT</li>
+        <li><strong>タイプ：</strong>純AT機（40G周期ポイント加算＋自力ボスバトル）</li>
+        <li><strong>純増枚数：</strong>通常AT <strong>約2.4枚/G</strong> ／ 上位EX <strong>約3.6枚/G</strong></li>
+        <li><strong>天井：</strong>通常最大25周期（1,000G） ／ 朝イチ短縮15周期（600G）</li>
+        <li><strong>注目役：</strong>3択2段階チェリー・異変目（弱／強）・白7→黄7変貌ギミック</li>
       </ul>
-      <div class="card-actions">
-        <a class="btn-play" href="games/koumakyou_normal.html">▶ 正規版を試打する</a>
-        <a class="btn-pamph" href="pamphlets/koumakyou_normal.html" target="_blank">📄 A4パンフ</a>
-      </div>
     </article>
 
-    <article class="card theme-lunatic">
-      <div>
-        <div class="card-head">
-          <div class="card-title">紅魔郷【ルナティック】</div>
-          <span class="tag tag-luna">超荒波 α1.0</span>
-        </div>
-        <div class="concept">純増7.63枚/G × 10G毎G3択ST × モノクロ40G</div>
-        <p class="desc" style="margin-top:6px;">
-          一撃の破壊力に特化したハイリスク・ハイリターン仕様。モノクロフラン40G（突破率70.4%）を刺せば超高純増EXへ突入！
-        </p>
-      </div>
+    <article class="card gold-top">
+      <h2>🔥 紅魔郷 正規版の見所</h2>
       <ul class="specs">
-        <li><strong>純増：</strong>通常AT 2.0枚/G ／ ルナティックEX 7.63枚/G</li>
-        <li><strong>ST：</strong>10G間 毎ゲーム3択ガチ抽選のヒリつきST</li>
-        <li><strong>見所：</strong>デバッグ「即EX」で黄7(フラン)透過LED＆爆速純増を体感</li>
+        <li><strong>少女準備中…（4G）：</strong>ボスバトル直前のレア役・上乗せチャンス区間</li>
+        <li><strong>スペルカードブレイク：</strong>ボス撃破で発生する0G連撃G数上乗せ特化</li>
+        <li><strong>真・姉妹喧嘩バトル：</strong>6面レミリア撃破後に待つ白7 vs 黄7の激闘</li>
+        <li><strong>新・禁忌（フォーオブアカインド）：</strong>現状維持RTで大量上乗せを狙う最上位特化</li>
       </ul>
-      <div class="card-actions">
-        <a class="btn-play" href="games/koumakyou_lunatic.html">▶ ルナティックを試打する</a>
-        <a class="btn-pamph" href="pamphlets/koumakyou_lunatic.html" target="_blank">📄 A4パンフ</a>
-      </div>
     </article>
+  </section>
 
-    <article class="card theme-yukkuri">
-      <div>
-        <div class="card-head">
-          <div class="card-title">紅魔郷【ゆっくり版】</div>
-          <span class="tag tag-green">マイルド α1.0</span>
-        </div>
-        <div class="concept">初期50G保証 × 全役バトル × 5種アイテム</div>
-        <p class="desc" style="margin-top:6px;">
-          遊びやすさ重視のマイルド仕様。小役でも戦える全役バトルと5種の支援アイテムで、誰でも気軽に紅魔館攻略を楽しめます。
-        </p>
+  <section class="roadmap">
+    <h2>🗺 今後の展開予定（『東方回胴録 〜紅魔郷〜』）</h2>
+    <div class="step-list">
+      <div class="step now">
+        <span class="step-badge">NOW・公開中</span>
+        <strong>① 公開試打テスト版</strong>
+        紅魔郷『正規版（ノーマル）』単体でゲーム性・出玉感・操作感を集中テスト。
       </div>
-      <ul class="specs">
-        <li><strong>純増：</strong>通常AT 2.0枚/G ／ 上位EX 3.0枚/G</li>
-        <li><strong>安心設計：</strong>初期50G保証・マイルドな吸い込み曲線</li>
-        <li><strong>見所：</strong>喰らいボム・体力+1・2G無敵などの戦略アイテム</li>
-      </ul>
-      <div class="card-actions">
-        <a class="btn-play green" href="games/koumakyou_yukkuri.html">▶ ゆっくり版を試打する</a>
-        <a class="btn-pamph" href="pamphlets/koumakyou_yukkuri.html" target="_blank">📄 A4パンフ</a>
+      <div class="step">
+        <span class="step-badge">NEXT</span>
+        <strong>② Steam 無料体験版</strong>
+        紅魔郷ノーマル（4面パチュリー戦成立まで）。パチュリーRTA＆限定フリーズ搭載予定！
       </div>
-    </article>
-  </div>
-
-  <h2 class="sec-title">
-    <span>第2弾『妖々夢』＆ 第3弾『永夜抄』</span>
-    <span class="sec-sub">共通21コマ配列＆共通レア役DNAを持ちつつ、全く異なるゲーム性を実現！</span>
-  </h2>
-  <div class="grid-2">
-    <article class="card theme-sakura">
-      <div>
-        <div class="card-head">
-          <div class="card-title">第2弾『東方回胴録 〜妖々夢〜』</div>
-          <span class="tag tag-pink">リアルボナ＋実目押し α1.0</span>
-        </div>
-        <div class="concept">コンセプト：「斬れないものはあんまりないスロット」</div>
-        <p class="desc" style="margin-top:6px;">
-          2枚掛けリアルBIG/REG搭載＋モンハン式40G討伐バトル！カットイン発生時は<strong>実際に左リール7番「白7」ビタ押し（成功100%）</strong>か、<strong>右第1停止[C]の救済ルート（50%/75%/90%）</strong>を自分の腕で選べます！
-        </p>
+      <div class="step">
+        <span class="step-badge">RELEASE</span>
+        <strong>③ Steam 製品版</strong>
+        『紅魔郷 ノーマル』＋入門・安心仕様『紅魔郷 ゆっくり版』の2機種同梱で発売予定！
       </div>
-      <ul class="specs">
-        <li><strong>設定1実戦割：</strong>右打ち 98.0% ／ 完全攻略 99.0%（通常カットイン逆設定差）</li>
-        <li><strong>白7透過LED：</strong>西行寺幽々子 → 満開EX／境界SBで <strong>紫7（八雲紫）</strong>へ変貌！</li>
-        <li><strong>見所：</strong>BIG中1/2・REG中パンク(5回回避でAT直撃)・一閃チャージ2倍斬り</li>
-      </ul>
-      <div class="card-actions">
-        <a class="btn-play pink" href="games/youyoumu.html">▶ 妖々夢を試打する（実目押し対応）</a>
-        <a class="btn-pamph" href="pamphlets/youyoumu.html" target="_blank">📄 A4パンフ</a>
+      <div class="step">
+        <span class="step-badge">FREE UPDATE</span>
+        <strong>④ 無料大型アプデ</strong>
+        超荒波『紅魔郷 ルナティック』を無料アプデで追加（同時期に本体＋100円改定予定＝先に買った方がお得！）。
       </div>
-    </article>
-
-    <article class="card theme-moon">
-      <div>
-        <div class="card-head">
-          <div class="card-title">第3弾『東方回胴録 〜永夜抄〜』</div>
-          <span class="tag tag-moon">無限AT＋40G逆回転 α1.0</span>
-        </div>
-        <div class="concept">コンセプト：「終わらないスロット」</div>
-        <p class="desc" style="margin-top:6px;">
-          情報完全非公開・2軸抽選の無限AT × 役別メリハリ合算1/37擬似ボーナス後乗せ一括放出！AT終了後の1周期目（40G間）は毎G自力巻き戻し抽選を行い、当選した瞬間に<strong>全リール高速逆回転で強制タイムリープ</strong>！
-        </p>
-      </div>
-      <ul class="specs">
-        <li><strong>設定1実戦割：</strong>97.5%（AT初当り 1/262・設定差は初当り集中型）</li>
-        <li><strong>白7透過LED：</strong>蓬莱山輝夜 → 不死鳥EXで <strong>炎7（藤原妹紅）</strong>へ変貌！</li>
-        <li><strong>見所：</strong>BIG→REG喜びの書き換え・長期戦フェイク敗北復活・100%ツラヌキ妹紅EX</li>
-      </ul>
-      <div class="card-actions">
-        <a class="btn-play moon" href="games/eiyashou.html">▶ 永夜抄を試打する（40G逆回転搭載）</a>
-        <a class="btn-pamph" href="pamphlets/eiyashou.html" target="_blank">📄 A4パンフ</a>
-      </div>
-    </article>
-  </div>
+    </div>
+  </section>
 
   <section class="checklist">
-    <h3>🧪 試打テスター様向け チェックポイント</h3>
+    <h3>📝 テストプレイでぜひ教えてほしいポイント</h3>
     <ul>
-      <li><strong>21コマ実機リールの打感・出目納得感：</strong>ハズレ時のチェリー・小役蹴り、ベル/リプレイ5ライン引き込み、弱チェ/中チェ/3択強チェ/異変目の停止形の気持ちよさ。</li>
-      <li><strong>妖々夢のリアル目押し：</strong>デバッグの「★即BIG(2枚掛)」や「❄即REG(春雪)」から『弾幕をよけろ！』を出し、左[Z]白7ビタ押しと右[C]逃げ救済の感覚をチェック！</li>
-      <li><strong>永夜抄の「終わらない感」：</strong>「内部透過: OFF」のまま打った時のドキドキ感と、駆け抜け後1周期目の自力巻き戻し（高速逆回転）＆BIG→REG昇格演出の驚き。</li>
-      <li><strong>白7背面LED透過ギミック：</strong>各機種のデバッグ「即EX」等で、白7（レミリア／幽々子／輝夜）が黄7／紫7／炎7へ発光変化する演出をチェック！</li>
+      <li><strong>打ち心地・テンポ：</strong>通常時40G周期のテンポ、バトル攻防や少女準備中4Gの熱さはどうか</li>
+      <li><strong>リール＆操作感：</strong>21コマリールの滑り・目押し感、Space / Z・X・C・自動・高速切替の快適さ</li>
+      <li><strong>表示・不具合：</strong>レイアウト崩れ、フリーズ、数値の違和感、説明の分かりづらい箇所など</li>
     </ul>
   </section>
 
   <footer>
-    本作品は「上海アリス幻樂団」様制作『東方Project』の二次創作ファンゲーム（非営利・試打テスト版）です。<br>
-    東方回胴録 Project — Alpha 1.0 Test Distribution Pack
+    本作品は「東方Project（上海アリス幻樂団）」の二次創作ファンゲーム（開発中アルファ版・グラフィック＆サウンド仮置き状態）です。<br>
+    実在の金銭・景品等を賭ける機能は一切ありません。仕様・演出・数値は正式リリースに向けて予告なく調整されます。
   </footer>
 </div>
 </body>
