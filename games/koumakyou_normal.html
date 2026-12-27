@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>東方回胴録 〜紅魔郷〜【正規版 アルファ版2.1】相対バトル・分割HPリング＆全演出搭載版</title>
+<title>東方回胴録 〜紅魔郷〜【正規版 アルファ版2.3】相対バトル・分割HPリング＆全演出搭載版</title>
 <style>
   :root {
     --bg: #0c0910;
@@ -1019,6 +1019,58 @@
   transform: scale(1.03);
 }
 .cinema-stage.is-battle .cinema-bg { transform: scale(1.07); }
+/* ★ AT中 3層パララックス（最奥：固定の赤い満月 ＋ 中景：継ぎ目ゼロ紅霧雲ループ ＋ 近景：高速シルエット!!） */
+.cinema-at-moon {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: none;
+  pointer-events: none;
+  background: radial-gradient(circle at 66% 32%, #fecaca 0%, #ef4444 9%, #b91c1c 17%, rgba(153, 27, 27, 0.45) 26%, #130b1f 58%, #070510 100%);
+}
+.cinema-at-moon.show { display: block; }
+.cinema-at-moon::after {
+  content: '';
+  position: absolute;
+  left: 66%;
+  top: 32%;
+  width: 112px;
+  height: 112px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #fff1f2 0%, #fca5a5 28%, #dc2626 68%, #991b1b 100%);
+  box-shadow: 0 0 36px rgba(239, 68, 68, 0.82), 0 0 78px rgba(185, 28, 28, 0.48);
+  opacity: 0.92;
+}
+.cinema-bg.is-at-scroll {
+  z-index: 1;
+  background-repeat: repeat-x;
+  background-size: 760px 108%;
+  transform: none;
+  opacity: 0.72;
+  mix-blend-mode: screen;
+  animation: atParallaxFar 12s linear infinite;
+}
+@keyframes atParallaxFar {
+  0%   { background-position: 0px 42%; }
+  100% { background-position: -760px 42%; }
+}
+.cinema-at-near {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  display: none;
+  background-repeat: repeat-x;
+  background-size: 480px 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='260' viewBox='0 0 480 260'%3E%3Cpath d='M0,260 L0,218 L24,182 L44,212 L68,168 L94,210 L118,176 L146,214 L178,162 L210,208 L240,180 L268,215 L298,170 L330,210 L362,164 L394,212 L426,178 L454,214 L480,218 L480,260 Z' fill='%23070914' fill-opacity='0.88'/%3E%3Cellipse cx='120' cy='188' rx='110' ry='18' fill='%23be123c' fill-opacity='0.18'/%3E%3Cellipse cx='360' cy='198' rx='125' ry='20' fill='%239f1239' fill-opacity='0.16'/%3E%3Crect x='30' y='44' width='92' height='2' rx='1' fill='%23ffffff' fill-opacity='0.26'/%3E%3Crect x='210' y='78' width='124' height='2' rx='1' fill='%23fecdd3' fill-opacity='0.28'/%3E%3Crect x='340' y='34' width='78' height='1.8' rx='1' fill='%23ffffff' fill-opacity='0.22'/%3E%3Crect x='90' y='126' width='110' height='2' rx='1' fill='%23ffffff' fill-opacity='0.22'/%3E%3Crect x='300' y='142' width='140' height='2.2' rx='1' fill='%23fde68a' fill-opacity='0.20'/%3E%3C/svg%3E");
+  animation: atParallaxNear 2.4s linear infinite;
+}
+.cinema-at-near.show { display: block; }
+@keyframes atParallaxNear {
+  0%   { background-position: 0px 0px; }
+  100% { background-position: -480px 0px; }
+}
 .cinema-tint {
   position: absolute;
   inset: 0;
@@ -1476,15 +1528,15 @@
   50% { transform: translate(8px, -17px) rotate(7.5deg) scale(1.03); }
 }
 .cinema-actor.at-fly-big {
-  left: 12px;
+  left: -18px;
   right: auto;
-  bottom: 4px;
+  bottom: -56px;
 }
 .cinema-actor.at-fly-big .actor-img.mode-big {
-  height: 204px;
-  max-width: 256px;
-  margin-bottom: -4px;
-  filter: drop-shadow(0 8px 16px rgba(0,0,0,0.82)) drop-shadow(-10px 2px 14px rgba(244,63,94,0.42));
+  height: 308px;
+  max-width: 410px;
+  margin-bottom: 0;
+  filter: drop-shadow(0 8px 18px rgba(0,0,0,0.85)) drop-shadow(-10px 2px 14px rgba(244,63,94,0.42));
   animation: cinemaBigFly 1.95s ease-in-out infinite !important;
 }
 .cinema-actor.at-fly-big .actor-nameplate {
@@ -2718,6 +2770,99 @@
   border-color: #f472b6;
   color: #fdf4ff;
 }
+.atf-big-num {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  font-family: "Impact", "Arial Black", "Yu Gothic", sans-serif;
+  font-size: 86px;
+  font-weight: 900;
+  line-height: 1;
+  color: #fde047;
+  -webkit-text-stroke: 4px #1c0a04;
+  text-shadow: 0 6px 14px rgba(0, 0, 0, 0.95), 0 0 22px rgba(250, 204, 21, 0.95), 0 0 8px #f59e0b;
+  pointer-events: none;
+  animation: atfNumPulse 0.75s ease-in-out infinite alternate;
+}
+@keyframes atfNumPulse {
+  0%   { transform: translate(-50%, -50%) scale(0.96); }
+  100% { transform: translate(-50%, -50%) scale(1.06); }
+}
+
+.atf-big-num.nav-blue {
+  color: #38bdf8;
+  text-shadow: 0 6px 14px rgba(0, 0, 0, 0.95), 0 0 24px rgba(56, 189, 248, 0.98), 0 0 8px #0284c7;
+}
+.atf-big-num.nav-red {
+  color: #fb7185;
+  text-shadow: 0 6px 14px rgba(0, 0, 0, 0.95), 0 0 24px rgba(244, 63, 94, 0.98), 0 0 8px #e11d48;
+}
+.atf-big-num.nav-black {
+  color: #18181b;
+  -webkit-text-stroke: 3.5px #fde047;
+  text-shadow: 0 6px 14px rgba(0, 0, 0, 0.98), 0 0 26px rgba(250, 204, 21, 0.95);
+}
+
+/* ★ ボス戦＆AT中共通・液晶大型押し順ナビ（黄・白・赤！・炎🔥） */
+.lcd-bell-navi {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  display: none;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: flex-end;
+  justify-items: center;
+  padding: 0 24px 18px;
+  pointer-events: none;
+}
+.lcd-bell-navi.show { display: grid; }
+.lcd-navi-num {
+  font-family: "Impact", "Arial Black", "Yu Gothic", sans-serif;
+  font-size: 74px;
+  font-weight: 900;
+  line-height: 1;
+  color: #fde047;
+  -webkit-text-stroke: 4px #1c0a04;
+  text-shadow: 0 6px 14px rgba(0, 0, 0, 0.95), 0 0 22px rgba(250, 204, 21, 0.95), 0 0 8px #f59e0b;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+  animation: atfNumPulse 0.7s ease-in-out infinite alternate;
+}
+.lcd-navi-num.is-white {
+  color: #f8fafc;
+  -webkit-text-stroke: 3.5px #0f172a;
+  text-shadow: 0 5px 12px rgba(0, 0, 0, 0.92), 0 0 18px rgba(226, 232, 240, 0.9);
+}
+.lcd-navi-num.is-red-bang {
+  color: #ef4444;
+  font-size: 84px;
+  -webkit-text-stroke: 4px #2a0408;
+  text-shadow: 0 6px 14px rgba(0, 0, 0, 0.95), 0 0 26px rgba(239, 68, 68, 0.98);
+}
+.lcd-navi-num.is-fire-bang {
+  color: #fef08a;
+  font-size: 88px;
+  -webkit-text-stroke: 4px #991b1b;
+  text-shadow: 0 -4px 18px #f97316, 0 -10px 28px #ef4444, 0 4px 16px rgba(0, 0, 0, 0.95);
+}
+.lcd-bell-navi.has-fire::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 95%, rgba(249, 115, 22, 0.55) 0%, rgba(220, 38, 38, 0.35) 45%, transparent 78%);
+  animation: lcdFireGlow 0.35s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes lcdFireGlow {
+  0%   { opacity: 0.65; }
+  100% { opacity: 1; }
+}
+.lcd-navi-num.done {
+  opacity: 0.18;
+  transform: scale(0.75);
+  animation: none;
+}
 .atf-enemy-slot.defeated {
   opacity: 0;
   transform: translate(34px, -28px) scale(1.28) rotate(18deg);
@@ -3090,22 +3235,235 @@
   transition: opacity 0.14s ease;
 }
 .cinema-actor.relative-left {
-  left: 24px;
+  left: -14px;
   right: auto;
-  bottom: 4px;
+  bottom: -18px;
+  z-index: 6;
 }
 .cinema-actor.relative-left .actor-img.mode-big {
-  height: 192px;
-  max-width: 240px;
+  height: 268px;
+  max-width: 340px;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.78));
 }
 .cinema-actor.relative-right {
-  right: 24px;
+  right: 22px;
   left: auto;
-  bottom: 4px;
+  bottom: 36px;
+  z-index: 4;
 }
 .cinema-actor.relative-right .actor-img.mode-big {
-  height: 196px;
-  max-width: 248px;
+  height: 162px;
+  max-width: 205px;
+  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.65));
+}
+.cinema-actor.center-ally-guts {
+  left: 50%;
+  right: auto;
+  bottom: 2px;
+  transform: translateX(-50%);
+  z-index: 9;
+}
+.cinema-actor.center-ally-guts .actor-img.mode-big {
+  height: 248px;
+  max-width: 330px;
+  filter: drop-shadow(0 0 22px rgba(250, 204, 21, 0.92)) drop-shadow(0 8px 18px rgba(0,0,0,0.8));
+  animation: gutsEndurePulse 0.55s ease-out infinite alternate;
+}
+@keyframes gutsEndurePulse {
+  0% { transform: scale(1) translateY(0); }
+  100% { transform: scale(1.03) translateY(-3px); }
+}
+/* Battle Danmaku Barrage Overlay */
+.cinema-danmaku-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  overflow: hidden;
+  display: none;
+}
+.cinema-danmaku-fx.show { display: block; }
+.danmaku-orb {
+  position: absolute;
+  border-radius: 999px;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: danmakuFly 0.34s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+}
+@keyframes danmakuFly {
+  0%   { transform: translate(0, 0) scale(0.45); opacity: 0.95; }
+  75%  { opacity: 1; }
+  100% { transform: translate(var(--dx, 260px), var(--dy, -90px)) scale(1.25); opacity: 0; }
+}
+/* 5-Stage Daily Animated Chibi Keyframes (Non-sliding real movement!) */
+.cinema-cutscene.is-transparent { background: transparent !important; }
+/* AT Horizontal-Scrolling STG Vertical 3-Enemy Formation (Prototype!) */
+.at-stg-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.at-stg-hero {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 184px;
+  max-width: 220px;
+  object-fit: contain;
+  z-index: 6;
+  filter: drop-shadow(0 10px 18px rgba(0,0,0,0.75));
+  transition: transform 0.14s ease;
+}
+.at-stg-hero.shooting {
+  transform: translateY(-50%) translateX(12px) scale(1.05);
+  filter: drop-shadow(0 0 18px rgba(250,204,21,0.9));
+}
+.at-stg-col {
+  position: absolute;
+  right: 16px;
+  top: 10px;
+  bottom: 10px;
+  width: 235px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 7;
+}
+.at-stg-enemy {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 31%;
+  transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.24s ease;
+}
+.at-stg-enemy.row-0 { padding-right: 24px; }
+.at-stg-enemy.row-1 { padding-right: 0px; }
+.at-stg-enemy.row-2 { padding-right: 32px; }
+.at-stg-enemy img {
+  height: 96px;
+  max-width: 132px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(0,0,0,0.72));
+  animation: atStgFloat 0.85s ease-in-out infinite alternate;
+}
+.at-stg-enemy.row-1 img { animation-delay: 0.22s; }
+.at-stg-enemy.row-2 img { animation-delay: 0.44s; }
+@keyframes atStgFloat {
+  0% { transform: translateY(0px); }
+  100% { transform: translateY(-6px); }
+}
+.at-stg-enemy.defeated {
+  transform: translateX(90px) rotate(18deg) scale(0.7);
+  opacity: 0;
+}
+.at-stg-num {
+  font-family: 'Impact', 'Arial Black', sans-serif;
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 1;
+  color: #fde047;
+  -webkit-text-stroke: 2.5px #111827;
+  text-shadow: 0 3px 0 #78350f, 0 0 14px rgba(250, 204, 21, 0.9);
+  margin-right: -8px;
+  z-index: 9;
+}
+.at-stg-num.nav-blue { color: #38bdf8; text-shadow: 0 3px 0 #0c4a6e, 0 0 14px rgba(56,189,248,0.9); }
+.at-stg-num.nav-red  { color: #fb7185; text-shadow: 0 3px 0 #881337, 0 0 14px rgba(244,63,94,0.9); }
+.at-stg-num.nav-black { color: #f8fafc; -webkit-text-stroke: 2.5px #000; text-shadow: 0 0 14px #f43f5e; }
+.at-stg-lane-tag {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #fef08a;
+  border: 1px solid rgba(250, 204, 21, 0.55);
+}
+.at-stg-shot {
+  position: absolute;
+  height: 10px;
+  width: 240px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(254,240,138,0.2), #fde047 55%, #ffffff 100%);
+  box-shadow: 0 0 16px #fde047, 0 0 8px #ef4444;
+  z-index: 8;
+  pointer-events: none;
+  transform-origin: left center;
+  animation: atStgShotBeam 0.24s ease-out forwards;
+}
+@keyframes atStgShotBeam {
+  0% { transform: scaleX(0.1) translateX(0); opacity: 1; }
+  70% { transform: scaleX(1.08) translateX(120px); opacity: 1; }
+  100% { transform: scaleX(0.6) translateX(250px); opacity: 0; }
+}
+.daily-chibi-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 18px;
+  pointer-events: none;
+}
+.daily-chibi-img {
+  max-height: 215px;
+  max-width: 310px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 14px rgba(0,0,0,0.68));
+  transform-origin: center bottom;
+}
+.daily-chibi-img.anim-hop-in { animation: dailyHopIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards, dailyIdleBob 0.62s ease-in-out 0.38s infinite alternate; }
+.daily-chibi-img.anim-tension { animation: dailyTensionShake 0.24s ease-in-out infinite; }
+.daily-chibi-img.anim-surf { animation: dailySurfGlide 1.15s cubic-bezier(0.22, 0.78, 0.35, 1) forwards; }
+.daily-chibi-img.anim-sleep { animation: dailySleepBreath 1.1s ease-in-out infinite alternate; }
+.daily-chibi-img.anim-fail { animation: dailyFailDrop 0.48s cubic-bezier(0.2, 0.9, 0.3, 1) forwards; }
+.daily-chibi-img.anim-wipeout { animation: dailyWipeoutSpin 0.56s ease-out forwards; }
+.daily-chibi-img.anim-win { animation: dailyWinBounce 0.52s cubic-bezier(0.2, 1.3, 0.4, 1) forwards; }
+@keyframes dailyHopIn {
+  0% { transform: translateX(-70px) translateY(14px) scale(0.84); opacity: 0; }
+  55% { transform: translateX(-14px) translateY(-16px) scale(1.03); opacity: 1; }
+  100% { transform: translateX(0) translateY(0) scale(1); opacity: 1; }
+}
+@keyframes dailyIdleBob {
+  0% { transform: translateY(0) rotate(-1.5deg); }
+  100% { transform: translateY(-7px) rotate(1.5deg); }
+}
+@keyframes dailyTensionShake {
+  0%, 100% { transform: translateX(-3px) rotate(-2.5deg) scale(1.03); }
+  50% { transform: translateX(3px) rotate(2.5deg) scale(1.05); }
+}
+@keyframes dailySurfGlide {
+  0%   { transform: translateX(-130px) translateY(8px) rotate(-4deg); opacity: 0.2; }
+  25%  { transform: translateX(-60px) translateY(-10px) rotate(2deg); opacity: 1; }
+  60%  { transform: translateX(12px) translateY(4px) rotate(-3deg); opacity: 1; }
+  100% { transform: translateX(52px) translateY(-6px) rotate(2deg); opacity: 1; }
+}
+@keyframes dailySleepBreath {
+  0% { transform: scaleY(1) translateY(0); }
+  100% { transform: scaleY(1.04) translateY(-4px); }
+}
+@keyframes dailyFailDrop {
+  0% { transform: translateY(-18px) scale(1.06); }
+  45% { transform: translateY(6px) scale(0.94, 1.04) rotate(-3deg); }
+  75% { transform: translateY(-4px) rotate(2deg); }
+  100% { transform: translateY(0) rotate(0); }
+}
+@keyframes dailyWipeoutSpin {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  45% { transform: translate(26px, -34px) rotate(22deg) scale(1.08); }
+  100% { transform: translate(10px, 4px) rotate(-8deg) scale(0.98); }
+}
+@keyframes dailyWinBounce {
+  0% { transform: translateY(12px) scale(0.88); filter: drop-shadow(0 0 0 rgba(250,204,21,0)); }
+  50% { transform: translateY(-22px) scale(1.1); filter: drop-shadow(0 0 24px rgba(250,204,21,0.95)); }
+  100% { transform: translateY(0) scale(1.04); filter: drop-shadow(0 0 14px rgba(250,204,21,0.65)); }
 }
 .cinema-actor.relative-left .actor-nameplate,
 .cinema-actor.relative-right .actor-nameplate {
@@ -3762,7 +4120,7 @@
     <div class="brand">
       <a class="portal-back-link" href="../index.html">🏠 トップへ戻る</a>
       <h1>東方回胴録 〜紅魔郷〜</h1>
-      <span class="ver-badge" style="border-color:#f5c542;color:#fef08a;background:rgba(245,197,66,0.18);">正規版 アルファ版2.1（相対バトル・分割HP・全演出搭載）</span>
+      <span class="ver-badge" style="border-color:#f5c542;color:#fef08a;background:rgba(245,197,66,0.18);">正規版 アルファ版2.3（相対バトル・分割HP・全演出搭載）</span>
       <span id="statePill" class="state-pill state-normal">通常時</span>
     </div>
     <div class="top-controls">
@@ -3871,7 +4229,9 @@
         <!-- Seamless Arcade LCD Unit: Top 70% Lively Stage + Bottom 30% Baroque 4-Zone HUD -->
         <div id="lcdCabinet" class="lcd-cabinet">
           <div id="cinemaStage" class="cinema-stage">
+            <div id="cinemaAtMoon" class="cinema-at-moon"></div>
             <div id="cinemaBg" class="cinema-bg"></div>
+            <div id="cinemaAtNear" class="cinema-at-near"></div>
             <div class="cinema-tint"></div>
             <div id="cinemaSpeedlines" class="cinema-speedlines"></div>
             <div id="cinemaBossGhost" class="cinema-boss-ghost"><img id="cinemaBossGhostImg" alt="" /></div>
@@ -3906,6 +4266,7 @@
                 <div id="cinemaNameRight" class="actor-nameplate">ルーミア</div>
               </div>
             </div>
+            <div id="cinemaDanmakuFx" class="cinema-danmaku-fx"></div>
             <div id="cinemaBgAnomaly" class="cinema-bg-anomaly"></div>
             <div id="cinemaMistFill" class="cinema-mist-fill"></div>
             <div id="cinemaSakuyaKnives" class="cinema-sakuya-knives">
@@ -3915,6 +4276,7 @@
             <div id="cinemaWeaponPrem" class="cinema-weapon-prem"></div>
             <div id="cinemaPseudoOverlay" class="cinema-pseudo-overlay"></div>
             <div id="cinemaResultOverlay" class="cinema-result-overlay"></div>
+            <div id="lcdBellNavi" class="lcd-bell-navi"></div>
             <div id="cinemaCutScene" class="cinema-cutscene"></div>
             <div id="cinemaAbsorbLayer" class="cinema-absorb-layer"></div>
             <div id="cinemaDanmaku" class="cinema-danmaku"></div>
@@ -4000,11 +4362,11 @@
 
           <div class="fx-tab-pane active" data-fxpane="sfx">
             <div class="fx-test-row" style="margin-bottom:5px;">
-              <button class="fx-sw-btn active" data-sfxset="1">① ⛩️ 博麗スタンダード（硬質＋拍子木）</button>
+              <button class="fx-sw-btn" data-sfxset="1">① ⛩️ 博麗スタンダード（硬質＋拍子木）</button>
               <button class="fx-sw-btn" data-sfxset="2">② 🥁 小鼓・和太鼓（ポン・ポン・ポン）</button>
               <button class="fx-sw-btn" data-sfxset="3">③ 🎋 鹿威し・静寂神社（コトン＆木響）</button>
               <button class="fx-sw-btn" data-sfxset="4">④ 🎐 巫女鈴・クリスタル和琴（シャン!!）</button>
-              <button class="fx-sw-btn" data-sfxset="5">⑤ ⚡ 5号機王道アーケード（超キレ連打）</button>
+              <button class="fx-sw-btn active" data-sfxset="5">⑤ ⚡ 5号機王道アーケード（★デフォルト）</button>
               <button class="fx-sw-btn" data-sfxset="6">⑥ 🌙 紅魔館ゴシック和洋折衷（鐘＆硬質）</button>
             </div>
             <div class="fx-test-row">
@@ -4013,6 +4375,9 @@
               <button id="sfxDemoStops" class="fx-sw-btn">⏹ 停止音1→2→3のみ</button>
               <button id="sfxDemoDelay" class="fx-sw-btn">⚠️ 違和感：遅れ</button>
               <button id="sfxDemoChange" class="fx-sw-btn">✨ 停止音変化（激アツ）</button>
+              <button id="sfxDemoPayBell" class="fx-sw-btn">🔔 払出音：ベル</button>
+              <button id="sfxDemoPayRep" class="fx-sw-btn">🔄 払出音：リプ</button>
+              <button id="sfxDemoPayRare" class="fx-sw-btn">🍒 払出音：レア役</button>
               <button id="sfxToggleMute" class="fx-sw-btn">🔊 音声：ON</button>
             </div>
           </div>
@@ -4020,8 +4385,9 @@
           <div class="fx-tab-pane" data-fxpane="atfly">
             <div class="fx-test-row">
               <button id="fxSwAtFlyCruise" class="fx-sw-btn">✈️ AT通常飛行（左側デカ表示・CB風）</button>
-              <button id="fxSwAtFlyMRL" class="fx-sw-btn">⚡ 押し順3体大写し（①中→②右→③左）</button>
-              <button id="fxSwAtFlyLMR" class="fx-sw-btn">⚡ 押し順3体大写し（①左→②中→③右）</button>
+              <button id="fxSwAtStgVert" class="fx-sw-btn">🔫 試作：STG縦3体撃破（左自機→右縦3体!!）</button>
+              <button id="fxSwAtFlyMRL" class="fx-sw-btn">⚡ 現行：横3体大写し（①中→②右→③左）</button>
+              <button id="fxSwAtFlyLMR" class="fx-sw-btn">⚡ 押し順3体大写し（①右→②左→③中）</button>
               <button id="fxSwAtFlyKoa" class="fx-sw-btn">😈 小悪魔混じり3体大写し（前兆!!）</button>
               <button id="fxSwFairySuika" class="fx-sw-btn">🧚 AT2択（緑スイカ残し）</button>
               <button id="fxSwFairyCherry" class="fx-sw-btn">🧚 AT2択（赤チェリー残し）</button>
@@ -4085,6 +4451,11 @@
             <div class="fx-test-row">
               <button id="fxSwAtResultDef" class="fx-sw-btn">⛩️ デフォルト終了画面（霊夢・賽銭箱）</button>
               <button id="fxSwAtResultS6" class="fx-sw-btn">🙃 設定6確定!! 逆さチルノひょいっと!!</button>
+              <button id="fxSwBattlePokeAtk" class="fx-sw-btn">⚔️ ポケモン戦：自機攻撃→被弾</button>
+              <button id="fxSwBattlePokeHit" class="fx-sw-btn">💥 ポケモン戦：ボス攻撃→被弾</button>
+              <button id="fxSwBattlePokeKurai" class="fx-sw-btn">💣 ポケモン戦：喰らいボム割込!!</button>
+              <button id="fxSwBattlePokeGuts" class="fx-sw-btn">🔥 ポケモン戦：根性耐え!!</button>
+              <button id="fxSwPinchFake" class="fx-sw-btn">⚡ ピンチ・フェイク停止デモ!!</button>
             </div>
           </div>
 
@@ -4096,6 +4467,11 @@
               <button id="fxSwWalk" class="fx-sw-btn active">🧘 通常待機（CB1風）</button>
               <button id="fxSwNotice" class="fx-sw-btn">❗ 気づきピタ止まり</button>
               <button id="fxSwHappy" class="fx-sw-btn">🎵 喜びジャンプ</button>
+              <button id="fxSwDailyShrine" class="fx-sw-btn">⛩️ 日常：賽銭箱</button>
+              <button id="fxSwDailyMagic" class="fx-sw-btn">📚 日常：本の山</button>
+              <button id="fxSwDailyShop" class="fx-sw-btn">🛍 日常：人里買物</button>
+              <button id="fxSwDailyLake" class="fx-sw-btn">🏄 日常：氷サーフ</button>
+              <button id="fxSwDailyGate" class="fx-sw-btn">😴 日常：美鈴居眠</button>
               <button id="fxSwAttack" class="fx-sw-btn">⚡ 攻撃ポーズ</button>
               <button id="fxSwShock" class="fx-sw-btn">💧 驚き・あわわ</button>
               <button id="fxSwStage" class="fx-sw-btn">🏞 背景切替</button>
@@ -4176,7 +4552,7 @@
       <div class="card">
         <div class="card-title">
           <span>高速テスト・デバッグ検証</span>
-          <span style="font-size:0.68rem;color:var(--text-dim);">正規版 アルファ版2.1</span>
+          <span style="font-size:0.68rem;color:var(--text-dim);">正規版 アルファ版2.3</span>
         </div>
         <div class="btn-grid" style="margin-bottom:8px;">
           <button id="btnSim100" class="dbg-btn accent-cyan">+100G</button>
@@ -4701,7 +5077,7 @@
     if (state === GameState.Normal || state === GameState.TsuranukiChallenge || state === GameState.ShoujoPrep) {
       bell11Prob = PROB.NormalBell11;
       bell3Prob = PROB.NormalBell3;
-    } else if (state === GameState.UpperAT_EX || state === GameState.SisterFight || (isUpperATMode && state !== GameState.Hanseikai)) {
+    } else if (state === GameState.UpperAT_EX) {
       bell11Prob = PROB.UpperATBell11;
       bell3Prob = PROB.UpperATBell3;
     } else {
@@ -6518,7 +6894,7 @@
         return;
       }
 
-      // Priority 1: Kurai Bomb
+      // Priority 1: Kurai Bomb (食らいモーション前の割り込み処理 → HP1残し＋反撃ダメージ算出!!)
       if (this.battleBombStock > 0) {
         this.battleBombStock--;
         this.playerHp = 1;
@@ -6526,26 +6902,28 @@
           const hits = rollBombHits100(1);
           const dmg = hits * PROB.KuraiBombHitDmg;
           this.bossHp = Math.max(0, this.bossHp - dmg);
+          res.battleFx = { ...(res.battleFx || {}), route: 'miss', kuraibomb: true, bombHits: hits, bombDmg: dmg };
           if (this.bossHp <= 0) {
-            this.handleBattleVictory(res, `【喰らいボム逆転勝利!!】0.5%×100回→${hits}ヒット(${dmg}ダメ)で${boss.bossName}撃破!`);
+            this.handleBattleVictory(res, `【喰らいボム逆転勝利!!】HP1残し＋0.5%×100回→${hits}ヒット(${dmg}ダメ)で${boss.bossName}撃破!`);
             return;
           }
-          res.summaryMessage = `【喰らいボム発動!】HP1生還＋${hits}ヒット反撃(${dmg}固定ダメ / 残HP:${this.bossHp} / 残ボム:${this.battleBombStock})`;
+          res.summaryMessage = `【喰らいボム割り込み発動!】HP1残し＋${hits}ヒット反撃(${dmg}固定ダメ / 残HP:${this.bossHp} / 残ボム:${this.battleBombStock})`;
           this.addLog(res.summaryMessage, 'hi-gold');
           return;
         }
-        res.battleFx = { ...(res.battleFx || {}), gimmick: 'sisters_bomb_mock' };
+        res.battleFx = { ...(res.battleFx || {}), route: 'miss', kuraibomb: true, gimmick: 'sisters_bomb_mock', bombDmg: 0 };
         const mockLine = this.currentBossStage === BossStage.StageEX_Flandre
           ? 'フラン「あははっ、くすぐったーい♪」'
           : 'レミリア「ふふっ、そんなお札が効くとでも？」';
-        res.summaryMessage = `【喰らいボム嘲笑い!!】${mockLine} → HP1生還のみ（反撃無効 / 残ボム:${this.battleBombStock}）`;
+        res.summaryMessage = `【喰らいボム嘲笑い!!】${mockLine} → HP1残し生還のみ（反撃無効 / 残ボム:${this.battleBombStock}）`;
         this.addLog(res.summaryMessage, 'hi-gold');
         return;
       }
 
-      // Priority 2: Guts
+      // Priority 2: Guts (ボム無し被弾→HP0時の最終判定「根性で耐える!!」)
       if (Math.random() * 100.0 < this.battleGutsPercent) {
         this.playerHp = 1;
+        res.battleFx = { ...(res.battleFx || {}), route: 'miss', guts: true, gutsPct: this.battleGutsPercent };
         res.summaryMessage = `【根性値発動!!(${this.battleGutsPercent}%)】HP1で食いしばり生還！`;
         this.addLog(res.summaryMessage, 'hi-gold');
         return;
@@ -6558,12 +6936,12 @@
         return;
       }
 
-      // Priority 3 (ALPHA 2.0): Battle Stock Full-HP Revive!!
+      // Priority 3 (ALPHA 2.0): Battle Stock Revive!! (HP半分[最低2]で復活・α1.0機械割準拠バランス!)
       if (this.battleStock > 0) {
         this.battleStock--;
-        this.playerHp = this.playerMaxHp;
+        this.playerHp = Math.max(2, Math.ceil(this.playerMaxHp / 2));
         res.battleStockRevived = true;
-        res.summaryMessage = `【★バトルストック逆転復活!!】自機HP全回復(${this.playerHp}/${this.playerMaxHp})＆敵HP(${this.bossHp})引継ぎでバトル続行!!（残ストック:${this.battleStock}）`;
+        res.summaryMessage = `【★バトルストック逆転復活!!】自機HP回復(${this.playerHp}/${this.playerMaxHp})＆敵HP(${this.bossHp})引継ぎでバトル続行!!（残ストック:${this.battleStock}）`;
         this.addLog(res.summaryMessage, 'hi-gold');
         return;
       }
@@ -7330,7 +7708,7 @@
 
     if (st === GameState.ATConfirmPseudo) {
       return {
-        url: base + (extra.scarlet_sky_at ? 'bg_scarlet_sky_at.jpg' : 'bg_sdm_gate_day.jpg'),
+        url: base + (extra.scarlet_sky_at ? 'bg_scarlet_sky_loop.jpg' : 'bg_sdm_gate_day.jpg'),
         label: 'AT確定!! 疑似遊技・強異変目揃い',
         tint: 'tint-ex'
       };
@@ -7417,7 +7795,7 @@
     const extra = m.extraBgs || {};
     if (st === GameState.ATConfirmPseudo) {
       return {
-        url: base + (extra.scarlet_sky_at ? 'bg_scarlet_sky_at.jpg' : 'bg_sdm_gate_day.jpg'),
+        url: base + (extra.scarlet_sky_at ? 'bg_scarlet_sky_loop.jpg' : 'bg_sdm_gate_day.jpg'),
         label: 'AT確定!! 疑似遊技・強異変目揃い',
         tint: 'tint-ex'
       };
@@ -7464,7 +7842,7 @@
     const isEx = bossStage === BossStage.StageEX_Flandre || engine.isUpperATMode;
     if (bossStage === BossStage.Stage1_Rumia) {
       return {
-        url: base + (extra.scarlet_sky_at ? 'bg_scarlet_sky_at.jpg' : 'bg_hakurei_shrine_eiyashou_night.jpg'),
+        url: base + (extra.scarlet_sky_at ? 'bg_scarlet_sky_loop.jpg' : 'bg_hakurei_shrine_eiyashou_night.jpg'),
         label: 'Stage 1：宵闇の森（ルーミア）',
         tint: st === GameState.Battle || st === GameState.ShoujoPrep ? 'tint-battle' : 'tint-night'
       };
@@ -7574,7 +7952,129 @@
     cutSceneCtrl.stepHandler = null;
     cutSceneCtrl.keepOnStop = false;
     const el = $('cinemaCutScene');
-    if (el) { el.classList.remove('show'); el.innerHTML = ''; }
+    if (el) { el.classList.remove('show', 'is-transparent'); el.innerHTML = ''; }
+    const actEl = document.querySelector('.cinema-actors');
+    if (actEl) actEl.style.visibility = '';
+    const camEl = $('cinemaCameo');
+    if (camEl) camEl.style.visibility = '';
+  }
+
+  // ★ 通常時5ステージ・日常ハズレメインちびキャラ演出（停止連動3ステップ＋揺れ/跳ね/吹っ飛び実アニメ!!）
+  function playDailyStageChibiScene(stageKey, outcome, manualSteps) {
+    const el = $('cinemaCutScene');
+    if (!el) return;
+    clearCutSceneTimers();
+    const stg = stageKey || engine.normalStageKey || 'shrine';
+    const isWin = (outcome === 'win');
+    cutSceneCtrl.activeKind = 'daily_chibi_' + stg;
+    cutSceneCtrl.stepHandler = null;
+    cutSceneCtrl.keepOnStop = !!manualSteps;
+    const base = (getAssetManifest().basePath || '../assets/') + 'chibi_daily/';
+    const CFG = {
+      shrine: {
+        intro: 'daily_reimu_peek.png', fail: 'daily_reimu_sad.png', win: 'daily_reimu_happy.png',
+        idleCls: 'anim-hop-in', failCls: 'anim-fail',
+        cap0: '⛩️ 霊夢「今日の賽銭は入ってるかな…？」',
+        cap1: '👀 じーっ…（賽銭箱を覗き込む）',
+        capFail: '💨 霊夢「はぁ…今日も空っぽか…」',
+        capWin: '✨ 霊夢「おっ!! 賽銭が入ってる!! やった!!」'
+      },
+      magic_shop: {
+        intro: 'daily_marisa_read.png', fail: 'daily_marisa_buried.png', win: 'daily_marisa_done.png',
+        idleCls: 'anim-hop-in', failCls: 'anim-fail',
+        cap0: '📚 魔理沙「この魔導書、読み切るぜ！」',
+        cap1: '⚠ グラグラ…（本の山が傾いてきた!!）',
+        capFail: '💥 ドサァッ!! 魔理沙「うわっ、本に埋まったぜ…」',
+        capWin: '✨ 魔理沙「よしっ!! 綺麗に読破したぜ!!」'
+      },
+      human_village: {
+        intro: 'daily_shop_browse.png', fail: 'daily_shop_nobuy.png', win: 'daily_shop_buy.png',
+        idleCls: 'anim-hop-in', failCls: 'anim-fail',
+        cap0: '🛍 霊夢＆魔理沙「人里でちょっと買い物でも…」',
+        cap1: '💰 うーん、お財布と相談中…',
+        capFail: '👛 霊夢「…やっぱり高いわね、やめとこ」',
+        capWin: '✨ 霊夢＆魔理沙「いい買い物できたわね!!」'
+      },
+      misty_lake: {
+        intro: 'daily_cirno_surf.png', fail: 'daily_cirno_wipeout.png', win: 'daily_cirno_land.png',
+        idleCls: 'anim-surf', failCls: 'anim-wipeout',
+        cap0: '🏄 チルノ「氷のサーフボードで滑走だーっ!!」',
+        cap1: '🌊 おっと!! 大波が来たぞ!!',
+        capFail: '💦 チルノ「うわあああ!! 吹っ飛んだーっ!!」',
+        capWin: '❄️ チルノ「ビシッと綺麗に着地!! あたい最強!!」'
+      },
+      sdm_gate: {
+        intro: 'daily_meiling_sleep.png', fail: 'daily_meiling_scold.png', win: 'daily_meiling_safe.png',
+        idleCls: 'anim-sleep', failCls: 'anim-fail',
+        cap0: '😴 美鈴「すやぁ…（門番中に居眠り）」',
+        cap1: '👣 カツカツ…（咲夜の足音が近づいてくる…!?）',
+        capFail: '🔪 咲夜「美鈴!! また寝てますね!!」美鈴「ひぃっ!!」',
+        capWin: '😅 美鈴「ふぅ…バレずに通り過ぎてくれた…セーフ!!」'
+      }
+    };
+    const c = CFG[stg] || CFG.shrine;
+    const actEl = document.querySelector('.cinema-actors');
+    if (actEl) actEl.style.visibility = 'hidden';
+    const camEl = $('cinemaCameo');
+    if (camEl) camEl.style.visibility = 'hidden';
+    el.className = 'cinema-cutscene show is-transparent';
+    el.innerHTML = `
+      <div class="daily-chibi-wrap">
+        <img id="dailyChibiImg" class="daily-chibi-img ${c.idleCls}" src="${base}${c.intro}" alt="" />
+        <div id="dailyChibiCap" class="cutscene-caption">${c.cap0}</div>
+      </div>`;
+    const runStep = (step) => {
+      const img = $('dailyChibiImg');
+      const cap = $('dailyChibiCap');
+      if (!img || !cap) return;
+      if (step === 1) {
+        img.className = 'daily-chibi-img ' + (stg === 'misty_lake' ? 'anim-surf' : 'anim-tension');
+        cap.textContent = c.cap1;
+      } else if (step === 2) {
+        img.className = 'daily-chibi-img anim-tension';
+        cap.textContent = c.cap1;
+      } else if (step >= 3) {
+        img.src = base + (isWin ? c.win : c.fail);
+        img.className = 'daily-chibi-img ' + (isWin ? 'anim-win' : c.failCls);
+        cap.textContent = isWin ? c.capWin : c.capFail;
+        if (isWin) cap.style.color = '#fde047';
+        cutSceneCtrl.timers.push(setTimeout(() => closeCutScene(), manualSteps ? 1050 : 1250));
+      }
+    };
+    if (manualSteps) {
+      cutSceneCtrl.stepHandler = (stepCount) => { runStep(stepCount); };
+    } else {
+      cutSceneCtrl.timers.push(setTimeout(() => runStep(1), 420));
+      cutSceneCtrl.timers.push(setTimeout(() => runStep(3), 920));
+    }
+  }
+
+  function fireBattleDanmaku(fromSide) {
+    const el = $('cinemaDanmakuFx');
+    if (!el) return;
+    el.innerHTML = '';
+    el.classList.add('show');
+    const isAlly = (fromSide === 'ally');
+    const colors = isAlly ? ['#ef4444', '#fde047', '#ffffff', '#fb923c'] : ['#a855f7', '#f43f5e', '#38bdf8', '#fde047'];
+    for (let i = 0; i < 16; i++) {
+      const orb = document.createElement('div');
+      orb.className = 'danmaku-orb';
+      const sz = 10 + Math.floor(Math.random() * 14);
+      const col = colors[i % colors.length];
+      orb.style.width = sz + 'px';
+      orb.style.height = sz + 'px';
+      orb.style.background = `radial-gradient(circle, #ffffff 15%, ${col} 70%, transparent 100%)`;
+      orb.style.boxShadow = `0 0 12px ${col}`;
+      orb.style.left = (isAlly ? (18 + Math.random() * 24) : (60 + Math.random() * 24)) + '%';
+      orb.style.top = (isAlly ? (34 + Math.random() * 34) : (20 + Math.random() * 34)) + '%';
+      const dx = (isAlly ? 1 : -1) * (180 + Math.random() * 220);
+      const dy = (isAlly ? -1 : 1) * (20 + Math.random() * 90) + (Math.random() * 80 - 40);
+      orb.style.setProperty('--dx', dx.toFixed(0) + 'px');
+      orb.style.setProperty('--dy', dy.toFixed(0) + 'px');
+      orb.style.animationDelay = (i * 14) + 'ms';
+      el.appendChild(orb);
+    }
+    setTimeout(() => { el.classList.remove('show'); el.innerHTML = ''; }, 460);
   }
 
   function playCirnoSafeSpotScene(mode, manualSteps) {
@@ -8547,12 +9047,119 @@
     }, 2950);
   }
 
-  // ★ AT中・①左側デカ表示クルージング飛行（CB風） ＆ ②画面切替・押し順3体大写し撃破!!
-  function playAtFlightBellScene(mode, overrideAlly) {
+  // ★ AT中・①左側デカ表示クルージング飛行（CB風） ＆ ②画面切替・押し順3体大写し撃破（ナビ色示唆＆小悪魔レア化対応!!）
+  // ★ 試作：AT横スクロールSTG風・左自機飛行そのまま＋右に雑魚3体縦配置（上・中・下）弾幕撃破!!
+  function playAtStgVerticalBellScene(orderArr, overrideAlly, manualSteps, naviColor) {
     const el = $('cinemaCutScene');
     if (!el) return;
     clearCutSceneTimers();
-    cutSceneCtrl.activeKind = 'at_flight_bell_' + mode;
+    const order = Array.isArray(orderArr) && orderArr.length === 3 ? orderArr : [1, 2, 0];
+    cutSceneCtrl.activeKind = 'at_stg_vert_' + order.join('');
+    cutSceneCtrl.stepHandler = null;
+    cutSceneCtrl.keepOnStop = !!manualSteps;
+    const base = (getAssetManifest().basePath || '../assets/');
+    const allyKey = overrideAlly || (getSelectedAllyKey() === 'marisa' ? 'marisa' : 'reimu');
+    const fly1 = `${base}at_real/ally_fly_${allyKey}_1.png`;
+    const fly2 = `${base}at_real/ally_fly_${allyKey}_2.png`;
+    const flyAtk = `${base}at_real/ally_fly_${allyKey}_atk.png`;
+    const nCol = naviColor || 'normal';
+    const numColCls = nCol === 'blue' ? 'nav-blue' : (nCol === 'red' ? 'nav-red' : (nCol === 'black' ? 'nav-black' : ''));
+    const laneNames = ['左', '中', '右'];
+    // 各リール位置(0=左, 1=中, 2=右)に縦3段(上=0, 中=1, 下=2)を割り当て
+    const orderRank = [0, 0, 0];
+    order.forEach((laneIdx, stepIdx) => { orderRank[laneIdx] = stepIdx + 1; });
+    const enemies = [
+      { img: 'at_real/at_enemy_fairy_blue.png', lane: 0 },
+      { img: 'at_real/at_enemy_fairy_red.png',  lane: 1 },
+      { img: 'at_real/at_enemy_fairy_blue.png', lane: 2 },
+    ];
+    el.className = 'cinema-cutscene show';
+    el.innerHTML = `
+      <div class="at-stg-wrap" id="atStgWrap">
+        <div class="cinema-at-moon show"></div>
+        <div class="cinema-bg is-at-scroll" style="background-image:url('${base}bg_scarlet_sky_loop.jpg')"></div>
+        <div class="cinema-at-near show"></div>
+        <div class="cut-tag">🔫 東方STG風・縦3体弾幕撃破（${order.map((l, i) => ['①', '②', '③'][i] + laneNames[l]).join('→')}）</div>
+        <img id="atStgHero" class="at-stg-hero" src="${fly1}" alt="自機飛行" />
+        <div class="at-stg-col">
+          ${enemies.map((e, rowIdx) => `
+            <div id="atStgRow${e.lane}" class="at-stg-enemy row-${rowIdx}">
+              <div class="at-stg-num ${numColCls}">${orderRank[e.lane]}</div>
+              <img src="${base}${e.img}" alt="妖精メイド" />
+              <div class="at-stg-lane-tag">${laneNames[e.lane]}リール</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+
+    let frame = 0;
+    let shooting = false;
+    const flapIv = setInterval(() => {
+      const h = $('atStgHero');
+      if (!h || !cutSceneCtrl.activeKind.startsWith('at_stg_vert_')) { clearInterval(flapIv); return; }
+      if (shooting) return;
+      frame = 1 - frame;
+      h.src = frame === 0 ? fly1 : fly2;
+    }, 260);
+    cutSceneCtrl.timers.push(flapIv);
+
+    const defeatStep = (stepIdx) => {
+      const targetLane = order[stepIdx];
+      const rowEl = $('atStgRow' + targetLane);
+      const heroEl = $('atStgHero');
+      const wrapEl = $('atStgWrap');
+      if (heroEl) {
+        shooting = true;
+        heroEl.src = flyAtk;
+        heroEl.classList.add('shooting');
+        cutSceneCtrl.timers.push(setTimeout(() => {
+          shooting = false;
+          if ($('atStgHero')) {
+            $('atStgHero').classList.remove('shooting');
+            $('atStgHero').src = fly1;
+          }
+        }, 210));
+      }
+      if (wrapEl) {
+        const beam = document.createElement('div');
+        beam.className = 'at-stg-shot';
+        const topPct = targetLane === 0 ? 18 : (targetLane === 1 ? 48 : 76);
+        beam.style.left = '168px';
+        beam.style.top = topPct + '%';
+        wrapEl.appendChild(beam);
+        setTimeout(() => beam.remove(), 260);
+      }
+      if (rowEl) rowEl.classList.add('defeated');
+      fireStageImpact('ally', stepIdx === 2);
+      if (stepIdx >= 2) {
+        cutSceneCtrl.timers.push(setTimeout(() => {
+          if (manualSteps) {
+            closeCutScene();
+          } else {
+            // リモコン試作デモ時は通常画面へ戻さず、そのままAT飛行クルージングへシームレス接続!!
+            playAtFlightBellScene('cruise', allyKey);
+          }
+        }, manualSteps ? 520 : 780));
+      }
+    };
+
+    if (manualSteps) {
+      cutSceneCtrl.stepHandler = (stepCount) => {
+        if (stepCount >= 1 && stepCount <= 3) defeatStep(stepCount - 1);
+      };
+    } else {
+      cutSceneCtrl.timers.push(setTimeout(() => defeatStep(0), 420));
+      cutSceneCtrl.timers.push(setTimeout(() => defeatStep(1), 820));
+      cutSceneCtrl.timers.push(setTimeout(() => defeatStep(2), 1220));
+    }
+  }
+
+  function playAtFlightBellScene(mode, overrideAlly, manualSteps, naviColor) {
+    const el = $('cinemaCutScene');
+    if (!el) return;
+    clearCutSceneTimers();
+    cutSceneCtrl.activeKind = 'at_flight_bell_' + (Array.isArray(mode) ? mode.join('') : mode);
+    cutSceneCtrl.stepHandler = null;
+    cutSceneCtrl.keepOnStop = !!manualSteps;
     const m = getAssetManifest();
     const base = m.basePath || '../assets/';
     const allyKey = overrideAlly || (getSelectedAllyKey() === 'marisa' ? 'marisa' : 'reimu');
@@ -8560,12 +9167,13 @@
     const fly2 = `${base}at_real/ally_fly_${allyKey}_2.png`;
     const flyAtk = `${base}at_real/ally_fly_${allyKey}_atk.png`;
 
-    // ① AT通常飛行（左側デカ表示・CB風クルージング!!）
+    // ① AT通常飛行（左側デカ表示・CB風クルージング＋2層パララックスループ!!）
     if (mode === 'cruise') {
       el.innerHTML = `
-        <div class="atf-sky" style="background-image:url('${base}bg_scarlet_sky_at.jpg')"></div>
-        <div class="atf-wind"></div>
-        <div class="cut-tag">✈️ AT道中・左側デカ表示クルージング飛行（CB風）</div>
+        <div class="cinema-at-moon show"></div>
+        <div class="cinema-bg is-at-scroll" style="background-image:url('${base}bg_scarlet_sky_loop.jpg')"></div>
+        <div class="cinema-at-near show"></div>
+        <div class="cut-tag">✈️ AT道中・左側デカ表示クルージング飛行（2層パララックス）</div>
         <div class="atf-controls">
           <button id="atfSwapAlly" class="atf-mini-btn">🔁 霊夢⇄魔理沙</button>
           <button id="atfAtkTest" class="atf-mini-btn">⚡ 攻撃カット試打</button>
@@ -8607,10 +9215,13 @@
       return;
     }
 
-    // ② 画面切替・押し順ベル3体大写し撃破!!（左・中・右を画面いっぱいにドーンと配置！）
-    const isLMR = mode === 'lmr';
+    // ② 画面切替・押し順ベル3体大写し撃破!!（通常＝妖精メイド3体のみ＋ナビ色示唆 ／ 潜伏の一部のみ小悪魔混じり!!）
     const isKoa = mode === 'koakuma';
-    const order = isLMR ? [0, 1, 2] : [1, 2, 0]; // default ①中→②右→③左!
+    const nCol = naviColor || 'normal'; // 'normal'(黄) | 'blue' | 'red' | 'black'
+    const numColCls = nCol === 'blue' ? 'nav-blue' : (nCol === 'red' ? 'nav-red' : (nCol === 'black' ? 'nav-black' : ''));
+    const order = Array.isArray(mode)
+      ? mode
+      : (mode === 'rlm' || mode === 'lmr' ? [2, 0, 1] : [1, 2, 0]); // 中右左 or 右左中（左第1停止は絶対に出さない！）
     const laneNames = ['左', '中', '右'];
     const orderRank = [0, 0, 0];
     order.forEach((laneIdx, stepIdx) => { orderRank[laneIdx] = stepIdx + 1; });
@@ -8621,24 +9232,37 @@
           { img: 'at_real/at_enemy_koakuma.png',    name: '😈 小悪魔!!', koa: true },
           { img: 'at_real/at_enemy_fairy_blue.png', name: '妖精メイド', koa: false },
         ]
-      : [
-          { img: 'at_real/at_enemy_fairy_blue.png', name: '妖精メイド', koa: false },
-          { img: 'at_real/at_enemy_fairy_red.png',  name: '紅金メイド', koa: false },
-          { img: 'at_real/at_enemy_koakuma.png',    name: '😈 小悪魔',  koa: true },
-        ];
+      : (nCol === 'red' || nCol === 'black'
+          ? [
+              { img: 'at_real/at_enemy_fairy_red.png',  name: '紅金メイド', koa: false },
+              { img: 'at_real/at_enemy_fairy_red.png',  name: '紅金メイド', koa: false },
+              { img: 'at_real/at_enemy_fairy_blue.png', name: '妖精メイド', koa: false },
+            ]
+          : [
+              { img: 'at_real/at_enemy_fairy_blue.png', name: '妖精メイド', koa: false },
+              { img: 'at_real/at_enemy_fairy_red.png',  name: '紅金メイド', koa: false },
+              { img: 'at_real/at_enemy_fairy_blue.png', name: '妖精メイド', koa: false },
+            ]);
 
     const lanesHtml = enemies.map((e, i) => `
       <div id="atfLane${i}" class="atf-enemy-slot ${e.koa ? 'koakuma' : ''}">
         <div class="atf-order-badge" style="top:14px;">${['①', '②', '③'][orderRank[i] - 1]} ${laneNames[i]}｜${e.name}</div>
         <img src="${base}${e.img}" alt="${e.name}" />
+        <div class="atf-big-num ${numColCls}">${orderRank[i]}</div>
       </div>
     `).join('');
 
     const navStr = order.map((l, idx) => `${['①', '②', '③'][idx]}${laneNames[l]}`).join(' → ');
+    const navTag = isKoa
+      ? '😈 小悪魔混じり3体大写し!!（バトル前兆大チャンス!!）'
+      : (nCol === 'black' ? '🖤 黒ナビ!! 妖精メイド3体（バトル確定!!）'
+      : (nCol === 'red'   ? '❤️ 赤ナビ!! 妖精メイド3体（バトル潜伏期待度70%!!）'
+      : (nCol === 'blue'  ? '💙 青ナビ!! 妖精メイド3体（バトル潜伏＆HP5以上示唆!!）'
+      : '⚡ 画面切替・押し順ベル3体大写し撃破!!')));
     el.innerHTML = `
       <div class="cut-bg" style="background-image:url('${base}bg_scarlet_sky_at.jpg')"></div>
-      <div class="mb-vignette ${isKoa ? 'is-gold' : ''}"></div>
-      <div class="cut-tag ${isKoa ? 'is-tanned' : ''}">${isKoa ? '😈 画面切替・小悪魔混じり3体大写し!!（バトル前兆!!）' : '⚡ 画面切替・押し順ベル3体大写し撃破!!'}</div>
+      <div class="mb-vignette ${isKoa || nCol === 'black' || nCol === 'red' ? 'is-gold' : ''}"></div>
+      <div class="cut-tag ${isKoa || nCol === 'black' || nCol === 'red' ? 'is-tanned' : ''}">${navTag}</div>
       <div class="atf-controls">
         <button id="atfReplay" class="atf-mini-btn">▶ もう1回撃破</button>
       </div>
@@ -8653,32 +9277,35 @@
     el.classList.add('show');
 
     const schedule = (fn, ms) => { cutSceneCtrl.timers.push(setTimeout(fn, ms)); };
-    order.forEach((laneIdx, stepIdx) => {
-      schedule(() => {
-        const slot = $('atfLane' + laneIdx);
-        const fl = $('mbFlash');
-        const pop = $('cutComicPop');
-        const bn = $('cutBanner');
-        if (slot) slot.classList.add('defeated');
-        if (fl) { fl.classList.remove('fire'); void fl.offsetWidth; fl.classList.add('fire'); }
-        if (pop) {
-          pop.textContent = stepIdx === 2 ? '全撃破!! +11枚!!' : `${['①', '②', '③'][stepIdx]}${laneNames[laneIdx]} 撃破!!`;
-          pop.className = 'cut-comic-pop';
-          void pop.offsetWidth;
-          pop.classList.add('fire');
+    const fireDefeatStep = (stepIdx) => {
+      if (stepIdx < 0 || stepIdx >= order.length) return;
+      const laneIdx = order[stepIdx];
+      const slot = $('atfLane' + laneIdx);
+      const fl = $('mbFlash');
+      const pop = $('cutComicPop');
+      const bn = $('cutBanner');
+      if (slot) slot.classList.add('defeated');
+      if (fl) { fl.classList.remove('fire'); void fl.offsetWidth; fl.classList.add('fire'); }
+      if (pop) {
+        pop.textContent = stepIdx === 2 ? '全撃破!! +11枚!!' : `${['①', '②', '③'][stepIdx]}${laneNames[laneIdx]} 撃破!!`;
+        pop.className = 'cut-comic-pop';
+        void pop.offsetWidth;
+        pop.classList.add('fire');
+      }
+      if (bn) {
+        if (stepIdx < 2) {
+          bn.textContent = `⚡ ${['①', '②', '③'][stepIdx]}${laneNames[laneIdx]}押し成功!! ${enemies[laneIdx].name}を撃破!!`;
+        } else {
+          bn.className = 'cut-banner show is-bottom is-win';
+          bn.textContent = isKoa
+            ? '🔥 小悪魔撃破!! +11枚獲得＆ボスバトル潜伏濃厚!!'
+            : '💰 3体全撃破!! 押し順11枚ベル獲得!!';
         }
-        if (bn) {
-          if (stepIdx < 2) {
-            bn.textContent = `⚡ ${['①', '②', '③'][stepIdx]}${laneNames[laneIdx]}押し成功!! ${enemies[laneIdx].name}を撃破!!`;
-          } else {
-            bn.className = 'cut-banner show is-bottom is-win';
-            bn.textContent = isKoa
-              ? '🔥 小悪魔撃破!! +11枚獲得＆ボスバトル潜伏濃厚!!'
-              : '💰 3体全撃破!! 押し順11枚ベル獲得!!';
-          }
-        }
-        fireStageImpact('ally', stepIdx === 2 && isKoa);
-        if (stepIdx === 2 && isKoa) {
+      }
+      fireStageImpact('ally', stepIdx === 2 && isKoa);
+      if (stepIdx === 2) {
+        cutSceneCtrl.stepHandler = null;
+        if (isKoa) {
           // 小悪魔撃破直後 → 画面中央にボスがドーン!! と降臨してバトル突入!!
           schedule(() => {
             const bImg = $('atfBossAdvent');
@@ -8704,12 +9331,20 @@
               bn2.textContent = `⚔️ ${picked.name} 降臨!! ${picked.line}`;
             }
             fireStageImpact('boss', true);
-          }, 460);
+          }, 420);
         }
-      }, 620 + stepIdx * 520);
-    });
+      }
+    };
 
-    if ($('atfReplay')) $('atfReplay').onclick = () => playAtFlightBellScene(mode, allyKey);
+    if (manualSteps) {
+      cutSceneCtrl.stepHandler = (stepCount) => fireDefeatStep(stepCount - 1);
+    } else {
+      order.forEach((_, stepIdx) => {
+        schedule(() => fireDefeatStep(stepIdx), 620 + stepIdx * 520);
+      });
+    }
+
+    if ($('atfReplay')) $('atfReplay').onclick = () => playAtFlightBellScene(mode, allyKey, false);
   }
 
   function setChibiEmote(text, cls, ms) {
@@ -8786,6 +9421,20 @@
           }
         }
       }
+    } else if ((engine.gameState === GameState.NormalAT || engine.gameState === GameState.UpperAT_EX) && !engine.isShowingATResultScreen) {
+      // ★ AT中・左側デカ表示リアル等身2コマ飛行ループ（280msごとに髪・袖・リボンが風になびく！）
+      const leftImg = $('cinemaLeftImg');
+      if (leftImg && $('cinemaLeftActor') && $('cinemaLeftActor').classList.contains('at-fly-big')) {
+        const frame = (Math.floor(ts / 280) % 2) + 1;
+        const m = getAssetManifest();
+        const base = m.basePath || '../assets/';
+        const fk = getSelectedAllyKey() === 'marisa' ? 'marisa' : 'reimu';
+        const want = `${base}at_real/ally_fly_${fk}_${frame}.png`;
+        if (leftImg.dataset.src !== want) {
+          leftImg.dataset.src = want;
+          leftImg.src = want;
+        }
+      }
     }
     requestAnimationFrame(chibiRafLoop);
   }
@@ -8794,11 +9443,9 @@
   function resolveAtFlyArt(allyKey) {
     const m = getAssetManifest();
     const base = m.basePath || '../assets/';
-    const flyKey = 'ally_' + allyKey;
-    if (m.atFlyPortraits && m.atFlyPortraits[flyKey]) {
-      return { src: base + 'ally_fly_' + allyKey + '.webp', isBig: true };
-    }
-    return resolveAllyArt(allyKey, true);
+    const fk = (allyKey === 'marisa') ? 'marisa' : 'reimu';
+    const frame = (Math.floor(performance.now() / 280) % 2) + 1;
+    return { src: `${base}at_real/ally_fly_${fk}_${frame}.png`, isBig: true };
   }
 
   function resolveAllyArt(allyKey, allowBig) {
@@ -9371,6 +10018,12 @@
       bgEl.dataset.bg = bgInfo.url;
       bgEl.style.backgroundImage = `url("${bgInfo.url}")`;
     }
+    const isAtFlightScroll = (st === GameState.NormalAT || st === GameState.UpperAT_EX) && !engine.isShowingATResultScreen;
+    const atMoonEl = $('cinemaAtMoon');
+    if (atMoonEl) atMoonEl.classList.toggle('show', isAtFlightScroll);
+    if (bgEl) bgEl.classList.toggle('is-at-scroll', isAtFlightScroll);
+    const atNearEl = $('cinemaAtNear');
+    if (atNearEl) atNearEl.classList.toggle('show', isAtFlightScroll);
     $('cinemaPlaque').textContent = bgInfo.label;
 
     const isBattleLike = st === GameState.Battle || st === GameState.ShoujoPrep || st === GameState.SisterDuel0G || st === GameState.SisterFight
@@ -9467,30 +10120,61 @@
     const applyBattleCamView = (camMode) => {
       const allyArt = resolveAllyArt(allyKey, true);
       const bossArt = resolveBossArt(bossKey, true);
-      usingBig = allyArt.isBig || bossArt.isBig;
+      const base = getAssetManifest().basePath || '../assets/';
+      const aKey = (allyKey === 'marisa') ? 'marisa' : 'reimu';
+      const allyBackSrc = `${base}battle_real/battle_back_${aKey}.png`;
+      const allyAtkSrc  = `${base}at_real/ally_fly_${aKey}_atk.png`;
+      const allyDmgSrc  = `${base}battle_real/battle_dmg_${aKey}.png`;
+      const allyGutsSrc = `${base}battle_real/battle_guts_${aKey}.png`;
+      const bossStanceSrc = `${base}battle_real/battle_boss_${bossKey}.png`;
+      const bossDmgSrc  = `${base}cutins/scb_${bossKey}_dmg1.png`;
+      usingBig = true;
       rightBox.classList.remove('center-boss', 'relative-right');
-      leftBox.classList.remove('center-boss', 'chibi-patrol', 'center-ally-closeup', 'relative-left');
+      leftBox.classList.remove('center-boss', 'chibi-patrol', 'center-ally-closeup', 'center-ally-guts', 'relative-left');
       if (speedlinesEl) speedlinesEl.classList.remove('show');
       if (camMode === 'ally') {
+        // 画面切替：主人公の大写し攻撃カット!!
         leftBox.classList.remove('hidden');
         leftBox.classList.add('center-ally-closeup');
         rightBox.classList.add('hidden');
-        setActorImg(leftImg, allyArt.src, allyArt.isBig, '');
+        setActorImg(leftImg, allyAtkSrc, true, '');
         if (speedlinesEl) speedlinesEl.classList.add('show');
-      } else if (camMode === 'boss_hit' || camMode === 'boss_atk') {
+      } else if (camMode === 'ally_hit') {
+        // 画面切替：主人公の食らいモーション!!
+        leftBox.classList.remove('hidden');
+        leftBox.classList.add('center-ally-closeup');
+        rightBox.classList.add('hidden');
+        setActorImg(leftImg, allyDmgSrc, true, '');
+      } else if (camMode === 'ally_guts') {
+        // 画面切替：主人公の「根性で耐える!!」モーション!!
+        leftBox.classList.remove('hidden');
+        leftBox.classList.add('center-ally-guts');
+        rightBox.classList.add('hidden');
+        setActorImg(leftImg, allyGutsSrc, true, '');
+        if (speedlinesEl) speedlinesEl.classList.add('show');
+      } else if (camMode === 'boss_hit') {
+        // 画面切替：ボスの食らいモーション（SCB被弾立ち絵）!!
         leftBox.classList.add('hidden');
         rightBox.classList.remove('hidden');
         rightBox.classList.add('center-boss');
-        setActorImg(rightImg, bossArt.src, bossArt.isBig, '');
+        setActorImg(rightImg, bossDmgSrc, true, '');
         rightName.textContent = `${boss.stageLabel}：${boss.bossName}（残HP ${engine.bossHp}/${boss.maxHp}）`;
+      } else if (camMode === 'boss_atk') {
+        // 画面切替：ボスの大写し攻撃カット!!
+        leftBox.classList.add('hidden');
+        rightBox.classList.remove('hidden');
+        rightBox.classList.add('center-boss');
+        setActorImg(rightImg, bossArt.src, true, '');
+        rightName.textContent = `${boss.stageLabel}：${boss.bossName}（攻撃!!）`;
+        if (speedlinesEl) speedlinesEl.classList.add('show');
       } else {
-        // ★ 基本スタイル＝『相対（対峙）』!!
+        // ★ 基本スタイル＝『ポケモン配置・斜めパース』（左下＝主人公背中越し／右上＝奥のボス戦闘構え!!）
         leftBox.classList.remove('hidden');
         rightBox.classList.remove('hidden');
         leftBox.classList.add('relative-left');
         rightBox.classList.add('relative-right');
-        setActorImg(leftImg, allyArt.src, allyArt.isBig, '');
-        setActorImg(rightImg, bossArt.src, bossArt.isBig, '');
+        setActorImg(leftImg, allyBackSrc, true, '');
+        setActorImg(rightImg, bossStanceSrc, true, '');
       }
     };
 
@@ -9637,20 +10321,11 @@
           if (tell.bossStepDrop) tellPills.push('<div class="tell-pill tell-confirm">★ボス煽り 2→1 法則崩れ（バトル確定!!）</div>');
         }
         if (swarmEl) {
-          swarmEl.classList.add('show');
-          if (tell.koakumaCount >= 1) {
-            const kImgs = [];
-            for (let k = 0; k < tell.koakumaCount; k++) {
-              kImgs.push(`<img class="koa-mini" src="${base}koakuma_navi.webp" alt="小悪魔ナビ" style="animation-delay:${k * 0.18}s" />`);
-            }
-            swarmEl.innerHTML = kImgs.join('');
-            if (tell.koakumaDrop) tellPills.push('<div class="tell-pill tell-confirm">★小悪魔 2→1 法則崩れ（バトル確定!!）</div>');
-            else if (tell.koakumaCount >= 3) tellPills.push('<div class="tell-pill tell-confirm">★小悪魔×3体集結（バトル確定!!）</div>');
-          } else {
-            const dir = tell.bellDir || 'center';
-            const fFile = dir === 'left' ? 'fairy_maid_left.webp' : (dir === 'right' ? 'fairy_maid_right.webp' : 'fairy_maid_center.webp');
-            swarmEl.innerHTML = `<img src="${base}${fFile}" alt="妖精メイド(${dir})" />`;
-          }
+          // 旧SD妖精メイドの常時表示は廃止（AT道中はCB風の広々した空＋左側デカ飛行、ベル成立時に画面切替で3体大写し!!）
+          swarmEl.classList.remove('show');
+          swarmEl.innerHTML = '';
+          if (tell.koakumaDrop) tellPills.push('<div class="tell-pill tell-confirm">★小悪魔 2→1 法則崩れ（バトル確定!!）</div>');
+          else if (tell.koakumaCount >= 3) tellPills.push('<div class="tell-pill tell-confirm">★小悪魔×3体集結（バトル確定!!）</div>');
         }
         if (tell.naviColor === 'black') tellPills.push('<div class="tell-pill navi-black">★黒ベルナビ出現（バトル確定!!）</div>');
         else if (tell.naviColor === 'red') tellPills.push('<div class="tell-pill navi-red">赤ベルナビ（期待度70%!!）</div>');
@@ -9758,15 +10433,16 @@
       } else if (st === GameState.Battle && bFx) {
         clearBattleCamTimers();
         if (bFx.route === 'attack') {
-          // Route A: Ally Close-up (280ms) -> Boss Direct Impact Hit (540ms) -> Relative!
+          // Route A (攻撃成立): 切替→主人公大写し＋弾幕発射 → ボス食らいモーション → ポケモン配置へ!
           cinemaPrev.battleCam = 'ally';
           applyBattleCamView('ally');
-          fireCinemaPop(bFx.gimmick === 'cirno_ice_crush' ? '❄️ チルノの氷ごと押し切る!!' : '🔥 攻撃!!', '#fde047');
+          fireBattleDanmaku('ally');
+          fireCinemaPop(bFx.gimmick === 'cirno_ice_crush' ? '❄️ チルノの氷ごと押し切る!!' : '🔥 攻撃!! 弾幕発射!!', '#fde047');
           cinemaPrev.camStepTimer = setTimeout(() => {
             if (engine.gameState !== GameState.Battle) return;
             cinemaPrev.battleCam = 'boss_hit';
             applyBattleCamView('boss_hit');
-            fireActorAnim(rightImg, 'anim-hit', 360);
+            fireActorAnim(rightImg, 'anim-hit', 380);
             fireStageImpact('ally', bFx.dmg >= 300);
             if (bFx.gimmick === 'sakuya_knives_set') {
               flashStageFilter('stage-timestop', 360);
@@ -9774,44 +10450,47 @@
             } else {
               fireCinemaPop(bFx.gimmick === 'cirno_ice_crush' ? `💥 氷粉砕 -${bFx.dmg} DMG!!` : `💥 -${bFx.dmg} DMG!!`, bFx.dmg >= 300 ? '#f43f5e' : '#fef08a');
             }
-          }, 270);
+          }, 340);
           cinemaPrev.camResetTimer = setTimeout(() => {
             if (engine.gameState === GameState.Battle) { cinemaPrev.battleCam = 'relative'; renderCinemaStage(); }
-          }, 920);
+          }, 1020);
         } else if (bFx.route === 'counter') {
-          // Route C1 (No-Navi 3-medal Bell): Enemy Attack Feint -> ★COUNTER!! -> Boss Direct Hit!
+          // Route C1 (カウンター成功): ボス攻撃切替＋弾幕 → カットイン割り込み → カウンター反撃 → ボス食らい!
           cinemaPrev.battleCam = 'boss_atk';
           applyBattleCamView('boss_atk');
-          fireCinemaPop('⚠ 敵の攻撃…!?', '#fb7185');
+          fireBattleDanmaku('boss');
+          fireCinemaPop('⚠ ボスの攻撃…!?', '#fb7185');
           cinemaPrev.camStepTimer = setTimeout(() => {
             if (engine.gameState !== GameState.Battle) return;
+            fireCinemaCutin(allyKey === 'marisa' ? 'cutin_marisa.jpg' : 'cutin_reimu.jpg', '⚡ カウンター割り込み反撃!!', '#fde047');
             cinemaPrev.battleCam = 'ally';
             applyBattleCamView('ally');
-            fireCinemaPop('⚡ カウンター反撃!!', '#fde047');
-          }, 250);
+            fireBattleDanmaku('ally');
+          }, 300);
           cinemaPrev.camStepTimer2 = setTimeout(() => {
             if (engine.gameState !== GameState.Battle) return;
             cinemaPrev.battleCam = 'boss_hit';
             applyBattleCamView('boss_hit');
-            fireActorAnim(rightImg, 'anim-hit', 360);
-            fireStageImpact('ally', false);
+            fireActorAnim(rightImg, 'anim-hit', 380);
+            fireStageImpact('ally', true);
             fireCinemaPop(`💥 カウンター -${bFx.dmg} DMG!!`, '#fde047');
-          }, 520);
+          }, 680);
           cinemaPrev.camResetTimer = setTimeout(() => {
             if (engine.gameState === GameState.Battle) { cinemaPrev.battleCam = 'relative'; renderCinemaStage(); }
-          }, 1050);
+          }, 1260);
         } else if (bFx.route === 'evade') {
-          // Route C2 (No-Navi Replay): Enemy Attack Feint -> ★EVADE!! (+Charge UP!)
+          // Route C2 (回避): ボス攻撃切替＋弾幕 → 食らいモーション前に回避!!
           cinemaPrev.battleCam = 'boss_atk';
           applyBattleCamView('boss_atk');
-          fireCinemaPop('⚠ 敵の攻撃…!?', '#fb7185');
+          fireBattleDanmaku('boss');
+          fireCinemaPop('⚠ ボスの攻撃…!?', '#fb7185');
           cinemaPrev.camStepTimer = setTimeout(() => {
             if (engine.gameState !== GameState.Battle) return;
             cinemaPrev.battleCam = 'relative';
             applyBattleCamView('relative');
-            fireActorAnim(leftImg, 'anim-evade', 440);
-            fireCinemaPop(bFx.chargeUp ? '✨ 回避＆チャージLv UP!!' : '✨ 華麗に回避!!', '#38bdf8');
-          }, 270);
+            fireActorAnim(leftImg, 'anim-evade', 460);
+            fireCinemaPop(bFx.chargeUp ? '✨ 直前回避＆チャージLv UP!!' : '✨ 直前回避!!', '#38bdf8');
+          }, 320);
         } else if (bFx.route === 'guard') {
           cinemaPrev.battleCam = 'boss_hit';
           applyBattleCamView('boss_hit');
@@ -9828,29 +10507,65 @@
           }
           cinemaPrev.camResetTimer = setTimeout(() => {
             if (engine.gameState === GameState.Battle) { cinemaPrev.battleCam = 'relative'; renderCinemaStage(); }
-          }, 820);
+          }, 880);
         } else {
-          // Route B: Miss / Boss Hit / Sakuya Knives Strike / Cirno Ice Counter / Sisters Bomb Mock!
+          // Route B (ハズレ＝ボス攻撃): 切替→ボス大写し＋弾幕発射 → 着弾前分岐（喰らいボム割込 / 通常被弾→最終根性耐え!!）
           cinemaPrev.battleCam = 'boss_atk';
           applyBattleCamView('boss_atk');
-          fireActorAnim(rightImg, 'anim-boss-zoom', 380);
+          fireActorAnim(rightImg, 'anim-boss-zoom', 360);
+          fireBattleDanmaku('boss');
           if (bFx.gimmick === 'sakuya_knives_strike') {
             flashStageFilter('stage-negative', 380);
-            fireStageImpact('boss', true);
             fireCinemaPop('🔪 設置ナイフ一斉貫通!! ATK 3!!', '#f43f5e');
           } else if (bFx.gimmick === 'cirno_ice_counter') {
-            fireStageImpact('boss', true);
             fireCinemaPop('❄️ チルノ・氷壁反撃!! ATK 2!!', '#38bdf8');
-          } else if (bFx.gimmick === 'sisters_bomb_mock') {
-            fireStageImpact('boss', false);
-            fireCinemaPop(engine.currentBossStage === BossStage.StageEX_Flandre ? '😈 フラン「くすぐったーい♪」ボム嘲笑い!!' : '😈 レミリア「ふふっ、効かないわ」ボム嘲笑い!!', '#fde047');
           } else {
-            fireStageImpact('boss', false);
-            fireCinemaPop('⚡ ボスの直撃!! 被弾!!', '#fb7185');
+            fireCinemaPop('⚠ ボスの攻撃!! 弾幕発射!!', '#fb7185');
           }
-          cinemaPrev.camResetTimer = setTimeout(() => {
-            if (engine.gameState === GameState.Battle) { cinemaPrev.battleCam = 'relative'; renderCinemaStage(); }
-          }, 900);
+
+          if (bFx.kuraibomb) {
+            // ★ HP0致死攻撃＋ボムあり：食らいモーション前に『喰らいボム割り込み!!』（HP減少なし＆ボム反撃）
+            cinemaPrev.camStepTimer = setTimeout(() => {
+              if (engine.gameState !== GameState.Battle) return;
+              fireCinemaCutin(allyKey === 'marisa' ? 'cutin_marisa.jpg' : 'cutin_reimu.jpg',
+                bFx.gimmick === 'sisters_bomb_mock' ? '💣 喰らいボム割り込み!!（HP1残し・嘲笑い!!）' : `💣 喰らいボム割り込み!! HP1残し＋-${bFx.bombDmg || 50} DMG!!`, '#fde047');
+              if (bFx.gimmick !== 'sisters_bomb_mock') {
+                cinemaPrev.battleCam = 'boss_hit';
+                applyBattleCamView('boss_hit');
+                fireActorAnim(rightImg, 'anim-hit', 380);
+                fireStageImpact('ally', true);
+              }
+            }, 340);
+            cinemaPrev.camResetTimer = setTimeout(() => {
+              if (engine.gameState === GameState.Battle) { cinemaPrev.battleCam = 'relative'; renderCinemaStage(); }
+            }, 1220);
+          } else {
+            // ★ 通常被弾 → 主人公の食らいモーション!!（ボム無しHP0なら最後に根性耐えモーション!!）
+            cinemaPrev.camStepTimer = setTimeout(() => {
+              if (engine.gameState !== GameState.Battle) return;
+              cinemaPrev.battleCam = 'ally_hit';
+              applyBattleCamView('ally_hit');
+              fireActorAnim(leftImg, 'anim-hit', 380);
+              fireStageImpact('boss', true);
+              fireCinemaPop(bFx.guts ? '💥 致死ダメージ被弾…!!' : '💥 直撃!! 被弾!!', '#f43f5e');
+            }, 340);
+            if (bFx.guts) {
+              cinemaPrev.camStepTimer2 = setTimeout(() => {
+                if (engine.gameState !== GameState.Battle) return;
+                cinemaPrev.battleCam = 'ally_guts';
+                applyBattleCamView('ally_guts');
+                fireStageImpact('ally', false);
+                fireCinemaPop(`🔥 根性で耐えた!! (${bFx.gutsPct || engine.battleGutsPercent}%) HP1生還!!`, '#fde047');
+              }, 760);
+              cinemaPrev.camResetTimer = setTimeout(() => {
+                if (engine.gameState === GameState.Battle) { cinemaPrev.battleCam = 'relative'; renderCinemaStage(); }
+              }, 1480);
+            } else {
+              cinemaPrev.camResetTimer = setTimeout(() => {
+                if (engine.gameState === GameState.Battle) { cinemaPrev.battleCam = 'relative'; renderCinemaStage(); }
+              }, 1020);
+            }
+          }
         }
       } else if (st === GameState.SisterDuel0G && cinemaPrev.state === GameState.SisterDuel0G) {
         if (cinemaPrev.flanHp !== null && engine.sisterDuelFlandreHp < cinemaPrev.flanHp) {
@@ -9868,10 +10583,36 @@
       } else if (flag === SlotFlag.StrongAnomaly) {
         fireCinemaPsyche();
         fireCinemaCutin(allyKey === 'marisa' ? 'cutin_marisa.jpg' : 'cutin_reimu.jpg', '🔥 強異変目成立!!', '#fde047');
-      } else if ((st === GameState.NormalAT || st === GameState.UpperAT_EX) && flag === SlotFlag.Bell11) {
-        fireActorAnim(leftImg, 'anim-lunge-r', 300);
-        if (swarmEl) fireActorAnim(swarmEl, 'anim-blast', 420);
-        fireCinemaPop('💰 +11枚!!', '#fde047');
+      } else if (st === GameState.NormalAT || st === GameState.UpperAT_EX) {
+        if (cutSceneCtrl.keepOnStop || cutSceneCtrl.atLeverHandled) {
+          // 手動目押し時はレバーONの抽選結果だけで完結（停止後に後出しで3体大写しへ切り替わるバグを完全防止！）
+          const wasCutIn = cutSceneCtrl.keepOnStop;
+          cutSceneCtrl.keepOnStop = false;
+          cutSceneCtrl.atLeverHandled = false;
+          if (!wasCutIn && flag === SlotFlag.Bell11) {
+            closeCutScene();
+            fireActorAnim(leftImg, 'anim-lunge-r', 300);
+            fireCinemaPop('💰 +11枚!!', '#fde047');
+          }
+        } else {
+        const tell = engine.lastATVisualTell || {};
+        const isPendingBattle = (tell.koakumaCount >= 1 || tell.mistLevel >= 2 || tell.bossStep >= 1 || engine.atBattlePendingGames > 0);
+        if (flag === SlotFlag.Bell11) {
+          if (isPendingBattle || Math.random() < 0.65) {
+            playAtFlightBellScene(isPendingBattle ? 'koakuma' : (Math.random() < 0.5 ? 'mrl' : 'lmr'), null, false);
+          } else {
+            closeCutScene();
+            fireActorAnim(leftImg, 'anim-lunge-r', 300);
+            fireCinemaPop('💰 +11枚!!', '#fde047');
+          }
+        } else if ((flag === SlotFlag.WeakAnomaly || flag === SlotFlag.CommonStrongCherry || flag === SlotFlag.ThreeChoiceStrongCherry || flag === SlotFlag.ChanceMe) && Math.random() < 0.55) {
+          playFairyMaid2ChoiceScene(flag === SlotFlag.WeakAnomaly ? 'gold' : 'cherry');
+        } else if (flag === SlotFlag.Suika && Math.random() < 0.55) {
+          playFairyMaid2ChoiceScene('suika');
+        } else {
+          closeCutScene();
+        }
+        }
       } else if (st === GameState.Normal && engine.currentCycleGame < PROB.PointPartEnd && !chibiCtrl.lockedPreview) {
         if (cutSceneCtrl.keepOnStop) {
           // 既にレバーON〜第3停止の停止連動演出が進行・決着したGなので閉じずにそのまま表示維持！
@@ -10371,30 +11112,132 @@
     }
     // 1G内部抽選をレバーオンで確定し、第3停止完了で液晶結果を一斉反映！
     const prevState = engine.gameState;
+    const prevPlayerHp = engine.playerHp;
+    const prevBombStock = engine.battleBombStock;
+    const prevBossStage = engine.currentBossStage;
     engine.spin();
     let f = getKoumaLastFlag();
     if (prevState === GameState.SisterDuel0G || engine.gameState === GameState.SisterDuel0G) f = 'Yellow7';
     const exLed = isKoumaExLed();
     const isBellNav = (f === 'Bell11' || f === 'Bell15');
-    const navLabels = isBellNav ? ['① 左', '② 中', '③ 右'] : ['LEFT [Z]', 'CENTER [X]', 'RIGHT [C]'];
+    // ★ ピンチ限定フェイク停止（ボスバトル中・ボム0＆次の一撃で敗北圏内［根性無視］でレア役成立時5%!!）
+    const isRareOrAnomForFake = (f === SlotFlag.Suika || f === SlotFlag.WeakCherry || f === SlotFlag.MidCherry || f === SlotFlag.CommonStrongCherry || f === SlotFlag.ThreeChoiceStrongCherry || f === SlotFlag.ChanceMe || f === SlotFlag.WeakAnomaly || f === SlotFlag.StrongAnomaly);
+    const bossMaxAtk = (prevBossStage === BossStage.Stage5_Sakuya && engine.sakuyaCounterAtk3Pending) ? 3
+      : (prevBossStage === BossStage.Stage6_Remilia || prevBossStage === BossStage.StageEX_Flandre || prevBossStage === BossStage.Stage4_Patchouli || prevBossStage === BossStage.Stage3_Meiling) ? 2 : 1;
+    const isPinchLethal = (prevState === GameState.Battle && prevBombStock === 0 && prevPlayerHp <= bossMaxAtk);
+    let fakeStopCfg = null;
+    if (isPinchLethal && isRareOrAnomForFake && Math.random() < 0.05) {
+      const is3Choice = (f === SlotFlag.ThreeChoiceStrongCherry || f === SlotFlag.MidCherry || f === SlotFlag.WeakCherry);
+      const isAnomFake = (f === SlotFlag.WeakAnomaly || f === SlotFlag.StrongAnomaly);
+      fakeStopCfg = { trueFlag: f, lockAtStep: is3Choice ? 2 : 3, isAnomaly: isAnomFake };
+    }
+    // ★ 実機スマスロ鉄則：11枚押し順ベルは必ず「中ファースト」または「右ファースト」の4択のみ（左第1停止ナビは絶対に出さない！）
+    const BELL11_ORDERS = [
+      [1, 0, 2], // ①中→②左→③右
+      [1, 2, 0], // ①中→②右→③左
+      [2, 0, 1], // ①右→②左→③中
+      [2, 1, 0], // ①右→②中→③左
+    ];
+    const pickedBellOrder = isBellNav ? BELL11_ORDERS[Math.floor(Math.random() * BELL11_ORDERS.length)] : null;
+    const rankByLane = [0, 0, 0];
+    if (pickedBellOrder) pickedBellOrder.forEach((laneIdx, stepIdx) => { rankByLane[laneIdx] = stepIdx + 1; });
+    const navLabels = pickedBellOrder
+      ? ['左', '中', '右'].map((nm, l) => `${['①', '②', '③'][rankByLane[l] - 1]} ${nm}`)
+      : ['LEFT [Z]', 'CENTER [X]', 'RIGHT [C]'];
     const navActive = isBellNav ? [true, true, true] : [false, false, false];
     const spinBtnEl = $('btnSpin');
-    if (spinBtnEl) spinBtnEl.textContent = '⏹ リール停止（左→中→右）[Space / Z・X・C]';
-    // ★ 手動目押しON時：レバーONで停止ごと3段階連動演出（チルノ安地／パチュリー本泥棒）を起動！
+    if (spinBtnEl) spinBtnEl.textContent = pickedBellOrder
+      ? `⏹ 押し順ベル停止（${pickedBellOrder.map((l, i) => ['①', '②', '③'][i] + ['左', '中', '右'][l]).join('→')}）[Space / Z・X・C]`
+      : '⏹ リール停止（左→中→右）[Space / Z・X・C]';
+    // ★ 手動目押しON時：レバーONで停止ごと3段階連動演出（チルノ安地／パチュリー本泥棒／ATベル3体大写し）＆ボス戦ベルナビを起動！
     closeCutScene();
+    const lcdNaviEl = $('lcdBellNavi');
+    const hideLcdBellNavi = () => { if (lcdNaviEl) { lcdNaviEl.classList.remove('show'); lcdNaviEl.innerHTML = ''; } };
+    hideLcdBellNavi();
+    let lcdBellOrder = null;
     if (prevState === GameState.Normal && engine.gameState === GameState.Normal && engine.currentCycleGame < PROB.PointPartEnd && !chibiCtrl.lockedPreview) {
       const nStg = engine.normalStageKey || 'shrine';
       const isRare = (f === SlotFlag.Suika || f === SlotFlag.WeakCherry || f === SlotFlag.MidCherry || f === SlotFlag.CommonStrongCherry || f === SlotFlag.ThreeChoiceStrongCherry || f === SlotFlag.ChanceMe);
       const isAnom = (f === SlotFlag.StrongAnomaly || f === SlotFlag.WeakAnomaly);
       const isSmall = (f === SlotFlag.Bell3 || f === SlotFlag.Replay);
+      let triggeredStageSpecial = false;
       if (nStg === 'misty_lake') {
-        if (isAnom && Math.random() < 0.45) playCirnoSafeSpotScene('tanned', true);
-        else if (isRare && Math.random() < 0.45) playCirnoSafeSpotScene(Math.random() < 0.28 ? 'revive' : 'win', true);
-        else if (isSmall && Math.random() < 0.07) playCirnoSafeSpotScene('fail', true);
+        if (isAnom && Math.random() < 0.45) { playCirnoSafeSpotScene('tanned', true); triggeredStageSpecial = true; }
+        else if (isRare && Math.random() < 0.45) { playCirnoSafeSpotScene(Math.random() < 0.28 ? 'revive' : 'win', true); triggeredStageSpecial = true; }
+        else if (isSmall && Math.random() < 0.07) { playCirnoSafeSpotScene('fail', true); triggeredStageSpecial = true; }
       } else if (nStg === 'magic_shop') {
-        if (isAnom && Math.random() < 0.45) playPatchouliStealCutScene('tower', true);
-        else if (isRare && Math.random() < 0.45) playPatchouliStealCutScene(Math.random() < 0.25 ? 'revive' : 'win', true);
-        else if (isSmall && Math.random() < 0.07) playPatchouliStealCutScene('fail', true);
+        if (isAnom && Math.random() < 0.45) { playPatchouliStealCutScene('tower', true); triggeredStageSpecial = true; }
+        else if (isRare && Math.random() < 0.45) { playPatchouliStealCutScene(Math.random() < 0.25 ? 'revive' : 'win', true); triggeredStageSpecial = true; }
+        else if (isSmall && Math.random() < 0.07) { playPatchouliStealCutScene('fail', true); triggeredStageSpecial = true; }
+      }
+      // ★ 通常時・日常ハズレメインちびキャラ演出（5ステージすべて高頻度で動く！ハズレでも退屈させない!!）
+      if (!triggeredStageSpecial && Math.random() < 0.40) {
+        let dailyOutcome = 'fail';
+        if (isRare || isAnom) dailyOutcome = (Math.random() < 0.80) ? 'win' : 'fail'; // 20%で失敗オチからの法則矛盾!!
+        else if (isSmall || f === SlotFlag.Bell11) dailyOutcome = (Math.random() < 0.35) ? 'win' : 'fail';
+        else dailyOutcome = (Math.random() < 0.08) ? 'win' : 'fail'; // ハズレは大抵オチ、たまに喜ぶ
+        playDailyStageChibiScene(nStg, dailyOutcome, true);
+      }
+    } else if (prevState === GameState.NormalAT || prevState === GameState.UpperAT_EX) {
+      // ★ 全シリーズ共通・AT道中ナビ＆演出規定（■ 2-4 公式標準規格!!）
+      cutSceneCtrl.atLeverHandled = true;
+      const tell = engine.lastATVisualTell || {};
+      const isPendingBattle = (tell.koakumaCount >= 1 || tell.mistLevel >= 2 || tell.bossStep >= 1 || engine.atBattlePendingGames > 0);
+      if (f === SlotFlag.Bell11) {
+        // 道中11枚ベル：100% 演出付き！潜伏中も約30%は通常黄ナビ（無演出→唐突バトル!!）を残し、40%ナビ色変化・30%小悪魔混じりの黄金比！
+        const pendingRoll = Math.random();
+        const showKoa = isPendingBattle && pendingRoll < 0.30;
+        const nCol = tell.naviColor || (isPendingBattle && pendingRoll >= 0.30 && pendingRoll < 0.70
+          ? (Math.random() < 0.22 ? 'black' : (Math.random() < 0.58 ? 'red' : 'blue'))
+          : 'normal');
+        // ★ ハイブリッド試作：通常黄・青ナビ＝東方STG風（左自機→右縦3体撃破!!）／熱い小悪魔・赤・黒ナビ＝画面切替3体大写し!!
+        if (!showKoa && (nCol === 'normal' || nCol === 'blue')) {
+          playAtStgVerticalBellScene(pickedBellOrder, null, true, nCol);
+        } else {
+          playAtFlightBellScene(showKoa ? 'koakuma' : pickedBellOrder, null, true, nCol);
+        }
+      } else if (f === SlotFlag.Bell3 || f === SlotFlag.Replay) {
+        // 3枚ベル・リプレイ：白ナビ（左第1停止 1・2・3）！
+        lcdBellOrder = [0, 1, 2];
+        if (lcdNaviEl) {
+          lcdNaviEl.className = 'lcd-bell-navi show';
+          lcdNaviEl.innerHTML = [1, 2, 3].map((rk) => `<div id="lcdNaviRank${rk}" class="lcd-navi-num is-white">${rk}</div>`).join('');
+        }
+      } else if (f === SlotFlag.CommonStrongCherry || f === SlotFlag.ChanceMe) {
+        // 共通強チェリー・チャンス目：赤「！」＋炎エフェクト🔥!!
+        if (lcdNaviEl) {
+          lcdNaviEl.className = 'lcd-bell-navi show has-fire';
+          lcdNaviEl.innerHTML = [1, 2, 3].map(() => `<div class="lcd-navi-num is-fire-bang">！</div>`).join('');
+        }
+      } else if (f === SlotFlag.Suika || f === SlotFlag.WeakCherry || f === SlotFlag.MidCherry || f === SlotFlag.ThreeChoiceStrongCherry) {
+        // 通常レア役：赤「！」ナビ！
+        if (lcdNaviEl) {
+          lcdNaviEl.className = 'lcd-bell-navi show';
+          lcdNaviEl.innerHTML = [1, 2, 3].map(() => `<div class="lcd-navi-num is-red-bang">！</div>`).join('');
+        }
+      } else if (f === SlotFlag.WeakAnomaly || f === SlotFlag.StrongAnomaly) {
+        // 異変目：①狙えカットイン(70%) or ②法則崩れ・左第1停止の黄色ベルナビ(30%)!!
+        if (Math.random() < 0.30) {
+          lcdBellOrder = [0, 1, 2];
+          if (lcdNaviEl) {
+            lcdNaviEl.className = 'lcd-bell-navi show';
+            lcdNaviEl.innerHTML = [1, 2, 3].map((rk) => `<div id="lcdNaviRank${rk}" class="lcd-navi-num">${rk}</div>`).join('');
+          }
+          fireCinemaPop('⚡ 左第1黄色ナビ!? 矛盾＝異変目確定!!', '#fde047');
+        } else {
+          const ak = getSelectedAllyKey();
+          fireCinemaCutin(ak === 'marisa' ? 'cutin_marisa.jpg' : 'cutin_reimu.jpg', '🔥 異変目を狙え!!（弱異変目以上確定!!）', '#fde047');
+        }
+      }
+    } else if ((prevState === GameState.Battle || prevState === GameState.ATLastAttack || prevState === GameState.KinkiRT) && (f === SlotFlag.Bell11 || f === SlotFlag.Bell15)) {
+      // ★ ボス戦・最終G・新禁忌RTの押し順ベル：液晶上に極太イエローの中・右ファーストベルナビをドーンと表示!!
+      lcdBellOrder = pickedBellOrder;
+      if (lcdBellOrder && lcdNaviEl) {
+        lcdNaviEl.className = 'lcd-bell-navi show';
+        lcdNaviEl.innerHTML = [0, 1, 2].map((laneIdx) => {
+          const rk = rankByLane[laneIdx];
+          return `<div id="lcdNaviRank${rk}" class="lcd-navi-num">${rk}</div>`;
+        }).join('');
       }
     }
     r21.startSpin({
@@ -10402,10 +11245,35 @@
       exLed,
       navLabels,
       navActive,
+      stopOrderHint: pickedBellOrder,
+      fakeStop: fakeStopCfg,
+      onFakeStopLock: (info) => {
+        if (info.isAnomaly) {
+          const ak = getSelectedAllyKey();
+          fireCinemaCutin(ak === 'marisa' ? 'cutin_marisa.jpg' : 'cutin_reimu.jpg', '⚡ ボタンロック!? リール再始動 → 異変目を狙え!!', '#fde047');
+        } else {
+          fireCinemaPop('⚡ ボタンが効かない!? リール強制再配置!!（レア役逆転!!）', '#fde047');
+        }
+      },
       onReelStop: (stepCount) => {
         if (cutSceneCtrl.stepHandler) cutSceneCtrl.stepHandler(stepCount);
+        if (lcdBellOrder) {
+          const nEl = $('lcdNaviRank' + stepCount);
+          if (nEl) nEl.classList.add('done');
+        }
       },
-      onAllStopped: () => {
+      onAllStopped: (meta) => {
+        hideLcdBellNavi();
+        // ★ 3択チェリー・ハサミ打ち厳格ルール（左→右で右を当てても最後の中停止を成功させないと没収!!）
+        let finalFlag = f;
+        if (meta && Array.isArray(meta.order) && meta.order[0] === 0 && meta.order[1] === 2 && meta.order[2] === 1) {
+          if (f === SlotFlag.ThreeChoiceStrongCherry && Math.random() < (2 / 3)) {
+            finalFlag = SlotFlag.WeakCherry;
+            engine.addLog('【3択チェリー・ハサミ打ち】右停止正解も中停止失敗 → 3択強チェリー没収（弱チェリー扱い）', 'hi-red');
+            fireCinemaPop('⚠ ハサミ打ち中停止失敗…3択チェリー没収!!', '#fb7185');
+          }
+        }
+        if (window.SLOT_SFX && window.SLOT_SFX.playPayout) window.SLOT_SFX.playPayout(finalFlag);
         renderAll();
         r21.setExLed(isKoumaExLed());
         triggerReimuFx();
@@ -10582,6 +11450,62 @@
   if ($('fxSwTeaGold')) $('fxSwTeaGold').addEventListener('click', () => { ensureNormalStageForFx(); playSakuyaTeaCutScene('gold'); });
   if ($('fxSwAtResultDef')) $('fxSwAtResultDef').addEventListener('click', () => { ensureNormalStageForFx(); playAtResultScene(); });
   if ($('fxSwAtResultS6')) $('fxSwAtResultS6').addEventListener('click', () => { ensureNormalStageForFx(); playAtResultScene({ upsidedownCirno: true, medals: 1420, games: 360, wins: 6 }); });
+  // ★ 新規テストリモコン：5ステージ日常ちびキャラ（交互に失敗/成功デモ）・ポケモン配置バトル4種・ピンチフェイク停止!!
+  const dailyDemoToggle = {};
+  const bindDailyDemo = (btnId, stgKey) => {
+    const b = $(btnId);
+    if (!b) return;
+    b.addEventListener('click', () => {
+      ensureNormalStageForFx();
+      engine.normalStageKey = stgKey;
+      renderCinemaStage();
+      dailyDemoToggle[stgKey] = !dailyDemoToggle[stgKey];
+      playDailyStageChibiScene(stgKey, dailyDemoToggle[stgKey] ? 'fail' : 'win', false);
+    });
+  };
+  bindDailyDemo('fxSwDailyShrine', 'shrine');
+  bindDailyDemo('fxSwDailyMagic', 'magic_shop');
+  bindDailyDemo('fxSwDailyShop', 'human_village');
+  bindDailyDemo('fxSwDailyLake', 'misty_lake');
+  bindDailyDemo('fxSwDailyGate', 'sdm_gate');
+  const ensureBattleForFx = () => {
+    closeCutScene();
+    if (engine.gameState !== GameState.Battle) {
+      engine.currentBossStage = BossStage.Stage6_Remilia;
+      engine.startBattle(5, false, false, false);
+      engine.gameState = GameState.Battle;
+      renderAll();
+    }
+  };
+  const runBattleDemoFx = (bfxObj) => {
+    ensureBattleForFx();
+    engine.totalSpins++;
+    engine.lastSpinResult = { flag: SlotFlag.CommonStrongCherry, battleFx: bfxObj };
+    cinemaPrev.state = GameState.Battle;
+    cinemaPrev.spins = engine.totalSpins - 1;
+    renderCinemaStage();
+  };
+  if ($('fxSwBattlePokeAtk')) $('fxSwBattlePokeAtk').addEventListener('click', () => runBattleDemoFx({ route: 'attack', dmg: 250 }));
+  if ($('fxSwBattlePokeHit')) $('fxSwBattlePokeHit').addEventListener('click', () => runBattleDemoFx({ route: 'miss', dmg: 0 }));
+  if ($('fxSwBattlePokeKurai')) $('fxSwBattlePokeKurai').addEventListener('click', () => runBattleDemoFx({ route: 'miss', kuraibomb: true, bombDmg: 150 }));
+  if ($('fxSwBattlePokeGuts')) $('fxSwBattlePokeGuts').addEventListener('click', () => runBattleDemoFx({ route: 'miss', guts: true, gutsPct: 68 }));
+  if ($('fxSwPinchFake')) $('fxSwPinchFake').addEventListener('click', () => {
+    ensureBattleForFx();
+    const r21 = window.__REEL21__;
+    if (!r21) return;
+    r21.forceFinish();
+    fireCinemaPop('⚡ ピンチ限定フェイク停止デモ：第3停止を押してみてください!!', '#fde047');
+    r21.startSpin({
+      targetFlag: SlotFlag.CommonStrongCherry,
+      exLed: false,
+      fakeStop: { trueFlag: SlotFlag.CommonStrongCherry, lockAtStep: 3, isAnomaly: false },
+      onFakeStopLock: () => fireCinemaPop('⚡ ボタンが効かない!? リール強制再配置 → 強チェリー逆転!!', '#fde047'),
+      onAllStopped: () => {
+        if (window.SLOT_SFX && window.SLOT_SFX.playPayout) window.SLOT_SFX.playPayout(SlotFlag.CommonStrongCherry);
+        runBattleDemoFx({ route: 'attack', dmg: 400 });
+      }
+    });
+  });
   if ($('fxSwPatWin')) $('fxSwPatWin').addEventListener('click', () => { ensureNormalStageForFx(); playPatchouliStealCutScene('win', false); });
   if ($('fxSwPatFail')) $('fxSwPatFail').addEventListener('click', () => { ensureNormalStageForFx(); playPatchouliStealCutScene('fail', false); });
   if ($('fxSwPatRevive')) $('fxSwPatRevive').addEventListener('click', () => { ensureNormalStageForFx(); playPatchouliStealCutScene('revive', false); });
@@ -10621,10 +11545,11 @@
   if ($('fxSwScbSakuya100')) $('fxSwScbSakuya100').addEventListener('click', () => { ensureNormalStageForFx(); playSakuyaScbPreview(100, fxScbBossOrder[fxScbBossIdx]); });
   if ($('fxSwMath11')) $('fxSwMath11').addEventListener('click', () => { ensureNormalStageForFx(); playCirnoMathCutScene('1plus1'); });
   if ($('fxSwMath101')) $('fxSwMath101').addEventListener('click', () => { ensureNormalStageForFx(); playCirnoMathCutScene('100plus1'); });
-  if ($('fxSwAtFlyCruise')) $('fxSwAtFlyCruise').addEventListener('click', () => { ensureNormalStageForFx(); playAtFlightBellScene('cruise'); });
-  if ($('fxSwAtFlyMRL')) $('fxSwAtFlyMRL').addEventListener('click', () => { ensureNormalStageForFx(); playAtFlightBellScene('mrl'); });
-  if ($('fxSwAtFlyLMR')) $('fxSwAtFlyLMR').addEventListener('click', () => { ensureNormalStageForFx(); playAtFlightBellScene('lmr'); });
-  if ($('fxSwAtFlyKoa')) $('fxSwAtFlyKoa').addEventListener('click', () => { ensureNormalStageForFx(); playAtFlightBellScene('koakuma'); });
+  if ($('fxSwAtFlyCruise')) $('fxSwAtFlyCruise').addEventListener('click', () => { playAtFlightBellScene('cruise'); });
+  if ($('fxSwAtStgVert')) $('fxSwAtStgVert').addEventListener('click', () => { playAtStgVerticalBellScene([1, 2, 0], null, false, 'normal'); });
+  if ($('fxSwAtFlyMRL')) $('fxSwAtFlyMRL').addEventListener('click', () => { playAtFlightBellScene('mrl'); });
+  if ($('fxSwAtFlyLMR')) $('fxSwAtFlyLMR').addEventListener('click', () => { playAtFlightBellScene('lmr'); });
+  if ($('fxSwAtFlyKoa')) $('fxSwAtFlyKoa').addEventListener('click', () => { playAtFlightBellScene('koakuma'); });
   if ($('fxSwCutClose')) $('fxSwCutClose').addEventListener('click', () => { closeCutScene(); });
   // タブ切替式コンパクトリモコンのタブ制御
   document.querySelectorAll('#fxTestTabs .fx-tab-btn').forEach(btn => {
@@ -10635,10 +11560,11 @@
     });
   });
 
-  // === ★ 実機リール停止音＆和テイスト・フルウェイト音 6セット試聴エンジン (Web Audio API 0ms遅延!) ===
+  // === ★ 実機リール停止音＆和テイスト・フルウェイト音 6セット（重厚低音＆長残響チューニング版！） ===
   (function initSlotSfxEngine() {
     let ac = null;
-    let currentSet = 1;
+    let masterBus = null;
+    let currentSet = 5;
     let muted = false;
     let lastSpinTs = 0;
 
@@ -10647,6 +11573,19 @@
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         ac = new AC();
+        const lowBoost = ac.createBiquadFilter();
+        lowBoost.type = 'lowshelf';
+        lowBoost.frequency.value = 180;
+        lowBoost.gain.value = 5.5;
+        const comp = ac.createDynamicsCompressor();
+        comp.threshold.value = -14;
+        comp.knee.value = 18;
+        comp.ratio.value = 5;
+        comp.attack.value = 0.002;
+        comp.release.value = 0.14;
+        lowBoost.connect(comp);
+        comp.connect(ac.destination);
+        masterBus = lowBoost;
       }
       if (ac.state === 'suspended') ac.resume();
       return ac;
@@ -10661,10 +11600,10 @@
       osc.type = type || 'triangle';
       osc.frequency.setValueAtTime(freq, t0);
       if (freqEnd && freqEnd !== freq) {
-        osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t0 + dur);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(24, freqEnd), t0 + dur);
       }
       gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.linearRampToValueAtTime(vol, t0 + 0.004);
+      gain.gain.linearRampToValueAtTime(vol, t0 + 0.005);
       gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       if (q) {
         const f = c.createBiquadFilter();
@@ -10673,122 +11612,202 @@
       } else {
         osc.connect(gain);
       }
-      gain.connect(c.destination);
+      gain.connect(masterBus);
       osc.start(t0);
-      osc.stop(t0 + dur + 0.02);
+      osc.stop(t0 + dur + 0.04);
     }
 
-    function noiseHit(dur, centerFreq, q, vol, delaySec) {
+    function noiseHit(dur, centerFreq, q, vol, delaySec, filterType) {
       const c = ctx();
       if (!c || muted) return;
       const t0 = c.currentTime + (delaySec || 0);
       const len = Math.max(1, Math.floor(c.sampleRate * dur));
       const buf = c.createBuffer(1, len, c.sampleRate);
       const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
       const src = c.createBufferSource();
       src.buffer = buf;
       const flt = c.createBiquadFilter();
-      flt.type = 'bandpass'; flt.frequency.setValueAtTime(centerFreq, t0); flt.Q.setValueAtTime(q, t0);
+      flt.type = filterType || 'bandpass';
+      flt.frequency.setValueAtTime(centerFreq, t0);
+      flt.Q.setValueAtTime(q || 2.0, t0);
       const g = c.createGain();
       g.gain.setValueAtTime(vol, t0);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      src.connect(flt); flt.connect(g); g.connect(c.destination);
+      src.connect(flt); flt.connect(g); g.connect(masterBus);
       src.start(t0);
     }
 
-    // 和テイスト・フルウェイト音（セット別6種！）
+    // 物理筐体の重低音ブレーキ芯（全停止音の土台になるズッシリ感！）
+    function heavyBody(baseHz, vol, dur, d) {
+      tone(baseHz * 1.9, baseHz * 0.62, dur, 'sine', vol, d);
+      tone(baseHz * 2.6, baseHz * 1.15, dur * 0.68, 'triangle', vol * 0.45, d);
+      noiseHit(0.055, 340, 1.2, vol * 0.55, d, 'lowpass');
+    }
+
+    // ★ 和テイスト・フルウェイト音（0.55s〜0.85sの重厚な響き＆余韻!!）
     function playWeight(setId, d) {
       const s = setId || currentSet;
-      if (s === 1) { // 拍子木「カッ…」
-        noiseHit(0.055, 2400, 6.0, 0.34, d);
-        tone(1780, 1520, 0.06, 'triangle', 0.16, d);
-      } else if (s === 2) { // 小鼓「ポン…」
-        tone(340, 210, 0.14, 'sine', 0.28, d);
-        tone(520, 390, 0.07, 'triangle', 0.12, d);
-      } else if (s === 3) { // 鹿威し「コトン…」
-        tone(680, 420, 0.13, 'sine', 0.24, d);
-        noiseHit(0.04, 1450, 5.0, 0.18, d);
-      } else if (s === 4) { // 控えめな神社鈴「チリン…」
-        tone(2640, 2610, 0.22, 'sine', 0.11, d);
-        tone(3960, 3940, 0.18, 'sine', 0.06, d + 0.01);
-      } else if (s === 5) { // 和風木魚クリック「ポクッ」
-        tone(820, 480, 0.065, 'triangle', 0.22, d);
-        noiseHit(0.03, 1800, 4.0, 0.14, d);
-      } else { // 紅魔館・和鐘の控えめ余韻「コン…」
-        tone(988, 980, 0.24, 'sine', 0.14, d);
-        tone(1480, 1470, 0.16, 'triangle', 0.07, d);
+      const t = d || 0;
+      if (s === 1) { // ① 大拍子木＋神社大太鼓の低音共鳴（カァァン…＋ドン… 0.58s）
+        tone(128, 62, 0.52, 'sine', 0.44, t);
+        noiseHit(0.11, 1450, 3.8, 0.42, t);
+        tone(960, 890, 0.48, 'triangle', 0.22, t);
+        tone(1440, 1380, 0.36, 'sine', 0.12, t + 0.015);
+      } else if (s === 2) { // ② 祭り大太鼓「ドォォン…」（腹に響く0.72s）
+        tone(135, 48, 0.72, 'sine', 0.58, t);
+        tone(210, 88, 0.48, 'triangle', 0.32, t);
+        noiseHit(0.09, 420, 1.4, 0.38, t, 'lowpass');
+      } else if (s === 3) { // ③ 太い青竹の鹿威し「コォォン…」（深い中空残響0.68s）
+        tone(392, 246, 0.66, 'sine', 0.42, t);
+        tone(588, 520, 0.54, 'triangle', 0.24, t);
+        tone(118, 72, 0.42, 'sine', 0.34, t);
+        noiseHit(0.08, 920, 4.2, 0.28, t);
+      } else if (s === 4) { // ④ 本殿の真鍮大鈴「ジャラァァン…」（重厚0.76s）
+        tone(148, 86, 0.50, 'sine', 0.36, t);
+        [0, 0.045, 0.095].forEach((dt, i) => {
+          const f = 1320 + i * 240;
+          tone(f, f * 0.985, 0.62, 'sine', 0.16, t + dt);
+          tone(f * 1.49, f * 1.47, 0.50, 'triangle', 0.09, t + dt);
+          noiseHit(0.14, 2400 + i * 350, 3.0, 0.16, t + dt);
+        });
+      } else if (s === 5) { // ⑤ 深い大木魚「ボォォォン…」（重厚0.60s）
+        tone(245, 162, 0.58, 'sine', 0.48, t);
+        tone(370, 295, 0.42, 'triangle', 0.24, t);
+        tone(110, 68, 0.46, 'sine', 0.34, t);
+        noiseHit(0.06, 820, 2.8, 0.26, t);
+      } else { // ⑥ 紅魔館・大鐘楼「ゴォォォン…」（荘厳な低音余韻0.88s）
+        tone(164.8, 162.5, 0.88, 'sine', 0.44, t);
+        tone(246.9, 244.0, 0.76, 'triangle', 0.24, t);
+        tone(329.6, 326.0, 0.64, 'sine', 0.16, t);
+        tone(493.9, 488.0, 0.52, 'sine', 0.10, t);
+        noiseHit(0.08, 620, 2.0, 0.28, t);
       }
     }
 
-    // レバーON始動音
+    // ★ レバーON始動音（物理レバーの「ガコンッ！」重厚感）
     function playLever(setId, d, isDelay) {
       const s = setId || currentSet;
       const now = performance.now();
-      const extraDelay = isDelay ? 0.16 : 0;
+      const extraDelay = isDelay ? 0.18 : 0;
       if (!isDelay && lastSpinTs && (now - lastSpinTs) < 4100) {
         playWeight(s, d || 0);
       }
       lastSpinTs = now;
       const t = (d || 0) + extraDelay;
-      noiseHit(0.045, 900, 1.8, 0.26, t);
-      if (s === 2) { tone(190, 260, 0.09, 'sine', 0.24, t); }
-      else if (s === 4) { tone(440, 880, 0.11, 'sine', 0.14, t); tone(1320, 1760, 0.09, 'sine', 0.08, t + 0.015); }
-      else if (s === 6) { tone(330, 494, 0.12, 'sawtooth', 0.08, t, 3.0); tone(660, 988, 0.09, 'triangle', 0.11, t); }
-      else { tone(260, 520, 0.085, 'triangle', 0.16, t); }
+      heavyBody(92, 0.44, 0.16, t);
+      noiseHit(0.065, 680, 1.5, 0.34, t);
+      if (s === 2) { tone(145, 220, 0.16, 'sine', 0.34, t); }
+      else if (s === 4) { tone(330, 660, 0.18, 'triangle', 0.20, t); tone(990, 1320, 0.22, 'sine', 0.12, t + 0.02); }
+      else if (s === 6) { tone(196, 293.7, 0.22, 'sawtooth', 0.12, t, 2.6); tone(392, 587.3, 0.18, 'triangle', 0.16, t); }
+      else { tone(180, 340, 0.15, 'triangle', 0.24, t); }
     }
 
-    // リール停止音（第1・第2・第3停止で絶妙に締まる3拍子！）
+    // ★ リール停止音（第1→第2→第3：ズッシリ実機ブレーキ＋各セット固有の厚い響き!!）
     function playStop(stepNum, setId, d) {
       const s = setId || currentSet;
       const idx = Math.max(0, Math.min(2, (stepNum || 1) - 1));
       const t = d || 0;
-      if (s === 1) { // ① 博麗スタンダード（硬質パチスロ＋控えめ拍子木）
-        const f = [587.3, 659.3, 784.0][idx];
-        tone(f, f * 0.72, 0.075, 'triangle', 0.24, t);
-        noiseHit(0.032, 2200 + idx * 250, 4.5, 0.22, t);
-      } else if (s === 2) { // ② 小鼓・お祭り和太鼓
-        const f = [290, 330, 415][idx];
-        tone(f * 1.45, f * 0.78, 0.11, 'sine', 0.30, t);
-        noiseHit(0.028, 1300, 3.0, 0.16, t);
-      } else if (s === 3) { // ③ 鹿威し・静寂神社（木響）
-        const f = [523.3, 587.3, 698.5][idx];
-        tone(f, f * 0.85, 0.09, 'sine', 0.24, t);
-        noiseHit(0.025, 1600, 6.0, 0.15, t);
-      } else if (s === 4) { // ④ 巫女鈴・クリスタル和琴
-        const f = [659.3, 784.0, 1046.5][idx];
-        tone(f, f * 0.99, 0.14, 'triangle', 0.18, t);
-        tone(f * 2.0, f * 2.0, 0.16, 'sine', 0.08, t);
-        noiseHit(0.02, 2600, 5.0, 0.12, t);
-      } else if (s === 5) { // ⑤ 5号機王道アーケード（超キレ連打向け）
-        const f = [740, 830, 988][idx];
-        tone(f, f * 0.52, 0.052, 'square', 0.13, t);
-        noiseHit(0.024, 2800, 3.2, 0.24, t);
-      } else { // ⑥ 紅魔館ゴシック和洋折衷
-        const f = [493.9, 587.3, 740.0][idx];
-        tone(f, f * 0.96, 0.13, 'sawtooth', 0.10, t, 4.0);
-        tone(f * 1.5, f * 1.48, 0.12, 'triangle', 0.13, t);
-        noiseHit(0.026, 1950, 4.0, 0.16, t);
+      const boost3 = idx === 2 ? 1.15 : 1.0; // 第3停止だけ少し締まる！
+      if (s === 1) { // ① 博麗スタンダード（重厚ソレノイド＋太い拍子木）
+        const f = [330, 370, 440][idx];
+        heavyBody(95 + idx * 8, 0.46 * boost3, 0.17, t);
+        tone(f, f * 0.78, 0.16, 'triangle', 0.28, t);
+        noiseHit(0.055, 1450 + idx * 180, 3.2, 0.28, t);
+      } else if (s === 2) { // ② 祭り大太鼓＆小鼓（ドン・ドン・ドォン!!）
+        const f = [140, 165, 205][idx];
+        heavyBody(78 + idx * 6, 0.56 * boost3, 0.24, t);
+        tone(f * 1.4, f * 0.72, 0.22, 'sine', 0.42, t);
+        noiseHit(0.06, 650, 1.8, 0.26, t, 'lowpass');
+      } else if (s === 3) { // ③ 鹿威し・太い木胴ストップ（コン・コン・コォン!!）
+        const f = [310, 355, 420][idx];
+        heavyBody(90 + idx * 5, 0.42 * boost3, 0.18, t);
+        tone(f, f * 0.88, 0.22, 'sine', 0.34, t);
+        tone(f * 1.5, f * 1.44, 0.16, 'triangle', 0.14, t);
+        noiseHit(0.05, 1100, 4.0, 0.22, t);
+      } else if (s === 4) { // ④ 本殿大鈴＆和琴（ズッシリ芯＋澄んだ余韻）
+        const f = [392, 440, 587.3][idx];
+        heavyBody(98 + idx * 6, 0.44 * boost3, 0.18, t);
+        tone(f, f * 0.99, 0.26, 'triangle', 0.24, t);
+        tone(f * 2.0, f * 1.99, 0.28, 'sine', 0.11, t);
+        noiseHit(0.045, 1900, 3.8, 0.18, t);
+      } else if (s === 5) { // ⑤ 5号機ヘビーアーケード（物理ブレーキ「ガッ！ガッ！ガッ！」）
+        const f = [294, 330, 392][idx];
+        heavyBody(84 + idx * 5, 0.54 * boost3, 0.15, t);
+        tone(f, f * 0.55, 0.11, 'sawtooth', 0.18, t, 2.2);
+        noiseHit(0.048, 1700, 2.2, 0.34, t);
+      } else { // ⑥ 紅魔館・大鐘ゴシック重厚（重低音オルガン＆鐘ブレーキ）
+        const f = [246.9, 293.7, 369.9][idx];
+        heavyBody(82 + idx * 4, 0.50 * boost3, 0.22, t);
+        tone(f, f * 0.97, 0.26, 'sawtooth', 0.14, t, 3.0);
+        tone(f * 1.5, f * 1.48, 0.24, 'triangle', 0.18, t);
+        noiseHit(0.055, 1250, 2.8, 0.24, t);
       }
     }
 
-    // 激アツ・停止音変化（和風鈴＆琴「シャン！シャン！シャーン!!」）
+    // 激アツ・停止音変化（重厚な和太鼓＋和琴「ドンシャーン！ドンシャーン！ドォォンシャァァン!!」）
     function playSpecialStops() {
-      [0, 0.19, 0.38].forEach((d, idx) => {
-        const f = [880, 1174.7, 1760][idx];
-        tone(f, f, 0.34, 'sine', 0.18, d);
-        tone(f * 1.5, f * 1.5, 0.28, 'triangle', 0.10, d);
-        noiseHit(0.03, 3200, 6.0, 0.14, d);
+      [0, 0.24, 0.48].forEach((d, idx) => {
+        const f = [587.3, 784.0, 1174.7][idx];
+        heavyBody(82 + idx * 8, 0.52, 0.28, d);
+        tone(f, f * 0.995, 0.52, 'sine', 0.22, d);
+        tone(f * 1.5, f * 1.49, 0.44, 'triangle', 0.14, d);
+        noiseHit(0.06, 2400, 4.0, 0.20, d);
       });
     }
 
     function playDemo1G(setId) {
       const s = setId || currentSet;
       playWeight(s, 0);
-      playLever(s, 0.22, false);
-      playStop(1, s, 0.56);
-      playStop(2, s, 0.78);
-      playStop(3, s, 1.00);
+      playLever(s, 0.62, false);
+      playStop(1, s, 0.98);
+      playStop(2, s, 1.24);
+      playStop(3, s, 1.50);
+    }
+
+    // ★ 5号機アーケード準拠・払い出し音（ベル・リプレイ・レア役・異変目）＆フェイク停止ロック音!!
+    function playPayout(flag) {
+      if (!flag || flag === 'Miss') return;
+      if (flag === 'Bell11' || flag === 'Bell15' || flag === 'Bell3' || flag === 'BellMiss1Medal') {
+        // ベル払い出し音：王道アーケード「チャラララッ！」
+        const notes = (flag === 'Bell11' || flag === 'Bell15') ? [880, 1108.7, 1318.5, 1760] : [784, 987.8, 1174.7];
+        notes.forEach((hz, i) => {
+          tone(hz, hz * 1.005, 0.11, 'square', 0.11, i * 0.055, 2.2);
+          tone(hz * 2, hz * 2, 0.09, 'triangle', 0.08, i * 0.055);
+        });
+      } else if (flag === 'Replay') {
+        // リプレイ入賞音：アーケード「シュイン・ピロロン♪」
+        tone(523.3, 1046.5, 0.14, 'triangle', 0.16, 0);
+        tone(659.3, 1318.5, 0.16, 'sine', 0.16, 0.06);
+        tone(1046.5, 1568.0, 0.20, 'triangle', 0.14, 0.12);
+      } else if (flag === 'WeakAnomaly' || flag === 'StrongAnomaly' || flag === 'Yellow7') {
+        // 異変目・確定役入賞音：重低音ズドン＋アーケードプレミアム和音!!
+        heavyBody(68, 0.62, 0.36, 0);
+        [523.3, 659.3, 784.0, 1046.5, 1568.0].forEach((hz, i) => {
+          tone(hz, hz * 1.008, 0.44, 'sawtooth', 0.11, i * 0.04, 2.4);
+          tone(hz, hz, 0.48, 'triangle', 0.12, i * 0.04);
+        });
+      } else {
+        // レア役入賞音（スイカ・チェリー・チャンス目）：アーケード「キュイーン・ジャーン!!」
+        heavyBody(84, 0.46, 0.22, 0);
+        tone(587.3, 1174.7, 0.18, 'sawtooth', 0.13, 0, 2.6);
+        tone(880.0, 1760.0, 0.26, 'triangle', 0.16, 0.06);
+        tone(1174.7, 1174.7, 0.32, 'sine', 0.14, 0.14);
+      }
+    }
+
+    function playFakeLock() {
+      // ボタン無効違和感「ガッ！ブッ！」
+      heavyBody(64, 0.56, 0.18, 0);
+      tone(190, 120, 0.14, 'sawtooth', 0.20, 0, 1.8);
+      noiseHit(0.06, 900, 2.5, 0.28, 0);
+    }
+
+    function playFakeSlide() {
+      // 強制リール再配置「ギュルルッ・ズゴン!!」
+      tone(220, 660, 0.22, 'sawtooth', 0.16, 0, 2.2);
+      heavyBody(76, 0.58, 0.24, 0.18);
+      noiseHit(0.07, 1600, 2.0, 0.26, 0.18);
     }
 
     window.SLOT_SFX = {
@@ -10796,6 +11815,9 @@
       playWeight: () => playWeight(currentSet, 0),
       playLever: () => playLever(currentSet, 0, false),
       playStop: (step) => playStop(step, currentSet, 0),
+      playPayout: (flag) => playPayout(flag),
+      playFakeLock: () => playFakeLock(),
+      playFakeSlide: () => playFakeSlide(),
       playDemo1G: () => playDemo1G(currentSet),
     };
 
@@ -10820,6 +11842,9 @@
       playStop(3, currentSet, 0.98);
     });
     if ($('sfxDemoChange')) $('sfxDemoChange').addEventListener('click', () => playSpecialStops());
+    if ($('sfxDemoPayBell')) $('sfxDemoPayBell').addEventListener('click', () => playPayout('Bell11'));
+    if ($('sfxDemoPayRep')) $('sfxDemoPayRep').addEventListener('click', () => playPayout('Replay'));
+    if ($('sfxDemoPayRare')) $('sfxDemoPayRare').addEventListener('click', () => playPayout('CommonStrongCherry'));
     if ($('sfxToggleMute')) $('sfxToggleMute').addEventListener('click', () => {
       muted = !muted;
       $('sfxToggleMute').textContent = muted ? '🔇 音声：OFF（ミュート）' : '🔊 音声：ON';
@@ -11474,9 +12499,12 @@
       draw();
     },
     // 手動60fps回転開始（停止完了時に onAllStopped(meta) コールバックを呼ぶ）
-    startSpin: ({ targetFlag, exLed, navLabels, navActive, danmakuPattern, onReelStop, onAllStopped }) => {
-      R.targetFlag = targetFlag || 'Miss';
+    startSpin: ({ targetFlag, exLed, navLabels, navActive, danmakuPattern, stopOrderHint, fakeStop, onFakeStopLock, onReelStop, onAllStopped }) => {
+      R.fakeStop = fakeStop ? { ...fakeStop, triggered: false, locking: false } : null;
+      R.onFakeStopLock = onFakeStopLock || null;
+      R.targetFlag = R.fakeStop ? 'Miss' : (targetFlag || 'Miss');
       R.exLed = !!exLed;
+      R.stopOrderHint = Array.isArray(stopOrderHint) && stopOrderHint.length === 3 ? stopOrderHint : [0, 1, 2];
       R.phase = 'spinning';
       R.stopped = [false, false, false];
       R.slips = [0, 0, 0];
@@ -11495,6 +12523,43 @@
     },
     stopReel: (reelIdx) => {
       if (R.phase !== 'spinning' || R.stopped[reelIdx]) return false;
+      // ★ ピンチ限定フェイク停止：指定ステップ（第3停止／3択チェリーは第2停止）でボタンロック → リール強制再配置!!
+      if (R.fakeStop && !R.fakeStop.triggered) {
+        if (R.fakeStop.locking) return false;
+        const nextStep = R.stopOrder.length + 1;
+        if (nextStep === R.fakeStop.lockAtStep) {
+          R.fakeStop.locking = true;
+          if (window.SLOT_SFX && window.SLOT_SFX.playFakeLock) window.SLOT_SFX.playFakeLock();
+          if (slipInfo) slipInfo.textContent = '⚠ ボタンが効かない…!?';
+          if (R.onFakeStopLock) R.onFakeStopLock(R.fakeStop);
+          setTimeout(() => {
+            if (!R.fakeStop || R.phase !== 'spinning') return;
+            R.fakeStop.triggered = true;
+            R.fakeStop.locking = false;
+            R.targetFlag = R.fakeStop.trueFlag;
+            if (window.SLOT_SFX && window.SLOT_SFX.playFakeSlide) window.SLOT_SFX.playFakeSlide();
+            if (R.fakeStop.isAnomaly) {
+              // 異変目：全リール再始動して『異変目を狙え!!』を自分で押して揃える!!
+              R.stopped = [false, false, false];
+              R.stopOrder = [];
+              R.slips = [0, 0, 0];
+              if (slipInfo) slipInfo.textContent = '🔥 異変目を狙え!! [Z/X/C] で自分で止めろ!!';
+            } else {
+              // 通常レア役・3択チェリー：既に止まっていたリールを本来のレア役位置に強制再配置 → 残りのボタンを自分で押して揃える!!
+              const scRep = [null, null, null];
+              for (const prevIdx of R.stopOrder) {
+                const rep = solveStopIndex(prevIdx, mod(Math.round(R.pos[prevIdx])), R.targetFlag, scRep);
+                R.pos[prevIdx] = rep.c;
+                scRep[prevIdx] = rep.c;
+              }
+              if (slipInfo) slipInfo.textContent = '⚡ リール再配置完了!! 残りのボタンを押して揃えろ!!';
+            }
+            updateUI();
+            draw();
+          }, 520);
+          return false;
+        }
+      }
       const pressedIdx = mod(Math.round(R.pos[reelIdx]));
       const sc = [R.stopped[0] ? Math.round(R.pos[0]) : null, R.stopped[1] ? Math.round(R.pos[1]) : null, R.stopped[2] ? Math.round(R.pos[2]) : null];
 
@@ -11554,7 +12619,8 @@
       return true;
     },
     stopNext: () => {
-      for (let i = 0; i < 3; i++) {
+      const ord = R.stopOrderHint || [0, 1, 2];
+      for (const i of ord) {
         if (!R.stopped[i]) return api.stopReel(i);
       }
       return false;
