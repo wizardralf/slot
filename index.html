@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>東方回胴録 〜紅魔郷〜 公開試打テスト版</title>
+<meta property="og:title" content="東方回胴録 〜紅魔郷〜 公開試打テスト版（アルファ2.7）">
+<meta property="og:description" content="東方Project二次創作スマスロ『東方回胴録 〜紅魔郷〜（正規版 アルファ2.7）』全7ボス＆自機フルアニメ・背面バトル・ちびキャラ日常全15種アニメ・AT大画面＆21コマ実機ドラム搭載・ブラウザ無料試打版">
+<meta property="og:image" content="https://wizardralf.github.io/slot/ogp.png?v=27">
+<meta name="twitter:image" content="https://wizardralf.github.io/slot/ogp.png?v=27">
+<meta property="og:url" content="https://wizardralf.github.io/slot/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg: #070812;
+    --panel: #12152a;
+    --panel-border: #2a2f52;
+    --text: #e2e8f0;
+    --dim: #94a3b8;
+    --gold: #fbbf24;
+    --crimson: #f43f5e;
+    --emerald: #34d399;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 20% 0%, #2a0d22 0%, #100c20 42%, var(--bg) 75%), var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', Meiryo, sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 28px 18px 52px;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  .hero {
+    background: linear-gradient(135deg, rgba(48, 14, 34, 0.92), rgba(16, 20, 44, 0.94));
+    border: 1.5px solid rgba(244, 63, 94, 0.55);
+    border-radius: 18px;
+    padding: 28px 28px 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+  }
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-size: clamp(1.45rem, 3vw, 2.05rem);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    background: linear-gradient(90deg, #fef08a, #fbbf24, #fb7185);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .ver-pill {
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: rgba(244, 63, 94, 0.2);
+    border: 1px solid rgba(251, 113, 133, 0.7);
+    color: #ffe4e6;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+  .tagline {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #fde68a;
+    margin-bottom: 8px;
+  }
+  .hero p { color: #cbd5e1; font-size: 0.92rem; }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .btn-play {
+    flex: 1 1 260px;
+    text-align: center;
+    padding: 15px 22px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 900;
+    font-size: 1.05rem;
+    color: #fff;
+    background: linear-gradient(90deg, #e11d48, #f97316);
+    box-shadow: 0 8px 24px rgba(225, 29, 72, 0.42);
+    transition: transform 0.14s, filter 0.14s;
+  }
+  .btn-play:hover { transform: translateY(-2px); filter: brightness(1.1); }
+  .btn-pamph {
+    flex: 0 1 240px;
+    text-align: center;
+    padding: 15px 20px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 900;
+    font-size: 0.95rem;
+    color: #fef08a;
+    background: rgba(251, 191, 36, 0.14);
+    border: 1.5px solid rgba(251, 191, 36, 0.55);
+    transition: background 0.14s, transform 0.14s;
+  }
+  .btn-pamph:hover { background: rgba(251, 191, 36, 0.26); transform: translateY(-2px); }
+
+  .controls-bar {
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(7, 10, 22, 0.68);
+    border: 1px solid #2b3358;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+  }
+  .kbd {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 5px;
+    background: #1e293b;
+    border: 1px solid #475569;
+    color: #fef08a;
+    font-family: monospace;
+    font-weight: 800;
+    font-size: 0.78rem;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .card {
+    background: linear-gradient(180deg, #141830 0%, #0d1022 100%);
+    border: 1.5px solid var(--panel-border);
+    border-top: 4px solid var(--crimson);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .card.gold-top { border-top-color: var(--gold); }
+  .card h2 {
+    font-size: 1rem;
+    font-weight: 900;
+    color: #fde68a;
+    margin-bottom: 10px;
+  }
+  .specs {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 0.85rem;
+    color: #cbd5e1;
+  }
+  .specs strong { color: #f8fafc; }
+
+  .roadmap {
+    background: rgba(15, 20, 40, 0.88);
+    border: 1.5px solid rgba(251, 191, 36, 0.35);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+  .roadmap h2 {
+    font-size: 0.98rem;
+    font-weight: 900;
+    color: #fef08a;
+    margin-bottom: 10px;
+  }
+  .step-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 10px;
+  }
+  .step {
+    background: rgba(8, 11, 24, 0.72);
+    border: 1px solid #262e52;
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 0.8rem;
+    color: #cbd5e1;
+  }
+  .step.now {
+    border-color: rgba(244, 63, 94, 0.75);
+    background: rgba(45, 14, 30, 0.55);
+  }
+  .step-badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-bottom: 5px;
+    background: rgba(251, 191, 36, 0.16);
+    color: #fde68a;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+  }
+  .step.now .step-badge {
+    background: rgba(244, 63, 94, 0.25);
+    color: #ffe4e6;
+    border-color: #fb7185;
+  }
+  .step strong { display: block; color: #fff; font-size: 0.86rem; margin-bottom: 3px; }
+
+  .checklist {
+    background: rgba(15, 20, 40, 0.85);
+    border: 1px solid #283154;
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-size: 0.83rem;
+    color: #cbd5e1;
+  }
+  .checklist h3 { font-size: 0.94rem; color: #7dd3fc; margin-bottom: 8px; }
+  .checklist ul { padding-left: 18px; display: grid; gap: 5px; }
+
+  footer {
+    margin-top: 26px;
+    text-align: center;
+    font-size: 0.74rem;
+    color: #64748b;
+    line-height: 1.75;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <h1>『東方回胴録 〜紅魔郷〜』公開試打テスト版</h1>
+      <span class="ver-pill">Public Test α2.7 ｜ 全7ボス＆自機フルアニメバトル・ちびキャラ日常全15種・Graze!!＆致死スペルカード搭載・紅魔郷 正規版</span>
+    </div>
+    <div class="tagline">「異変が始まるスロット」— 紅魔郷ゴシック4ゾーンHUD × 21コマ実機リール × 王道40G周期スマスロ</div>
+    <p>
+      東方Project二次創作スマートパチスロ第1弾『東方回胴録 〜紅魔郷〜』正規版（ノーマル）のブラウザ公開試打テスト版です。インストール不要・PCブラウザでそのまま遊べます。<br>
+      画面右側のテストボタンから「即AT」「即EX」「+1,000G」なども試せるため、通常時の周期感からバトル・特化ゾーン・上位EXまでじっくりご確認ください。
+    </p>
+
+    <div class="cta-row">
+      <a class="btn-play" href="games/koumakyou_normal.html">▶ 紅魔郷【正規版】を試打する</a>
+      <a class="btn-pamph" href="pamphlets/koumakyou_normal.html" target="_blank">📄 公式A4パンフレットを見る</a>
+    </div>
+
+    <div class="controls-bar">
+      <span><span class="kbd">Space</span> レバーオン → 左→中→右 順次停止</span>
+      <span><span class="kbd">Z</span><span class="kbd">X</span><span class="kbd">C</span> 左・中・右 任意順目押し</span>
+      <span><span class="kbd">A</span> 自動 ／ <span class="kbd">F</span> 高速 ／ <span class="kbd">G</span> グラフ ／ <span class="kbd">1〜6</span> 設定変更</span>
+      <span>リール右上 <strong>「回転目押し: ON / 即時」</strong> で目押しと即時進行を切替可能</span>
+    </div>
+  </header>
+
+  <section class="grid-2">
+    <article class="card">
+      <h2>🎰 基本スペック（公開情報）</h2>
+      <ul class="specs">
+        <li><strong>タイプ：</strong>純AT機（40G周期ポイント加算＋自力ボスバトル）</li>
+        <li><strong>純増枚数：</strong>通常AT <strong>約2.4枚/G</strong> ／ 上位EX <strong>約3.6枚/G</strong></li>
+        <li><strong>天井：</strong>通常最大25周期（1,000G） ／ 朝イチ短縮15周期（600G）</li>
+        <li><strong>注目役：</strong>3択2段階チェリー・異変目（弱／強）・白7→黄7変貌ギミック</li>
+      </ul>
+    </article>
+
+    <article class="card gold-top">
+      <h2>🔥 紅魔郷 正規版 α2.7 の見所</h2>
+      <ul class="specs">
+        <li><strong>全7ボス＆自機フルアニメ・3段バトル：</strong>レバーオン「攻撃宣言（始動）」→第3停止「弱攻撃／強攻撃（夢想封印・マスタースパーク）」→「全9キャラ食らいアニメ（または回避・ガード）」！全7ボス待機＆原作スペルカード（咲夜の時間停止ナイフ＆瞬間回避含む）を32コマ透過アニメで完全実装！</li>
+        <li><strong>致死時スペルカード＆10%ガセ／リプレイ『Graze!!』：</strong>HP0致死攻撃時はボスが強攻撃（スペルカード）を発動（ピンチ時の回避／カウンターに10%ガセ混入）！リプレイチャージはギリギリ回避の青文字 <strong>Graze!!</strong> 表記、さらにピンチ時5%フェイク停止逆転も搭載！</li>
+        <li><strong>通常時ちびキャラ日常アニメ全15種＆AT100%大画面：</strong>5ステージのちびキャラ日常（導入5＋失敗5＋成功5）を全種フルアニメ化！AT中は100%大画面×3層パララックス×24fps飛行＆原作風ジャベリン弾幕！</li>
+        <li><strong>5大・大演出フルスクリーン＆特化ゾーン進化：</strong>スペルカードブレイク（3段階衣装ダメージ＆0G連リール完全固定）、チルノの算数教室（0.1秒自動加算＆100G赤面→150G煙→200G宇宙猫!!）、5号機準拠払出SEまで完全収録！</li>
+      </ul>
+    </article>
+  </section>
+
+  <section class="roadmap">
+    <h2>🗺 今後の展開予定（『東方回胴録 〜紅魔郷〜』）</h2>
+    <div class="step-list">
+      <div class="step now">
+        <span class="step-badge">NOW・公開中 (α2.7)</span>
+        <strong>① 公開試打テスト版</strong>
+        紅魔郷『正規版（ノーマル）』単体で相対バトル・分割HPリング・疑似遊技・リザルト・出玉感・操作感を集中テスト。
+      </div>
+      <div class="step">
+        <span class="step-badge">NEXT</span>
+        <strong>② Steam 無料体験版</strong>
+        紅魔郷ノーマル（4面パチュリー戦成立まで）。パチュリーRTA＆限定フリーズ搭載予定！
+      </div>
+      <div class="step">
+        <span class="step-badge">RELEASE</span>
+        <strong>③ Steam 製品版</strong>
+        『紅魔郷 ノーマル』＋入門・安心仕様『紅魔郷 ゆっくり版』の2機種同梱で発売予定！
+      </div>
+      <div class="step">
+        <span class="step-badge">FREE UPDATE</span>
+        <strong>④ 無料大型アプデ</strong>
+        超荒波『紅魔郷 ルナティック』を無料アプデで追加（同時期に本体＋100円改定予定＝先に買った方がお得！）。
+      </div>
+    </div>
+  </section>
+
+  <section class="checklist">
+    <h3>📝 テストプレイでぜひ教えてほしいポイント</h3>
+    <ul>
+      <li><strong>打ち心地・テンポ：</strong>通常時40G周期のテンポ、バトル攻防や少女準備中4Gの熱さはどうか</li>
+      <li><strong>リール＆操作感：</strong>21コマリールの滑り・目押し感、Space / Z・X・C・自動・高速切替の快適さ</li>
+      <li><strong>表示・不具合：</strong>レイアウト崩れ、フリーズ、数値の違和感、説明の分かりづらい箇所など</li>
+    </ul>
+  </section>
+
+  <footer>
+    本作品は「東方Project（上海アリス幻樂団）」の二次創作ファンゲーム（開発中アルファ版・グラフィック＆サウンド仮置き状態）です。<br>
+    実在の金銭・景品等を賭ける機能は一切ありません。仕様・演出・数値は正式リリースに向けて予告なく調整されます。
+  </footer>
+</div>
+</body>
+</html>
